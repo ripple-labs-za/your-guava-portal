@@ -93,7 +93,7 @@ export default function Team() {
         </div>
 
         <div className="team-summary team-overview">
-          <img width="850" height="740" src="/art/studio/store.webp" alt="" />
+          <img width="850" height="740" src="/art/studio/store.webp" alt="" loading="lazy" />
           <StatTile
             label="Seats"
             value={loadError ? '-' : seatValue}

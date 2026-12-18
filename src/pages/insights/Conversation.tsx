@@ -41,7 +41,7 @@ export function Conversation({ model }: { model: ReturnType<typeof useAskGuava> 
           </p>
           {unavailable && !hasConversation ? (
             <div className="m-auto max-w-md px-5 py-8 text-center">
-              <img className="mx-auto mb-6 w-40" src="/art/studio/conversation.webp" alt="" />
+              <img className="mx-auto mb-6 w-40" width="600" height="600" src="/art/studio/conversation.webp" alt="" />
               <h2 className="text-xl font-semibold">Ask Guava is unavailable right now</h2>
               <p className="my-4 text-sm text-muted">You can still check sales, compare busy hours and plan tomorrow’s prep.</p>
               <div className="flex flex-wrap justify-center gap-3">
