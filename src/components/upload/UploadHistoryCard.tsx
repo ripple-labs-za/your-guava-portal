@@ -1,173 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { History, FileText, ExternalLink, Loader2, ChevronLeft, ChevronRight, Trash2 } from '@/components/ui/glyphs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import api from '@/lib/api'
 import { deleteUploadConsequence, rowsAddedLine, uploadStatusView } from '@/lib/uploadMessages'
-import type { Upload, UploadListItem } from '@/types/upload'
+import { useUploadHistory, type UploadHistoryCardProps } from '@/components/upload/history/useUploadHistory'
+import { uploadSourceLabel, viewLinkLabel } from '@/components/upload/history/uploadLabels'
 
-const PAGE_SIZE = 20
-
-interface UploadsPagination {
-  total: number
-  page: number
-  limit: number
-  pages: number
-}
-
-// The status words and the duplicate rule live in uploadMessages so this card and UploadDetail say the same
-// thing about the same file (Q-14); re-exported for the callers that import them from here.
-export { isDuplicateUploadMessage, statusLabel } from '@/lib/uploadMessages'
-
-const MAPPING_SOURCE_LABEL: Record<NonNullable<Upload['mappingSource']>, string> = {
-  yoco: 'POS preset',
-  saved: 'Saved mapping',
-  ai: 'AI mapping',
-  manual: 'Manual mapping',
-  none: 'Not mapped',
-}
-
-/**
- * How the columns were matched, in the owner's terms.
- *
- * This column used to read 'Mapped' for everything that was not a Yoco export -
- * a saved mapping, an AI guess, a mapping the owner typed by hand, and an
- * upload that was never mapped at all all looked identical. Uploads staged
- * before mappingSource was recorded fall back to the old two-way split.
- */
-export const uploadSourceLabel = (upload: Pick<Upload, 'mappingSource' | 'posType'>) =>
-  upload.mappingSource
-    ? MAPPING_SOURCE_LABEL[upload.mappingSource]
-    : upload.posType === 'yoco'
-      ? 'POS preset'
-      : 'Mapped'
-
-// Every row's link reads "View", so on a long history a screen-reader user hears
-// "View" 20-odd times with nothing to tell the rows apart. Keep "View" as the
-// first word (SC 2.5.3 Label in Name) and append the file and upload date.
-const viewLinkLabel = (upload: Pick<Upload, 'fileName' | 'createdAt'>) =>
-  `View import of ${upload.fileName}, uploaded ${new Date(upload.createdAt).toLocaleDateString('en-ZA', {
-    day: 'numeric',
-    month: 'long',
-  })}`
-
-interface UploadHistoryCardProps {
-  refreshKey?: number
-  /**
-   * Whether the viewer may remove an upload. Passed in rather than read from
-   * auth context: this card is rendered standalone in its own tests, and
-   * reaching for a provider here made seven of them fail for a reason that had
-   * nothing to do with what they were asserting. DELETE /uploads/:id is
-   * ownerOnly, so the control is absent for anyone else rather than present
-   * and then refused.
-   */
-  canRemove?: boolean
-}
-
-export function UploadHistoryCard({ refreshKey = 0, canRemove = false }: UploadHistoryCardProps) {
-  const [uploads, setUploads] = useState<UploadListItem[]>([])
-  const [pagination, setPagination] = useState<UploadsPagination | null>(null)
-  const [page, setPage] = useState(1)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-  const [retryKey, setRetryKey] = useState(0)
-  // Only an upload that imported nothing is offered here. A completed import is
-  // deleted from its detail page, where the row count and date range are in view -
-  // the consequence is bigger and the owner should see what they are removing.
-  const [pendingDelete, setPendingDelete] = useState<UploadListItem | null>(null)
-  const [deleting, setDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const deleteDialogRef = useRef<HTMLDivElement>(null)
-  const deletingRef = useRef(deleting)
-  deletingRef.current = deleting
-
-  useEffect(() => {
-    if (!pendingDelete) return
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const dialog = deleteDialogRef.current
-    dialog?.querySelector<HTMLButtonElement>('button')?.focus()
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        if (!deletingRef.current) setPendingDelete(null)
-      }
-      if (event.key !== 'Tab' || !dialog) return
-      const buttons = dialog.querySelectorAll<HTMLButtonElement>('button:not([disabled])')
-      const first = buttons[0]
-      const last = buttons[buttons.length - 1]
-      if (!first) {
-        event.preventDefault()
-        dialog.focus()
-      } else if (!dialog.contains(document.activeElement) || document.activeElement === dialog ||
-        (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
-        event.preventDefault()
-        const target = event.shiftKey ? last : first
-        target.focus()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      if (opener?.isConnected) opener.focus()
-    }
-  }, [pendingDelete])
-
-  useEffect(() => {
-    // Both actions are disabled during removal; keep focus in the modal.
-    if (deleting) deleteDialogRef.current?.focus()
-  }, [deleting])
-
-  const confirmDelete = async () => {
-    if (!pendingDelete) return
-    setDeleting(true)
-    setDeleteError(null)
-    try {
-      await api.delete(`/uploads/${pendingDelete._id}`)
-      setPendingDelete(null)
-      setRetryKey((key) => key + 1)
-    } catch (err: unknown) {
-      const message = err && typeof err === 'object' && 'response' in err
-        ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-        : undefined
-      setDeleteError(message || 'Could not remove this upload. Try again.')
-    } finally {
-      setDeleting(false)
-    }
-  }
-
-  // A fresh import belongs at the top of the newest page.
-  useEffect(() => { setPage(1) }, [refreshKey])
-
-  useEffect(() => {
-    let active = true
-    const controller = new AbortController()
-    setLoading(true)
-    setError(false)
-    api.get<{ success: boolean; uploads: UploadListItem[]; pagination?: UploadsPagination }>('/uploads', {
-      signal: controller.signal,
-      params: { page, limit: PAGE_SIZE },
-    })
-      .then(({ data }) => {
-        if (!active) return
-        setUploads(data.uploads)
-        setPagination(data.pagination || null)
-      })
-      .catch(() => { if (active && !controller.signal.aborted) setError(true) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [refreshKey, retryKey, page])
-
-  const total = pagination?.total ?? uploads.length
-  const limit = pagination?.limit ?? PAGE_SIZE
-  const currentPage = pagination?.page ?? page
-  const pages = Math.max(pagination?.pages ?? 1, 1)
-  const rowStart = total === 0 ? 0 : (currentPage - 1) * limit + 1
-  const rowEnd = Math.min(currentPage * limit, total)
+export function UploadHistoryCard(props: UploadHistoryCardProps) {
+  const model = useUploadHistory(props)
+  const {
+    canRemove, uploads, setPage, loading, error, setRetryKey, pendingDelete, setPendingDelete,
+    deleting, deleteError, setDeleteError, deleteDialogRef, confirmDelete, total, currentPage,
+    pages, rowStart, rowEnd,
+  } = model
 
   return (
     <>
@@ -356,3 +202,5 @@ export function UploadHistoryCard({ refreshKey = 0, canRemove = false }: UploadH
       </>
   )
 }
+
+export { isDuplicateUploadMessage, statusLabel, uploadSourceLabel } from './history/uploadLabels'

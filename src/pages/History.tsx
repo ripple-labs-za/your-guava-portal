@@ -1,245 +1,30 @@
-import { weatherTempLabel } from '@/lib/forecastSignals'
-import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import {
-  AlertCircle,
-  ArrowDownRight,
-  ArrowUpRight,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  CloudRain,
-  History as HistoryIcon,
-  RefreshCw,
-} from '@/components/ui/glyphs'
+import { AlertCircle, ArrowDownRight, ArrowUpRight, CalendarDays, CloudRain, RefreshCw } from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ModelLearningPanel } from '@/components/forecasts/ModelLearningPanel'
 import { WeeklyAccuracy } from '@/components/forecasts/WeeklyAccuracy'
 import { HistoryStatPanel as StatPanel } from '@/components/forecasts/HistoryStatPanel'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
-import api from '@/lib/api'
-import { useAuth } from '@/hooks/useAuth'
-import { historyBackfillBatch, historyBackfillFailure, historyBackfillNote, HISTORY_SPEND_PERMISSION, type HistoryBackfillFailure } from '@/lib/historyBackfill'
+import { HISTORY_SPEND_PERMISSION } from '@/lib/historyBackfill'
 import { cn } from '@/lib/utils'
-import type { ForecastFactorEntitlements, ForecastFactorSettings, ForecastHistoryResponse, ForecastHistoryRow } from '@/types'
 import { formatAccuracyPercent as formatPercent, historyAccuracyDetail, notCountedReasonText } from '@/lib/historyAccuracy'
-import { parseDateOnly } from '@/lib/date'
-import {
-  isWeatherAvailable,
-  weatherUnavailableReason,
-} from '@/lib/forecastSignals'
-
-const PERIODS = [
-  { label: '30d', days: 30 },
-  { label: '90d', days: 90 },
-  { label: '180d', days: 180 },
-  { label: '365d', days: 365 },
-]
-
-const HISTORY_PAGE_SIZE = 30
-const HISTORY_BACKFILL_BATCH_SIZE = 14
-// `backfill=sync` runs up to a full batch of forecast generations inside one
-// request. The shared axios client times out at 20s, which aborted legitimate
-// batches; the upload confirm sets 120s for the same reason.
-const HISTORY_BACKFILL_TIMEOUT_MS = 180_000
-
-const currency = new Intl.NumberFormat('en-ZA', {
-  style: 'currency',
-  currency: 'ZAR',
-  maximumFractionDigits: 0,
-})
-
-function formatCurrency(value: number | null | undefined) {
-  if (value == null || Number.isNaN(value)) return '-'
-  return currency.format(value)
-}
-
-function formatDate(date: string) {
-  return parseDateOnly(date).toLocaleDateString('en-ZA', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  })
-}
-
-function weatherLabel(row: ForecastHistoryRow) {
-  const weather = row.weather
-  if (!weather) return '-'
-  if (!isWeatherAvailable(weather)) return weatherUnavailableReason(weather)
-  const rain = weather.precipMm != null && weather.precipMm > 0 ? `, ${weather.precipMm.toFixed(1)}mm` : ''
-  return `${weatherTempLabel(weather)}, ${weather.condition}${rain}`
-}
-
-// W-10: a chip is a factor that changed this day's figure (the stored active factors), never a raw calendar
-// signal. A Starter day that is a payday showed "Payday" while payday was locked and had no effect.
-function factorLabels(row: ForecastHistoryRow) {
-  const labels = new Map<string, string>()
-  for (const factor of row.factorSummary || []) {
-    if (!factor.label) continue
-    labels.set(factor.key, factor.effect ? `${factor.label} ${factor.effect}` : factor.label)
-  }
-  return [...labels.values()]
-}
-
-function LoadingState() {
-  return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-24" />
-        ))}
-      </div>
-      <Skeleton className="h-96" />
-    </div>
-  )
-}
+import { useHistoryReport } from '@/pages/history/useHistoryReport'
+import { HistoryControls } from '@/pages/history/HistoryControls'
+import { formatCurrency, formatDate, weatherLabel, factorLabels, LoadingState } from '@/pages/history/historyLabels'
+import { HistoryPagination } from '@/pages/history/HistoryPagination'
 
 export default function History() {
-  const { user } = useAuth()
-  const isOwner = user?.role === 'owner'
-  const canSpendCredits = isOwner || Boolean(user?.permissions?.canSpendCredits)
-  const buildingRef = useRef(false)
-  const [days, setDays] = useState(90)
-  const [page, setPage] = useState(1)
-  const [history, setHistory] = useState<ForecastHistoryRow[]>([])
-  const [meta, setMeta] = useState<ForecastHistoryResponse['meta'] | null>(null)
-  const [pagination, setPagination] = useState<ForecastHistoryResponse['pagination'] | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [refreshNonce, setRefreshNonce] = useState(0)
-  const [buildingHistory, setBuildingHistory] = useState(false)
-  // Kept apart from `error`, which belongs to the page load. Putting a backfill
-  // failure there unmounted the table, the accuracy panels and the learning
-  // panel, so a failed extra batch read as if the history had been lost.
-  const [backfillError, setBackfillError] = useState<HistoryBackfillFailure | null>(null)
-  const [backfillNote, setBackfillNote] = useState<string | null>(null)
-  const [learningConfig, setLearningConfig] = useState<{
-    entitlements: ForecastFactorEntitlements | null
-    settings: ForecastFactorSettings | null
-    failed: boolean
-  } | null>(null)
-
-  // The learning correction is a Pro feature and the factor rules can switch it off. Without these the panel assumed
-  // it was on and told a Starter owner the correction was "Waiting for history" (UAT-06-S02), so it waits for them.
-  useEffect(() => {
-    let cancelled = false
-    api
-      .get<{ entitlements: ForecastFactorEntitlements; settings: ForecastFactorSettings }>('/forecasts/factors')
-      .then(({ data }) => {
-        if (!cancelled) setLearningConfig({ entitlements: data.entitlements ?? null, settings: data.settings ?? null, failed: false })
-      })
-      .catch(() => {
-        if (!cancelled) setLearningConfig({ entitlements: null, settings: null, failed: true })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setError(null)
-
-    api
-      .get<ForecastHistoryResponse>('/forecasts/history', {
-        params: { days, page, limit: HISTORY_PAGE_SIZE },
-      })
-      .then(({ data }) => {
-        if (cancelled) return
-        setHistory(data.history || data.rows || [])
-        setMeta(data.meta)
-        setPagination(data.pagination || null)
-      })
-      .catch(() => {
-        if (cancelled) return
-        setHistory([])
-        setMeta(null)
-        setPagination(null)
-        setError('History could not be loaded.')
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [days, page, refreshNonce])
-
-  const buildNextHistoryBatch = async () => {
-    if (buildingRef.current || !canSpendCredits) return
-    buildingRef.current = true
-    setBuildingHistory(true)
-    setBackfillError(null)
-    setBackfillNote(null)
-    try {
-      const { data } = await api.get<ForecastHistoryResponse>('/forecasts/history', {
-        params: {
-          days,
-          page,
-          limit: HISTORY_PAGE_SIZE,
-          backfill: 'sync',
-          backfillLimit: batch.days || HISTORY_BACKFILL_BATCH_SIZE,
-        },
-        timeout: HISTORY_BACKFILL_TIMEOUT_MS,
-      })
-      setHistory(data.history || data.rows || [])
-      setMeta(data.meta)
-      setPagination(data.pagination || null)
-      setBackfillNote(historyBackfillNote(data.meta?.generated ?? 0, data.meta?.pendingDays ?? 0))
-    } catch (err) {
-      const failure = historyBackfillFailure(err, isOwner)
-      setBackfillError(failure)
-      if (failure.reload) setRefreshNonce((value) => value + 1)
-    } finally {
-      buildingRef.current = false
-      setBuildingHistory(false)
-    }
-  }
-
-  const batch = historyBackfillBatch(meta)
-
-  const varianceTone = useMemo(() => {
-    if (!meta || meta.variance === 0) return 'neutral'
-    return meta.variance > 0 ? 'good' : 'bad'
-  }, [meta])
-  const pageInfo = pagination || {
-    total: history.length,
-    page: 1,
-    limit: HISTORY_PAGE_SIZE,
-    pages: 1,
-  }
-  const rowStart = pageInfo.total === 0 ? 0 : (pageInfo.page - 1) * pageInfo.limit + 1
-  const rowEnd = Math.min(pageInfo.page * pageInfo.limit, pageInfo.total)
-  const showPagination = pageInfo.total > pageInfo.limit
-  const selectPeriod = (nextDays: number) => {
-    setDays(nextDays)
-    setPage(1)
-  }
+  const model = useHistoryReport()
+  const {
+    canSpendCredits, setPage, history, meta, loading, error, setRefreshNonce, buildingHistory,
+    backfillError, backfillNote, learningConfig, buildNextHistoryBatch, batch, varianceTone,
+    pageInfo, rowStart, rowEnd, showPagination,
+  } = model
 
   return (
     <AppLayout title="History">
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2 text-sm text-muted">
-            <HistoryIcon className="h-4 w-4 text-guava-red-text" />
-            Live forecasts and backtests
-          </div>
-          <div className="guava-range" role="group" aria-label="History period">
-            {PERIODS.map((period) => (
-              <button
-                type="button"
-                key={period.days}
-                aria-pressed={days === period.days}
-                onClick={() => selectPeriod(period.days)}
-              >
-                {period.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <HistoryControls model={model} />
 
         {loading && <LoadingState />}
 
@@ -496,42 +281,5 @@ export default function History() {
         )}
       </div>
     </AppLayout>
-  )
-}
-
-function HistoryPagination({
-  page,
-  pages,
-  onPrevious,
-  onNext,
-}: {
-  page: number
-  pages: number
-  onPrevious: () => void
-  onNext: () => void
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        aria-label="Previous history page"
-        onClick={onPrevious}
-        disabled={page <= 1}
-      >
-        <ChevronLeft className="h-4 w-4" />
-        Previous
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        aria-label="Next history page"
-        onClick={onNext}
-        disabled={page >= pages}
-      >
-        Next
-        <ChevronRight className="h-4 w-4" />
-      </Button>
-    </div>
   )
 }
