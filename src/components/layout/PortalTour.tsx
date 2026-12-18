@@ -28,12 +28,14 @@ const stops = [
 ] as const
 
 /**
- * The account menu's tour. It is open only on the page where it was started, so any route change closes it,
+ * The account menu's tour. Any route change closes it, and it stays closed on coming back,
  * and focus goes to the account button first so the dialog hands focus back there when it closes.
  */
 export function usePortalTour(visit: (path: string) => void) {
   const { pathname } = useLocation()
   const [openOn, setOpenOn] = useState<string | null>(null)
+  // Leaving the page closes the tour for good: Back then Forward to the same page must not reopen it.
+  if (openOn !== null && openOn !== pathname) setOpenOn(null)
   const returnTo = useRef<HTMLButtonElement>(null)
   const start = () => {
     returnTo.current?.focus({ preventScroll: true })
