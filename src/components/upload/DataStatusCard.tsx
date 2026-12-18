@@ -1,3 +1,4 @@
+import { dataFreshness } from '@/lib/dataFreshness'
 import { Upload, CheckCircle, TrendingUp } from '@/components/ui/glyphs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -56,31 +57,25 @@ export function DataStatusCard({
   const todayCount = coverageMap.get(today) ?? 0
 
   const daysSince = status?.daysSinceLatest ?? null
+  // Recency and coverage are separate facts (Q-15): a recent last sale no longer reads as "up to date"
+  // when most of the last 30 days hold no sales.
+  const freshness = dataFreshness(status, days30, isScheduledClosed, today)
   let statusColor = 'text-danger'
-  let statusLabel = 'No data uploaded yet'
   let statusSubtitle = 'Upload your first sales CSV or XLSX to get started.'
   let statusAction: string | null = null
 
   if (!loading && status && status.latestDataDate) {
-    if (daysSince !== null && daysSince < 2) {
-      // Opaque ground, not a /20 alpha fill: composited over the card this measured
-      // 4.2:1 (#4da63b on #243621) at 12px, under the 4.5 AA needs. The palette
-      // already carries the fixed token for exactly this.
+    if (freshness.recency === 'current') {
       statusColor = 'text-guava-green'
-      statusLabel = emptyDayCount ? 'Latest sales are current' : 'Data is up to date'
-    } else if (daysSince !== null && daysSince <= 7) {
+    } else if (freshness.recency === 'behind') {
       statusColor = 'text-guava-yellow'
-      statusLabel = `Data is ${daysSince} day${daysSince === 1 ? '' : 's'} behind`
-    } else {
-      statusColor = 'text-danger'
-      statusLabel = daysSince !== null ? `Data is ${daysSince} days behind` : 'Data status unknown'
     }
 
     const txLabel = status.totalTransactions.toLocaleString() + ' transactions'
     const span = status.earliestDataDate
       ? monthsSpan(status.earliestDataDate, status.latestDataDate)
       : ''
-    statusSubtitle = `Latest: ${formatDate(status.latestDataDate)} · ${txLabel}${span ? ` across ${span}` : ''}`
+    statusSubtitle = `${txLabel}${span ? ` across ${span}` : ''}`
 
     // "Data is 4 days behind" states a fact the owner already knows and gives them
     // nothing to do with it. Name the window they need to export, starting the day
@@ -123,8 +118,10 @@ export function DataStatusCard({
             <div className="min-w-0 flex-1 basis-64">
               <div className={cn('inline-flex items-center gap-1.5 text-sm font-semibold mb-2', statusColor)}>
                 <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                {statusLabel}
+                {freshness.recencyLabel}
+                {freshness.behindLabel && ` · ${freshness.behindLabel}`}
               </div>
+              {freshness.coverageLabel && <p className="text-text text-sm">{freshness.coverageLabel}</p>}
               <p className="text-muted text-sm break-words">{statusSubtitle}</p>
               {statusAction && (
                 <p className="text-text text-sm mt-1">{statusAction}</p>
@@ -169,7 +166,7 @@ export function DataStatusCard({
               {/* The strip carries has-data/no-data in colour alone, which is
                   neither readable by a screen reader nor safe for a colour
                   vision deficiency. This is the text equivalent. */}
-              <p className="text-muted text-[13px] mt-1.5">
+              <p className="text-muted text-xs mt-1.5">
                 {closedWeekdays.size > 0
                   ? emptyDayCount === 0
                     ? 'No missing scheduled trading days in the last 30 completed days. Today is still in progress.'
@@ -181,22 +178,27 @@ export function DataStatusCard({
             </div>
 
             {/* Right: action */}
-            <div className={isActionNeeded ? "shrink-0" : "sr-only"}>
+            <div className={freshness.upToDate ? "sr-only" : "shrink-0"}>
               {isActionNeeded ? (
                 <Button
                   size="sm"
-                  className="bg-action hover:opacity-90 text-on-action rounded-lg"
+                  className="bg-action text-on-action"
                   onClick={onUploadClick}
                   disabled={uploadDisabled}
                 >
                   <Upload className="w-3.5 h-3.5" />
                   Upload latest data
                 </Button>
-              ) : (
-                <div className="sr-only">
+              ) : freshness.upToDate ? (
+                <div className="flex items-center gap-1.5 text-guava-green text-sm font-medium">
                   <CheckCircle className="w-4 h-4" />
                   Up to date
                 </div>
+              ) : (
+                <Button variant="outline" size="sm" className="rounded-lg" onClick={onUploadClick} disabled={uploadDisabled}>
+                  <Upload className="w-3.5 h-3.5" />
+                  Upload missing days
+                </Button>
               )}
             </div>
           </div>
