@@ -90,7 +90,8 @@
 .item-report td:first-child { overflow-wrap:anywhere; }
 .item-report td:last-child { font-variant-numeric:tabular-nums; }
 .heat-readout { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem 1rem; margin-bottom:.8rem; min-height:3.1rem; font-size:.875rem; }
-.hour-grid { overflow-x:auto; }
+/* Keep positioned descendants inside the scrollable chart on narrow phones. */
+.hour-grid { position:relative; overflow-x:auto; }
 .hour-grid th:first-child { position:sticky; left:0; z-index:1; background:var(--color-surface); }
 .hour-grid button[aria-pressed=true] { outline:2px solid var(--color-text); outline-offset:-2px; z-index:2; }
 .hour-grid button[aria-pressed=true] span { inset:3px; }
