@@ -1,43 +1,65 @@
 .entry {
   display: grid;
-  grid-template-columns: minmax(0,1.14fr) minmax(26rem,1fr);
-  align-items: center;
+  grid-template-columns: 55% minmax(0, 1fr);
   min-height: 100dvh;
-  padding: clamp(1rem,2vw,2.5rem);
 }
-.entry main { width: min(100%,25rem); margin: auto; padding-block: 2.5rem; }
-.entry main h1 { font-size: clamp(1.9rem,3vw,2.5rem); line-height: 1.1; letter-spacing: -.05em; }
-.entry input:not([type="checkbox"]) { min-height: 3rem; background: var(--color-surface); }
-.entry-mark { display: flex; align-items: center; gap: .45rem; font-weight: 650; font-size: 1.25rem; letter-spacing: -.045em; margin-bottom: 2.5rem; }
 .entry-window {
-  align-self: stretch;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  padding: 2rem 1rem 3rem;
-  gap: 1.5rem;
-  border-radius: 2rem;
-  background:
-    radial-gradient(ellipse 34% 5% at 50% 66%, var(--color-dim), transparent),
-    radial-gradient(ellipse at 52% 35%, color-mix(in srgb, var(--color-chart) 31%, var(--color-guava-cream)), transparent 73%),
-    var(--color-guava-cream);
+  display: block;
+  position: relative;
+  background: #17110e;
 }
-.entry-window img { width: min(84%,54vh,36rem); height: auto; }
-.entry-window p { text-align: center; font-size: clamp(2rem,3.7vw,5rem); font-weight: 620; line-height: 1.01; letter-spacing: -.064em; }
-.entry-window em { color: var(--color-brand); font-family: Georgia, serif; font-weight: 500; }
+.entry-window img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% center;
+}
+.entry main { width: 25rem; margin: auto; padding-block: 2rem; }
+.entry main h1 { font-size: clamp(1.9rem,3vw,2.5rem); line-height: 1.1; letter-spacing: -.05em; }
+.entry input:not([type="checkbox"]), .entry button[type="submit"] {
+  height: 3rem;
+  font-size: 1rem;
+  border-radius: .875rem;
+}
+.entry input:not([type="checkbox"]) { background: var(--color-surface); }
+.entry-mark { display: flex; align-items: center; gap: .45rem; font-weight: 650; font-size: 1.25rem; letter-spacing: -.045em; margin-bottom: 2.5rem; }
 .entry button[type="submit"], .sales-drop .bg-action, .ask-start button[type="submit"]:enabled {
   background: var(--color-guava-green);
   color: var(--color-on-action);
   font-weight: 620;
 }
+@media (56rem <= width < 75rem) {
+  .entry { grid-template-columns: 45% minmax(0, 1fr); }
+  .entry-window img { object-position: 42% center; }
+}
 @media (width < 56rem) {
-  .entry { grid-template-columns: minmax(0,1fr); align-content: center; padding: 1.5rem; }
-  .entry-window { background: none; padding: 0; }
-  .entry-window img { width: clamp(6rem,19vh,12rem); }
-  .entry-window p { display: none; }
-  .entry main { padding: 1rem 0; }
-  .entry-mark { justify-content: center; margin-bottom: 2rem; font-size: 1.125rem; }
-  .entry-mark img { width: 1.8rem; }
+  .entry { display: block; }
+  .entry-window { height: clamp(9rem, 24vh, 13rem); }
+  .entry-window img { object-position: center 61%; }
+  .entry-window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 72%, var(--color-canvas));
+  }
+  .entry main { width: 100%; padding: 1.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); }
+  .entry-mark { margin-bottom: 1.25rem; font-size: 1.125rem; }
+  .entry-mark img { width: 1.875rem; }
+  .entry main > p.text-xs { font-size: .8125rem; }
+  .entry-signup > :not(:last-child) { margin-bottom: .75rem; }
+  .entry-signup > button[type="submit"] { margin-top: 0; }
+  .entry-signup + p { margin-top: .75rem; }
+}
+@media (width < 56rem) and (height < 48rem) {
+  .entry main { padding-top: .625rem; }
+  .entry-mark { margin-bottom: .75rem; }
+  .entry main h1 { margin-bottom: .875rem; }
+  .entry-signup > :not(:last-child) { margin-bottom: .5rem; }
+  .entry-signup label { display: block; margin-bottom: .3125rem; }
+  .entry main:has(.entry-signup) .entry-mark { float: left; margin: 0 .5rem 0 0; }
+  .entry main:has(.entry-signup) .entry-mark span { display: none; }
 }
 @media (height < 40rem) and (width < 56rem) { .entry-window { display: none; } }
 

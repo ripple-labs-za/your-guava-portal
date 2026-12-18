@@ -1644,12 +1644,12 @@ it('caps the composer at the four thousand characters the model reads', async ()
   expect(composer).toHaveAttribute('maxlength', '4000')
 })
 
-  function acceptNewChats(id: string) {
-    mockPost.mockImplementation((url: string) =>
-      url === '/insight-chats'
-        ? Promise.resolve({ data: { chat: chat({ _id: id, messages: [] }) } })
-        : Promise.resolve({ data: {} })
-    )
+  function acceptNewChats(id: string, delayMs = 0) {
+    mockPost.mockImplementation(async (url: string) => {
+      if (url !== '/insight-chats') return { data: {} }
+      if (delayMs) await new Promise(resolve => window.setTimeout(resolve, delayMs))
+      return { data: { chat: chat({ _id: id, messages: [] }) } }
+    })
   }
 
   // fireEvent, not userEvent: userEvent waits on real timers, which a fake-timer test never advances.
@@ -1658,7 +1658,12 @@ it('caps the composer at the four thousand characters the model reads', async ()
     const input = screen.getByPlaceholderText(/how can i help/i)
     fireEvent.change(input, { target: { value: question } })
     fireEvent.submit(input.closest('form')!)
-    await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+    // The chat save and optional Web Crypto digest can outlive a zero-tick
+    // flush. Wait for the real stream boundary before advancing its clock.
+    await act(async () => {
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    })
+    return vi.mocked(fetch).mock.calls[0][1]?.signal
   }
 
   it('sends a lapsed organisation to billing, not to buy credits', async () => {
@@ -1812,7 +1817,8 @@ it('caps the composer at the four thousand characters the model reads', async ()
     vi.useFakeTimers()
     try {
       mockBaseRequests()
-      acceptNewChats('chat-steady')
+      // Force chat creation to finish on a later tick, before streaming can start.
+      acceptNewChats('chat-steady', 20)
       vi.mocked(fetch).mockImplementation(timedStreamResponse([
         { after: 30_000, body: deltaEvent('First ') },
         { after: 30_000, body: deltaEvent('second ') },
@@ -1820,8 +1826,7 @@ it('caps the composer at the four thousand characters the model reads', async ()
         { after: 10_000, body: 'event: done\ndata: {}\n\n' },
       ]) as typeof fetch)
       const view = render(<Insights />)
-      await askQuestionNow('Keep going')
-      const signal = vi.mocked(fetch).mock.calls[0][1]?.signal
+      const signal = await askQuestionNow('Keep going')
       await act(async () => { await vi.advanceTimersByTimeAsync(101_000) })
       expect(signal?.aborted).toBe(false)
       expect(within(answerBubble()).getByText('First second third.')).toBeInTheDocument()
@@ -1847,8 +1852,7 @@ it('caps the composer at the four thousand characters the model reads', async ()
         { after: 5_000, body: deltaEvent('Worth the wait.') + 'event: done\ndata: {}\n\n' },
       ]) as typeof fetch)
       const view = render(<Insights />)
-      await askQuestionNow('Think first')
-      const signal = vi.mocked(fetch).mock.calls[0][1]?.signal
+      const signal = await askQuestionNow('Think first')
       await act(async () => { await vi.advanceTimersByTimeAsync(46_000) })
       expect(signal?.aborted).toBe(false)
       expect(within(answerBubble()).getByText(/still working/i)).toBeInTheDocument()

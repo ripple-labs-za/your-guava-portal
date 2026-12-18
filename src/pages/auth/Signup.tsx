@@ -159,7 +159,7 @@ export default function Signup() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="entry-signup space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="name">Full name</Label>
           <Input
@@ -238,8 +238,7 @@ export default function Signup() {
               first keystroke, and the byte ceiling was previously only
               ever stated by a rejection. */}
           <p id={PASSWORD_HELP_ID} className="text-muted text-xs">
-            At least {MIN_PASSWORD_LENGTH} characters, up to {MAX_PASSWORD_BYTES} bytes
-            (about {MAX_PASSWORD_BYTES} characters).
+            At least {MIN_PASSWORD_LENGTH} characters, up to {MAX_PASSWORD_BYTES} bytes.
           </p>
         </div>
 

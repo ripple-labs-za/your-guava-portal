@@ -12,7 +12,7 @@ const stops = [
   {
     title: 'Start with the prep list',
     text: 'Choose a day to see expected sales. Filter by food or drinks for each station.',
-    art: 'studio/espresso', item: 'morning', action: 'Open Today', path: '/today',
+    art: 'studio/store', item: 'morning', action: 'Open Today', path: '/today',
   },
   {
     title: 'Plan the next shift',
