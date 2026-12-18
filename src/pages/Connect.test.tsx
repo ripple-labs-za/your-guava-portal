@@ -11,7 +11,7 @@ vi.mock('@/components/upload/ColumnMappingWizard', () => ({
   ColumnMappingWizard: ({ open, onCancel, assistiveNotice, errorMessage }: { open: boolean; onCancel: () => void; assistiveNotice?: string | null; errorMessage?: string | null }) =>
     open ? (
       <div data-testid="column-mapping-wizard">
-        Map your CSV columns
+        Match your sales columns
         <p>{assistiveNotice}</p>
         <p>{errorMessage}</p>
         <button onClick={onCancel}>Cancel mapping</button>
@@ -105,6 +105,14 @@ describe('Connect', () => {
       }
       return Promise.reject(new Error('Unknown URL'))
     })
+  })
+
+  it('starts with the file instead of an empty coverage chart', async () => {
+    render(<Connect />)
+    expect(await screen.findByText('Import your first sales')).toBeVisible()
+    expect(screen.getByText(/Yoco/i)).toBeVisible()
+    expect(screen.getByText(/Sales → Sales history/)).toBeVisible()
+    expect(screen.queryByText('Last 30 days')).not.toBeInTheDocument()
   })
 
   it('renders upload dropzone', async () => {
@@ -365,7 +373,7 @@ describe('Connect', () => {
       expect(screen.getByTestId('column-mapping-wizard')).toBeInTheDocument()
     })
 
-    expect(screen.getByText('Map your CSV columns')).toBeInTheDocument()
+    expect(screen.getByText('Match your sales columns')).toBeInTheDocument()
     expect(screen.getByText(/AI column matching is paused for up to a minute/i)).toBeInTheDocument()
   })
 
@@ -422,6 +430,7 @@ describe('Connect', () => {
     })
 
     expect(await screen.findByText(/recovered from server status/i)).toBeInTheDocument()
+    expect(screen.getByText(/Your forecast will update automatically/i)).toBeVisible()
     expect(screen.getByText(/1 row was not imported/i)).toBeInTheDocument()
     expect(screen.getByText(/Row 4: Invalid total/i)).toBeInTheDocument()
   })
@@ -768,6 +777,58 @@ describe('Connect mapping wizard lifecycle', () => {
       return Promise.reject(new Error('Unknown URL'))
     })
     mockPost.mockImplementation(stageOnly(true))
+  })
+
+  it.each([true, false])('only authorises ten credits when selected for this file (%s)', async (allow) => {
+    render(<Connect />)
+    const optIn = await screen.findByRole('checkbox', { name: /10 credits/i })
+    expect(optIn).not.toBeChecked()
+    if (allow) fireEvent.click(optIn)
+    pickFile(new File(['a,b'], 'data.csv', { type: 'text/csv' }))
+    await screen.findByTestId('column-mapping-wizard')
+    const form = mockPost.mock.calls.find(([path]) => path === '/transactions/upload')![1] as FormData
+    expect(form.get('mappingCreditLimit')).toBe(allow ? '10' : null)
+  })
+
+  it('reopens the auto-matched file with a rejected example and no second commit on review', async () => {
+    mockPost.mockImplementation((url: string) => url === '/transactions/upload'
+      ? stageOnly(false)(url)
+      : Promise.reject({ response: { status: 422, data: { code: 'SEVERE_PARTIAL_IMPORT',
+          details: { errors: 10, totalRows: 12, rowErrors: [{ rowNumber: 3, reason: 'Invalid date' }] } } } }))
+    render(<Connect />)
+    await screen.findByText(/drop your sales csv/i)
+    pickFile(new File(['a,b'], 'week.csv', { type: 'text/csv' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Review columns' }))
+    expect(await screen.findByTestId('column-mapping-wizard')).toHaveTextContent(/Row 3: Invalid date/)
+    expect(mockPost.mock.calls.filter(([path]) => path === '/uploads/u1/confirm')).toHaveLength(1)
+    expect(screen.queryByText('Upload failed')).not.toBeInTheDocument()
+  })
+
+  it('retries a network failure without reusing paid consent', async () => {
+    mockPost.mockRejectedValue(new Error('Network Error'))
+    render(<Connect />)
+    await screen.findByText(/drop your sales csv/i)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Use AI if needed/i }))
+    const file = new File(['Date,Items,Total'], 'data.csv', { type: 'text/csv' })
+    pickFile(file)
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(2))
+    const retry = mockPost.mock.calls[1][1] as FormData
+    expect(retry.get('file')).toEqual(file)
+    expect(retry.has('mappingCreditLimit')).toBe(false)
+  })
+
+  it('opens the picker from an empty-file error without staging the file again', async () => {
+    mockPost.mockRejectedValueOnce({ response: { status: 400, data: { message: 'No transaction rows found.' } } })
+    render(<Connect />)
+    await screen.findByText(/drop your sales csv/i)
+    const picker = vi.spyOn(HTMLInputElement.prototype, 'click')
+    try {
+      pickFile(new File(['Date,Items,Total'], 'empty.csv', { type: 'text/csv' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Choose another file' }))
+      expect(picker).toHaveBeenCalledOnce()
+      expect(mockPost).toHaveBeenCalledOnce()
+    } finally { picker.mockRestore() }
   })
 
   it('takes the drop zone away while the wizard is open', async () => {

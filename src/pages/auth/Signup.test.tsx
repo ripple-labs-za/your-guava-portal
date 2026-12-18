@@ -44,7 +44,6 @@ const completeSignupForm = async (email = 'jane@cafe.co.za') => {
   await userEvent.type(screen.getByLabelText(/full name/i), 'Jane Smith')
   await userEvent.type(screen.getByLabelText(/email address/i), email)
   await userEvent.type(screen.getByLabelText(/^password$/i), 'supersecret123')
-  await userEvent.type(screen.getByLabelText(/confirm password/i), 'supersecret123')
   await userEvent.type(screen.getByLabelText(/cafe name/i), 'The Daily Grind')
 }
 
@@ -90,17 +89,19 @@ describe('Signup', () => {
     expect(screen.getByText('jane@cafe.co.za')).toBeInTheDocument()
   }, 10000)
 
-  it('does not submit when password confirmation differs', async () => {
+  it('uses one revealable password and lets an owner correct the address without retaining it', async () => {
+    mockRegister.mockResolvedValueOnce({ email: 'jane@cafe.co.za', message: 'Check your email.' })
     render(<Signup />)
-    await userEvent.type(screen.getByLabelText(/full name/i), 'Jane Smith')
-    await userEvent.type(screen.getByLabelText(/email address/i), 'jane@cafe.co.za')
-    await userEvent.type(screen.getByLabelText(/^password$/i), 'supersecret123')
-    await userEvent.type(screen.getByLabelText(/confirm password/i), 'different123')
-    await userEvent.type(screen.getByLabelText(/cafe name/i), 'The Daily Grind')
+    expect(screen.queryByLabelText(/confirm password/i)).toBeNull()
+    expect(screen.getByLabelText(/business or group/i)).not.toBeVisible()
+    await completeSignupForm()
+    await userEvent.click(screen.getByRole('button', { name: /show password/i }))
+    expect(screen.getByLabelText(/^password$/i)).toHaveAttribute('type', 'text')
     await userEvent.click(screen.getByRole('button', { name: /create account/i }))
-
-    expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument()
-    expect(mockRegister).not.toHaveBeenCalled()
+    await userEvent.click(await screen.findByRole('button', { name: /change email/i }))
+    expect(screen.getByLabelText(/email address/i)).toHaveValue('jane@cafe.co.za')
+    expect(screen.getByLabelText(/^password$/i)).toHaveValue('')
+    expect(screen.getByLabelText(/^password$/i)).toHaveAttribute('type', 'password')
   })
 
   it.each([
@@ -201,7 +202,6 @@ describe('Signup password rules', () => {
     await userEvent.type(screen.getByLabelText(/email address/i), 'jane@cafe.co.za')
     const long = 'a'.repeat(80)
     await userEvent.type(screen.getByLabelText(/^password$/i), long)
-    await userEvent.type(screen.getByLabelText(/confirm password/i), long)
     await userEvent.type(screen.getByLabelText(/cafe name/i), 'The Daily Grind')
     await userEvent.click(screen.getByRole('button', { name: /create account/i }))
 
@@ -223,8 +223,8 @@ describe('Signup credential autofill', () => {
       [/full name/i, 'name', 'name'],
       [/email address/i, 'email', 'email'],
       [/^password$/i, 'password', 'new-password'],
-      [/confirm password/i, 'confirm-password', 'new-password'],
       [/cafe name/i, 'cafeName', 'organization'],
+      [/business or group/i, 'orgName', 'organization'],
     ]
 
     for (const [label, name, autocomplete] of expected) {
@@ -257,6 +257,7 @@ describe('Signup pending screen', () => {
   it('tells the owner how long the link lasts and where else to look', async () => {
     await reachPendingScreen()
 
+    expect(screen.queryByText('Check your email.')).toBeNull()
     expect(screen.getByText(/24 hours/i)).toBeInTheDocument()
     expect(screen.getByText(/spam/i)).toBeInTheDocument()
   })

@@ -287,6 +287,7 @@ describe('Forecasts', () => {
     render(<Forecasts />)
 
     expect(await screen.findByText(/not enough trading history yet/i)).toBeInTheDocument()
+    expect(screen.getByText(/Try exporting sales from/i)).toBeVisible()
     expect(screen.queryByText('Weekly predicted revenue')).not.toBeInTheDocument()
   })
 

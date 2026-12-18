@@ -56,6 +56,10 @@ describe('mappingAssistNotice', () => {
   ] as const)('explains %s', (reason, copy) => {
     expect(mappingAssistNotice({ mappingAssistedByAi: false, mappingAiUnavailableReason: reason })).toMatch(copy)
   })
+  it('distinguishes free column matching from a provider failure', () => {
+    expect(mappingAssistNotice({ mappingAiUnavailableReason: 'not_requested' })).toMatch(/AI matching was not used/)
+  })
+
   it('reports the credits an AI mapping used', () => {
     expect(mappingAssistNotice({ mappingAssistedByAi: true, mappingCreditsUsed: 10 }))
       .toMatch(/used 10 Guava Credits/)

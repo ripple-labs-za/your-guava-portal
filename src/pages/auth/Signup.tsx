@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { AlertCircle, ArrowRight, CheckCircle, Mail } from '@/components/ui/glyphs'
+import { AlertCircle, ArrowRight, CheckCircle } from '@/components/ui/glyphs'
 import api from '@/lib/api'
 import { AuthFrame } from '@/components/AuthFrame'
 import { MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, PASSWORD_HELP_ID, ERROR_ID, SUPPORT_EMAIL, passwordBytes, registrationErrorPayload } from '@/components/auth/registration'
@@ -13,7 +13,7 @@ export default function Signup() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
+  const [visible, setVisible] = useState(false)
   const [cafeName, setCafeName] = useState('')
   const [orgName, setOrgName] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -26,12 +26,6 @@ export default function Signup() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.')
-      return
-    }
-    // Checked here rather than after a round trip: six filled-in fields is the
-    // wrong moment to learn about a limit that was never stated.
     if (passwordBytes(password) > MAX_PASSWORD_BYTES) {
       setError(
         `Your password is longer than the ${MAX_PASSWORD_BYTES}-byte limit (roughly ${MAX_PASSWORD_BYTES} characters). Shorten it and try again.`
@@ -42,8 +36,9 @@ export default function Signup() {
     const submittedEmail = email.trim().toLowerCase()
     try {
       const result = await register(submittedEmail, password, name, cafeName, orgName.trim() || undefined)
-      setVerificationMessage(result.message)
+      setVerificationMessage(null)
       setDeliveryMode(result.deliveryMode)
+      setPassword('')
       setPendingEmail(result.email?.trim().toLowerCase() || submittedEmail)
     } catch (err: unknown) {
       const payload = registrationErrorPayload(err)
@@ -53,6 +48,7 @@ export default function Signup() {
         setVerificationMessage(
           payload.message || 'Your registration is pending. Request a fresh verification link below.'
         )
+        setPassword('')
         setPendingEmail(payload.email?.trim().toLowerCase() || submittedEmail)
       } else if (payload?.message) {
         setError(payload.message)
@@ -61,6 +57,7 @@ export default function Signup() {
       }
     } finally {
       setIsLoading(false)
+      setVisible(false)
     }
   }
 
@@ -81,32 +78,37 @@ export default function Signup() {
 
   if (pendingEmail) {
     return (
-      <div className="min-h-screen bg-canvas flex items-center justify-center px-6">
-        <div className="w-full max-w-md rounded-2xl border border-border bg-sheet p-8 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center">
-            <Mail className="h-6 w-6 text-guava-green" />
-          </div>
+      <AuthFrame>
+        <div>
           <h1 className="text-xl font-bold text-text">Check your inbox</h1>
-          <p className="mt-3 text-sm leading-6 text-muted">
-            {verificationMessage || 'Open the verification link to finish creating your account.'}
-          </p>
-          <p className="mt-2 text-sm text-muted">
-            Verification email: <span className="font-medium text-text">{pendingEmail}</span>
+          <p className="mt-4 break-all font-medium text-text">{pendingEmail}</p>
+          <button
+            type="button"
+            className="min-h-11 text-sm text-brand underline underline-offset-4"
+            disabled={resending}
+            onClick={() => {
+              setPendingEmail(null)
+              setResent(false)
+              setError(null)
+              setDeliveryMode(undefined)
+              requestAnimationFrame(() => document.getElementById('email')?.focus())
+            }}
+          >
+            Change email
+          </button>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            {verificationMessage || 'New here? Open the latest link and enter the password you just chose. Already registered? Look for sign-in help.'}
           </p>
           {deliveryMode === 'console' && (
             <p className="mt-2 rounded-lg border border-border px-3 py-2 text-xs text-muted" role="note">
               Development mode: no email was sent. The link is in the server log when EMAIL_CONSOLE_LINKS is on.
             </p>
           )}
-          <p className="mt-2 text-sm text-muted">
-            When you open the link, you will enter the password you just chose to finish.
-          </p>
+
           {/* The 24-hour window and the spam folder are the two things an owner
               needs when the link is slow, and neither was stated anywhere. */}
           <p className="mt-4 text-xs leading-5 text-muted">
-            The link works for 24 hours. If it hasn't arrived in a few minutes, check your
-            spam or promotions folder before asking for another one. We send up to 3 emails an
-            hour to one address.
+            Links last 24 hours. Check spam before resending. We send up to 3 emails an hour.
           </p>
           {resent && (
             <div className="mt-5 flex items-start justify-center gap-2 text-left text-sm text-guava-green" role="status">
@@ -121,27 +123,25 @@ export default function Signup() {
             {resending ? 'Sending...' : 'Resend verification email'}
           </Button>
           <p className="mt-5 text-xs text-muted">
-            Still nothing after two tries? Email{' '}
+            Need help? Email{' '}
             <a
               className="text-guava-green underline underline-offset-2 hover:no-underline"
               href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Verification email not arriving')}`}
             >
               {SUPPORT_EMAIL}
-            </a>{' '}
-            and we'll verify the account for you.
+            </a>.
           </p>
           <Link className="mt-5 inline-block text-sm text-brand hover:underline" to="/login">
             Back to sign in
           </Link>
         </div>
-      </div>
+      </AuthFrame>
     )
   }
 
   return (
     <AuthFrame>
-      <h1 className="text-text text-3xl font-semibold tracking-tight mb-1">Welcome to Your Guava</h1>
-      <p className="text-muted text-sm mb-6">Create your portal account</p>
+      <h1 className="text-text text-3xl font-semibold tracking-tight mb-5">Create your account</h1>
       {user && (
         <p role="status" className="mb-6 text-sm text-text">
           You are signed in as {user.email}.{' '}
@@ -178,6 +178,22 @@ export default function Signup() {
         </div>
 
         <div className="space-y-1.5">
+          <Label htmlFor="cafeName">Cafe name</Label>
+          <Input
+            id="cafeName"
+            name="cafeName"
+            type="text"
+            placeholder="The Daily Grind"
+            value={cafeName}
+            onChange={(e) => setCafeName(e.target.value)}
+            required
+            minLength={2}
+            maxLength={120}
+            autoComplete="organization"
+          />
+        </div>
+
+        <div className="space-y-1.5">
           <Label htmlFor="email">Email address</Label>
           <Input
             id="email"
@@ -195,18 +211,29 @@ export default function Signup() {
 
         <div className="space-y-1.5">
           <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            placeholder="Choose a password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={MIN_PASSWORD_LENGTH}
-            autoComplete="new-password"
-            aria-describedby={PASSWORD_HELP_ID}
-          />
+          <div className="relative">
+            <Input
+              className="pr-20"
+              id="password"
+              name="password"
+              type={visible ? 'text' : 'password'}
+              placeholder="Choose a password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={MIN_PASSWORD_LENGTH}
+              autoComplete="new-password"
+              aria-describedby={PASSWORD_HELP_ID}
+            />
+            <button
+              type="button"
+              className="absolute inset-y-0 right-0 px-4 text-sm font-medium text-brand"
+              aria-label={visible ? 'Hide password' : 'Show password'}
+              onClick={() => setVisible(value => !value)}
+            >
+              {visible ? 'Hide' : 'Show'}
+            </button>
+          </div>
           {/* Persistent, not a placeholder: the rule has to survive the
               first keystroke, and the byte ceiling was previously only
               ever stated by a rejection. */}
@@ -216,42 +243,8 @@ export default function Signup() {
           </p>
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="confirm-password">Confirm password</Label>
-          <Input
-            id="confirm-password"
-            name="confirm-password"
-            type="password"
-            placeholder="Repeat your password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-            minLength={MIN_PASSWORD_LENGTH}
-            autoComplete="new-password"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="cafeName">Cafe name</Label>
-          <Input
-            id="cafeName"
-            name="cafeName"
-            type="text"
-            placeholder="The Daily Grind"
-            value={cafeName}
-            onChange={(e) => setCafeName(e.target.value)}
-            required
-            minLength={2}
-            maxLength={120}
-            autoComplete="organization"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          {/* "Organization" is an internal tenancy concept (Organization →
-              Cafe → User) that a single-cafe owner has no model for, and
-              it sat as the last field before submit with a developer's
-              placeholder. Named and explained for what it is actually for. */}
+        <details className="text-sm text-muted">
+          <summary className="cursor-pointer py-2">Part of a group?</summary>
           <Label htmlFor="orgName">Business or group name (optional)</Label>
           <Input
             id="orgName"
@@ -262,13 +255,13 @@ export default function Signup() {
             onChange={(e) => setOrgName(e.target.value)}
             minLength={2}
             maxLength={120}
-            autoComplete="off"
+            autoComplete="organization"
             aria-describedby="signup-org-help"
           />
           <p id="signup-org-help" className="text-muted text-xs">
             Leave this blank and we'll use your cafe name.
           </p>
-        </div>
+        </details>
 
         <Button
           type="submit"

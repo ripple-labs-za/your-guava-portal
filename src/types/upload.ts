@@ -1,4 +1,4 @@
-export type MappingAiUnavailableReason = 'insufficient_credits' | 'permission_required' | 'provider_unavailable' | 'rate_limited' | 'usage_limit_reached' | 'sensitive_headers' | 'not_configured'
+export type MappingAiUnavailableReason = 'not_requested' | 'insufficient_credits' | 'permission_required' | 'provider_unavailable' | 'rate_limited' | 'usage_limit_reached' | 'sensitive_headers' | 'not_configured'
 
 export type UploadStatus =
   | 'pending_mapping'

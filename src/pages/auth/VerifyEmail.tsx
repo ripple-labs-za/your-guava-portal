@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { useAuth } from '@/hooks/useAuth'
+import { Link, useNavigate } from 'react-router'
 import { AlertCircle, CheckCircle } from '@/components/ui/glyphs'
 import api from '@/lib/api'
 import { Button } from '@/components/ui/button'
@@ -18,21 +19,34 @@ export default function VerifyEmail() {
   const [token, setToken] = useState<string | null>(null)
   const [password, setPassword] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
-  const captured = useRef(false)
+  const generation = useRef(0)
+  const signingIn = useRef<AbortController | null>(null)
+  const auth = useAuth()
+  const current = useRef(auth)
+  useLayoutEffect(() => { current.current = auth }, [auth])
+  const navigate = useNavigate()
 
-  // The token is in the fragment, which never reaches the hosting server. Read it before paint and strip it from history.
-  // The ref guard keeps StrictMode's second invocation from mistaking a stripped fragment for a malformed link.
+  // Opening a new email link in this tab can change only the fragment. Replace
+  // the old proof and ignore any earlier request that finishes after that.
   useLayoutEffect(() => {
-    if (captured.current) return
-    captured.current = true
-    const candidate = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token')?.trim() || ''
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`)
-    if (candidate) {
-      setToken(candidate)
-      setState('form')
-    } else {
-      setState('error')
-      setMessage('This verification link is invalid or incomplete.')
+    const capture = () => {
+      const candidate = new URLSearchParams(window.location.hash.slice(1)).get('token')?.trim()
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`)
+      signingIn.current?.abort()
+      generation.current++
+      setPassword('')
+      setFormError(null)
+      setToken(candidate || null)
+      setMessage(candidate ? '' : 'This verification link is invalid or incomplete.')
+      setState(candidate ? 'form' : 'error')
+    }
+    // StrictMode reattaches the effect after the original fragment was removed.
+    if (!generation.current || window.location.hash) capture()
+    window.addEventListener('hashchange', capture)
+    return () => {
+      signingIn.current?.abort()
+      generation.current++
+      window.removeEventListener('hashchange', capture)
     }
   }, [])
 
@@ -41,12 +55,38 @@ export default function VerifyEmail() {
     event.preventDefault()
     if (!token || state === 'verifying') return
     setFormError(null)
+    const request = generation.current
     setState('verifying')
     try {
-      const { data } = await api.post<{ message?: string }>('/auth/verify-email', { token, password })
+      const { status, data } = await api.post<{ message?: string; success?: boolean; email?: string }>('/auth/verify-email', { token, password })
+      if (request !== generation.current) return
+      setPassword('')
+      setToken(null)
+      const { user, isLoading, bootstrapError, login } = current.current
+      if (status !== 201 || data?.success !== true) {
+        setMessage('We could not confirm your email. Try signing in or request a new link.')
+        setState('error')
+        return
+      }
+      if (typeof data.email === 'string' && data.email.trim() && !user && !isLoading && !bootstrapError) {
+        // The only password used here is the one just proved in this form.
+        // No proof or password travels through the router or browser storage.
+        const controller = new AbortController()
+        signingIn.current = controller
+        try {
+          await login(data.email, password, controller.signal)
+          if (request === generation.current) navigate('/today', { replace: true })
+        } catch {
+          if (request === generation.current) {
+            navigate('/login', { replace: true, state: { verifiedEmail: data.email } })
+          }
+        }
+        return
+      }
       setState('verified')
       setMessage(data.message || 'Email verified. You can now sign in.')
     } catch (error) {
+      if (request !== generation.current) return
       const response = (error as VerifyFailure)?.response
       const serverMessage = typeof response?.data?.message === 'string' ? response.data.message : null
       if (response?.status === 400 || response?.status === 401) {
@@ -54,6 +94,7 @@ export default function VerifyEmail() {
         setFormError(serverMessage || 'That password does not match this sign-up.')
         return
       }
+      setPassword('')
       setState('error')
       setMessage(serverMessage || 'This verification link is invalid or has expired.')
     }
@@ -70,7 +111,7 @@ export default function VerifyEmail() {
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <h1 className="text-xl font-bold text-text">Finish creating your account</h1>
           <p className="text-sm leading-6 text-muted">
-            Enter the password you chose when you signed up. It proves this sign-up is yours.
+            Enter the password you chose when you signed up.
           </p>
           <div className="space-y-1.5">
             <Label htmlFor="verify-password">Password</Label>
@@ -79,6 +120,7 @@ export default function VerifyEmail() {
               name="password"
               type="password"
               autoComplete="current-password"
+              disabled={state === 'verifying'}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required

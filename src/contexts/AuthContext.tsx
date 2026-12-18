@@ -26,7 +26,7 @@ interface AuthContextType {
    * next person to sign in starts on Today, not on the last person's page.
    */
   signedOut?: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string, afterVerify?: AbortSignal) => Promise<void>
   logout: () => Promise<void>
   register: (
     email: string,
@@ -131,11 +131,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
-  const login = async (email: string, password: string) => {
-    const { data } = await api.post<{ accessToken: string; user: User }>('/auth/login', {
-      email,
-      password,
-    })
+  const login = async (email: string, password: string, afterVerify?: AbortSignal) => {
+    type Session = { accessToken: string; user: User }
+    const credentials = { email, password }
+    const { data } = afterVerify
+      ? await api.post<Session>('/auth/login', { ...credentials, onlyIfSignedOut: true }, { signal: afterVerify })
+      : await api.post<Session>('/auth/login', credentials)
+    if (afterVerify?.aborted) return
     clearInsightChatStorage()
     retainImprovementDraftsForUser(data.user.id)
     setAccessToken(data.accessToken)

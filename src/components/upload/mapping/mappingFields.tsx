@@ -16,9 +16,9 @@ export const CANONICAL_FIELDS: { key: keyof ColumnMapping; label: string; requir
 export const FOCUSABLE =
   'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-export const DEFAULT_TITLE = 'Map your CSV columns'
+export const DEFAULT_TITLE = 'Match your sales columns'
 export const DEFAULT_DESCRIPTION =
-  "Match the columns in your export. Check the sample values before importing. * Required"
+  "Check the sample values against your export before importing. * Required"
 
 export interface Props {
   open: boolean

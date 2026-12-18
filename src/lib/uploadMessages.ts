@@ -1,5 +1,7 @@
 import type { StageUploadResponse, DeleteUploadResponse, SavedMappingStatus, Upload, UploadOverlap, UploadOverlapStats, UploadStatus } from '@/types/upload'
 
+export const MAPPING_CREDITS = 10
+
 type MappingNoticeInput = Pick<StageUploadResponse, 'mappingAssistedByAi' | 'mappingCreditsUsed' | 'mappingAiUnavailableReason'>
 
 /** Why the mapping wizard is or is not pre-filled by AI, in the owner's terms. */
@@ -10,8 +12,10 @@ export const mappingAssistNotice = (stage: MappingNoticeInput): string | null =>
       : 'AI suggested the preselected column matches without a new credit charge. Review every match before importing.'
   }
   switch (stage.mappingAiUnavailableReason) {
+    case 'not_requested':
+      return 'Check the column names. AI matching was not used.'
     case 'insufficient_credits':
-      return 'AI column matching needs 10 Guava Credits and your balance cannot cover it, so match the columns below yourself. Nothing was charged.'
+      return `AI column matching needs ${MAPPING_CREDITS} Guava Credits and your balance cannot cover it, so match the columns below yourself. Nothing was charged.`
     case 'rate_limited':
       return 'AI column matching is paused for up to a minute because this login has made a lot of AI requests. Match the columns below yourself, or cancel and upload again shortly. Nothing was charged.'
     case 'usage_limit_reached':

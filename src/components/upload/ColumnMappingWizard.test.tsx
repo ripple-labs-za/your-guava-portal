@@ -12,6 +12,26 @@ const preview = [
 const baseMapping: ColumnMapping = { date: 'When', items: 'Description', total: 'Amount' }
 
 describe('ColumnMappingWizard', () => {
+  it('uses the same sales terminology for Excel and CSV previews', () => {
+    render(<ColumnMappingWizard open headers={headers} preview={preview} initialItemsMode="packed"
+      onConfirm={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByRole('heading', { name: 'Match your sales columns' })).toBeVisible()
+  })
+
+  it('shows a sample immediately and describes what each row represents', () => {
+    render(<ColumnMappingWizard open headers={headers} preview={preview} initialItemsMode="packed"
+      onConfirm={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByText('1 x Flat White')).toBeVisible()
+    expect(screen.getByLabelText('Each row is')).toHaveDisplayValue('One receipt')
+  })
+
+  it('puts rejected examples before the selectors when reviewing', () => {
+    render(<ColumnMappingWizard open headers={headers} preview={preview} initialItemsMode="packed"
+      errorMessage="Row 2 has no date" onConfirm={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByRole('alert').compareDocumentPosition(screen.getAllByRole('combobox')[0])
+      & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('keeps unused extras tucked away and exposes a reused column for correction', async () => {
     const user = userEvent.setup()
     render(<ColumnMappingWizard open headers={headers} preview={preview} initialMapping={baseMapping}

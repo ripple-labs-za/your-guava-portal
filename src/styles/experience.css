@@ -89,7 +89,7 @@
 .sales-drop { padding-block: 1.3rem; border-radius: 1.1rem; }
 .import-box > div:first-child { padding-bottom: 1rem; }
 @media (width >= 65rem) {
-  .import-pair { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); }
+  .import-pair { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
   .data-summary > div:last-child > .flex-wrap { flex-direction: column; align-items: stretch; }
   .data-summary > div:last-child > .flex-wrap > div { flex-basis: auto; }
 }

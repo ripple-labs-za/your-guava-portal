@@ -103,6 +103,12 @@ export function ColumnMappingWizard(props: Props) {
           <p className="text-sm text-muted">{description}</p>
         </CardHeader>
         <CardContent className="space-y-4">
+          {errorMessage && (
+            <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
+              {errorMessage}
+            </div>
+          )}
+
           {assistiveNotice && (
             <div className="rounded-lg border border-guava-red/25 bg-guava-red/10 px-3 py-2 text-sm text-text" role="status">
               {assistiveNotice}
@@ -118,15 +124,15 @@ export function ColumnMappingWizard(props: Props) {
             {primary.map(field)}
           </div>
           <div className="mapping-mode">
-            <label htmlFor="items-mode" className="text-sm text-text mr-3">Items mode:</label>
+            <label htmlFor="items-mode" className="text-sm text-text mr-3">Each row is</label>
             <select
               id="items-mode"
               className="bg-sheet border border-border rounded-lg px-2 py-1 text-sm"
               value={itemsMode}
               onChange={(e) => setItemsMode(e.target.value as ItemsMode)}
             >
-              <option value="packed">Packed (one row per receipt)</option>
-              <option value="line-per-row">Line-per-row (one row per item)</option>
+              <option value="packed">One receipt</option>
+              <option value="line-per-row">One item</option>
             </select>
           </div>
 
@@ -134,10 +140,10 @@ export function ColumnMappingWizard(props: Props) {
 
           {preview.length > 0 && (
             <div className="text-xs text-muted">
-              <p className="mb-2">Preview (first {preview.length} rows):</p>
+              <p className="mb-2">Sample from your file</p>
               <div className="divide-y border rounded-xl px-3">
                 {preview.map((row, i) => (
-                  <details key={i}>
+                  <details key={i} open={i === 0}>
                     <summary className="cursor-pointer py-3 font-medium text-text">Sample row {i + 1}</summary>
                     <dl className="space-y-2 pb-3">
                       {headers.map((h, index) => (
@@ -169,12 +175,6 @@ export function ColumnMappingWizard(props: Props) {
               role="alert"
             >
               {duplicateMappingMessage}
-            </div>
-          )}
-
-          {errorMessage && (
-            <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
-              {errorMessage}
             </div>
           )}
 

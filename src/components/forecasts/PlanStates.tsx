@@ -3,7 +3,7 @@ import { CalendarClock, Upload } from '@/components/ui/glyphs'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { forecastDateKey, parseDateOnly } from '@/lib/date'
+import { addLocalDays, forecastDateKey, parseDateOnly } from '@/lib/date'
 import type { Forecast } from '@/types'
 
 export function formatTrainingDate(dateStr: string): string {
@@ -42,6 +42,17 @@ export function dayDate(forecast: Forecast): string {
     day: 'numeric',
     month: 'short',
   })
+}
+
+// Use the start of the cafe's forecast week so a future selection never
+// sends an owner looking for sales that have not happened yet.
+export function salesRangeHint(firstDay?: Forecast) {
+  const date = firstDay && parseDateOnly(forecastDateKey(firstDay))
+  if (!date || !Number.isFinite(date.getTime())) return 'Try exporting the last four weeks of sales.'
+  const format = (days: number) => addLocalDays(date, days).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'short',
+  })
+  return `Try exporting sales from ${format(-28)} to ${format(-1)}.`
 }
 
 export const AWAITING_HISTORY_FALLBACK =
@@ -84,10 +95,12 @@ export function AwaitingHistoryDayCard({ forecast }: { forecast: Forecast }) {
  * ends on the one action that moves it forward.
  */
 export function AwaitingHistoryPanel({
+  firstDay,
   reason,
   perDay,
   hasImportedSales,
 }: {
+  firstDay?: Forecast
   reason: string
   /** One entry per distinct reason, naming the weekdays it covers. */
   perDay: { days: string[]; reason: string }[]
@@ -125,15 +138,15 @@ export function AwaitingHistoryPanel({
             What each day needs: {reason}
           </p>
         ) : null}
-        <Button asChild className="mt-5">
+        <p className="mt-5 text-sm font-medium text-text">{salesRangeHint(firstDay)}</p>
+        <Button asChild className="mt-3">
           <Link to="/data-health">
             <Upload className="h-4 w-4" />
             Import sales data
           </Link>
         </Button>
         <p className="mt-4 max-w-lg text-xs text-muted">
-          This is the normal starting point for a new cafe. Days fill in here on their own as
-          matching history builds up.
+          Already imported some of these dates? Guava skips duplicate sales.
         </p>
       </CardContent>
     </Card>

@@ -136,6 +136,19 @@ describe('Login', () => {
     expect(logos.length).toBeGreaterThan(0)
   })
 
+  it('welcomes a verified owner with their email ready', async () => {
+    window.history.replaceState({ usr: { verifiedEmail: 'owner@example.test' } }, '', '/login')
+    try {
+      render(<Login />)
+      await waitFor(() => expect(refreshAccessToken).toHaveBeenCalled())
+      expect(screen.getByDisplayValue('owner@example.test')).toBeVisible()
+      expect(screen.queryByText('Welcome back')).not.toBeInTheDocument()
+      expect(screen.getByText('Email verified')).toBeVisible()
+    } finally {
+      window.history.replaceState(null, '', '/login')
+    }
+  })
+
   it('renders welcome text', async () => {
     render(<Login />)
     await waitFor(() => expect(refreshAccessToken).toHaveBeenCalled())

@@ -82,7 +82,7 @@ export function ReceiptActions({ model }: { model: ReturnType<typeof useReceipt>
               This upload was staged but its columns were never confirmed, so nothing was
               imported. The file is still here — finish the mapping to import it.
             </p>
-            {completeError && (
+            {!model.completing && completeError && (
               <p role="alert" className="mb-3 text-sm text-guava-red-text">{completeError}</p>
             )}
             <Button
@@ -129,7 +129,7 @@ export function ReceiptActions({ model }: { model: ReturnType<typeof useReceipt>
           </Button>
         )}
         {deleteError && <p className="text-danger text-xs mt-2">{deleteError}</p>}
-        {remapError && <p className="text-danger text-xs mt-2">{remapError}</p>}
+        {!model.remapping && remapError && <p className="text-danger text-xs mt-2">{remapError}</p>}
       </div>
     </>
   )

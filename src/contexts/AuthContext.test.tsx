@@ -46,6 +46,7 @@ function TestConsumer() {
       <div data-testid="isOwner">{ctx.isOwner ? 'true' : 'false'}</div>
       <div data-testid="signedOut">{ctx.signedOut ? 'true' : 'false'}</div>
       <button onClick={() => ctx.login('test@test.com', 'pass')}>Login</button>
+      <button onClick={() => ctx.login('test@test.com', 'pass', new AbortController().signal)}>After verify</button>
       <button onClick={() => ctx.logout()}>Logout</button>
       <button onClick={() => ctx.switchCafe('cafe456')}>Switch Cafe</button>
     </div>
@@ -162,6 +163,16 @@ describe('AuthContext', () => {
     })
 
     expect(screen.getByTestId('user')).toHaveTextContent('null')
+  })
+
+  it('asks the server to preserve an existing session after verification', async () => {
+    mockPost.mockResolvedValueOnce({ data: { accessToken: 'example', user: { id: 'u1', name: 'Owner' } } })
+    render(<AuthProvider><TestConsumer /></AuthProvider>)
+    await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('false'))
+    await userEvent.click(screen.getByText('After verify'))
+    expect(mockPost).toHaveBeenCalledWith('/auth/login', {
+      email: 'test@test.com', password: 'pass', onlyIfSignedOut: true,
+    }, { signal: expect.any(AbortSignal) })
   })
 
   it('sets user after login', async () => {

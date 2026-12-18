@@ -424,6 +424,7 @@ describe('UploadDetail', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Review columns' }))
     expect(await screen.findByText(/fix the mapping or explicitly allow a partial import/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /re-import with these columns/i })).toBeInTheDocument()
     expect(apiMock.patch).toHaveBeenCalledTimes(1)
 
   })

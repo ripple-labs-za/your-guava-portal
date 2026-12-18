@@ -105,7 +105,9 @@ export function classifyForecastFactors(forecast: FactorSource): ClassifiedFacto
 
     return {
       key: factor.key,
-      label: factor.label,
+      label: active && factor.key === 'holiday' && factor.reason === 'school holiday'
+        ? 'School holiday'
+        : factor.label,
       state,
       adjustmentPct: factor.adjustmentPct,
       effect: factor.effect,

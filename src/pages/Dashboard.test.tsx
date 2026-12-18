@@ -133,10 +133,11 @@ describe('Dashboard', () => {
     render(<Dashboard />)
 
     await waitFor(() => {
-      expect(screen.getByText('No data yet')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'See what to prep tomorrow' })).toBeInTheDocument()
     })
 
-    expect(screen.getByText(/upload your transaction data/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Import sales' })).toHaveAttribute('href', '/data-health')
+    expect(screen.getByText(/three weeks/i)).toBeInTheDocument()
   })
 
   it('renders day selector with correct days', async () => {
@@ -574,6 +575,7 @@ describe('Dashboard', () => {
 
     expect(await screen.findByText('Not enough history for this day yet')).toBeInTheDocument()
     expect(screen.queryByText('R0')).not.toBeInTheDocument()
+    expect(screen.getByText(/Try exporting sales from 28 Feb to 27 Mar/i)).toBeVisible()
     // The engine's own words, not a hardcoded "three comparable weeks".
     expect(screen.getByText(/At least 2 observed matching trading days are required/)).toBeInTheDocument()
     expect(screen.queryByText(/three comparable weeks/i)).not.toBeInTheDocument()
@@ -686,6 +688,17 @@ describe('Dashboard', () => {
     // The muted "day off" card is the wrong register for a broken setting.
     expect(screen.queryByText('No trading forecast')).toBeNull()
   })
+  it('names the school holiday behind a calendar adjustment', async () => {
+    mockClosedWeek([{
+      ...mockForecast,
+      factors: [{ key: 'holiday', label: 'Holiday', active: true, adjustmentPct: 8,
+        reason: 'school holiday', effect: '+8%', multiplier: 1.08 }],
+    }])
+    render(<Dashboard />)
+    expect(await screen.findByText('School holiday')).toBeVisible()
+    expect(screen.getByText('+8%')).toBeVisible()
+  })
+
   it('offers the fix when weather is off because the cafe has no coordinates', async () => {
     // "Cafe coordinates are not configured" is a dead end: it names a setting
     // without saying it is a setting, let alone where. The owner can fix this
