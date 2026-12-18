@@ -141,13 +141,10 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
           <section aria-labelledby="credit-packs" className="space-y-3">
             <h3 id="credit-packs" className="font-semibold">Add credits</h3>
             <div className="grid gap-2 sm:grid-cols-3">
-              {/* The plan offers several pack sizes at different rates; the UI
-                  previously hard-coded the smallest, so larger, better-value
-                  packs were unreachable. */}
-              {(currentPlanPacks.length > 0
-                ? currentPlanPacks
-                : [{ credits: 500, price: 0 }]
-              ).map((pack) => (
+              {currentPlanPacks.length === 0 && (
+                <p className="text-sm text-muted sm:col-span-3">Credit packs are unavailable right now. Check again later.</p>
+              )}
+              {currentPlanPacks.map((pack) => (
                 <Button
                   key={pack.credits}
                   type="button"
@@ -158,7 +155,7 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
                 >
                   {isBuyingCredits
                     ? 'Opening checkout...'
-                    : `${pack.credits.toLocaleString('en-ZA')} credits${pack.price ? ` · ${formatRand(pack.price)}` : ''}`}
+                    : `${pack.credits.toLocaleString('en-ZA')} credits · ${formatRand(pack.price)}`}
                 </Button>
               ))}
             </div>

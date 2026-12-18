@@ -180,8 +180,11 @@ export function useCheckout(props: { section?: AccountSettingsSection }) {
   const credits = account?.usage.guavaCredits ?? account?.usage.aiCredits
   const creditTotal = credits ? credits.included + credits.bonus : 0
   // Pack sizes offered by the organisation's current plan.
-  const currentPlanPacks =
+  const offeredPacks =
     (account?.plans || []).find((plan) => plan.id === account?.organization?.plan)?.creditPackOptions ?? []
+  const currentPlanPacks = Array.isArray(offeredPacks) ? offeredPacks.filter((pack) =>
+    Number.isSafeInteger(pack?.credits) && pack.credits > 0 && Number.isFinite(pack.price) && pack.price > 0
+  ) : []
   const creditLedger = account?.usage.creditLedger
   const showAccountSection = section === 'all' || section === 'account'
   const showBillingSection = section === 'all' || section === 'billing'

@@ -506,6 +506,18 @@ describe('Factors', () => {
     expect(screen.getByLabelText('History lookback')).toBeDisabled()
   })
 
+  it('uses the required plan from the payday entitlement for both controls', async () => {
+    const previous = mockGet.getMockImplementation()
+    const factors = entitlements.factors.map(row => row.key === 'payday' ? { ...row, requiredPlan: 'pro' } : row)
+    mockGet.mockImplementation((url: string) => url.includes('/forecasts/factors')
+      ? Promise.resolve({ data: { settings, defaults: settings, entitlements: { ...entitlements, factors } } })
+      : previous?.(url))
+    renderWithAuth(<Factors />)
+    await userEvent.click(await screen.findByText('Rules'))
+    expect(screen.getByLabelText('Payday (Pro)')).toBeInTheDocument()
+    expect(screen.getByText('Payday factor enabled (Pro)')).toBeInTheDocument()
+  })
+
   it('saves factor rules', async () => {
     renderWithAuth(<Factors />)
 

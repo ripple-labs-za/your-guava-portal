@@ -10,6 +10,8 @@ export function RuleEditor({ model }: { model: ReturnType<typeof useFactorRules>
     updateBoolean, resetSettings, saveSettings,
   } = model
   if (!settings) return null
+  const paydayPlan = entitlementFor('payday')?.requiredPlan
+  const paydaySuffix = paydayPlan ? ` (${formatPlanName(paydayPlan)})` : ''
   // Calendar and learning each contain two entitlements. Keep the card visible
   // when either one is included, even if its other controls are locked.
   const groups = [
@@ -36,12 +38,12 @@ export function RuleEditor({ model }: { model: ReturnType<typeof useFactorRules>
       fields: (
         <FactorRuleCard key="holiday" title="Calendar" icon={<CalendarDays className="h-4 w-4 text-guava-yellow" />} entitlement={entitlementFor('holiday')} status={statusFor('holiday')}>
           <ToggleRow label="Holiday factors enabled" checked={settings.holiday.enabled} disabled={!canEditRule('holiday')} onChange={(value) => updateBoolean('holiday', 'enabled', value)} />
-          <ToggleRow label="Payday factor enabled (Growth)" checked={settings.payday.enabled} disabled={!canEditRule('payday')} onChange={(value) => updateBoolean('payday', 'enabled', value)} />
+          <ToggleRow label={`Payday factor enabled${paydaySuffix}`} checked={settings.payday.enabled} disabled={!canEditRule('payday')} onChange={(value) => updateBoolean('payday', 'enabled', value)} />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <NumberField id="holiday-public" label="Public holiday" value={settings.holiday.publicPct} disabled={!canEditRule('holiday')} onChange={(value) => updateNumber('holiday', 'publicPct', value)} />
             <NumberField id="holiday-school" label="School holiday" value={settings.holiday.schoolPct} disabled={!canEditRule('holiday')} onChange={(value) => updateNumber('holiday', 'schoolPct', value)} />
             <NumberField id="holiday-combined" label="Public + school holiday" value={settings.holiday.combinedPct} disabled={!canEditRule('holiday')} onChange={(value) => updateNumber('holiday', 'combinedPct', value)} />
-            <NumberField id="payday" label="Payday (Growth)" value={settings.payday.pct} disabled={!canEditRule('payday')} onChange={(value) => updateNumber('payday', 'pct', value)} />
+            <NumberField id="payday" label={`Payday${paydaySuffix}`} value={settings.payday.pct} disabled={!canEditRule('payday')} onChange={(value) => updateNumber('payday', 'pct', value)} />
           </div>
         </FactorRuleCard>
       ),

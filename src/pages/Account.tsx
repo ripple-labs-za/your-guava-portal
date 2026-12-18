@@ -98,15 +98,9 @@ export function AccountSettingsContent(props: { section?: AccountSettingsSection
                 to this billing period.
               </p>
               <p>
-                {pendingPurchase.price > 0 ? (
-                  <>
-                    You will be charged{' '}
-                    <span className="font-medium text-text">{formatRand(pendingPurchase.price)}</span> now. This is a
-                    one-off purchase, not a change to your plan.
-                  </>
-                ) : (
-                  <>This pack has no price configured. You will be charged the amount shown at checkout.</>
-                )}
+                You will be charged{' '}
+                <span className="font-medium text-text">{formatRand(pendingPurchase.price)}</span> now for this one-off purchase.
+                Your plan stays the same.
               </p>
               <p>Purchased credits are non-refundable, and stay on the account until they are used.</p>
             </>
