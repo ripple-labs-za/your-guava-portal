@@ -110,11 +110,11 @@ export function PlanCard({
     <div
       className={
         active
-          ? 'rounded-lg border border-guava-red bg-guava-red/10 p-4 space-y-4'
-          : 'rounded-lg border border-border bg-sheet p-4 space-y-4'
+          ? 'flex flex-col gap-4 rounded-2xl border border-guava-green bg-sheet p-4'
+          : 'flex flex-col gap-4 rounded-2xl border border-border bg-sheet p-4'
       }
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <h4 className="text-text font-semibold">{plan.name}</h4>
@@ -124,8 +124,8 @@ export function PlanCard({
             {plan.includedSeats} seats, {plan.includedLocations} locations, {includedCredits} Guava Credits
           </p>
         </div>
-        <div className="text-right">
-          <p className="text-text font-semibold">{formatRand(price)}</p>
+        <div className="tabular-nums">
+          <p className="text-2xl font-semibold tracking-tight">{formatRand(price)}</p>
           <p className="text-muted text-xs">{cycle === 'annual' ? 'per year' : 'per month'}</p>
         </div>
       </div>
@@ -137,7 +137,7 @@ export function PlanCard({
           </div>
         ))}
       </div>
-      <Button type="button" variant={active && !renewable ? 'secondary' : 'default'} className="w-full" onClick={onSelect} disabled={disabled || (active && !renewable && !trialing)}>
+      <Button type="button" variant={active && !renewable ? 'secondary' : 'default'} className="mt-auto w-full whitespace-normal" onClick={onSelect} disabled={disabled || (active && !renewable && !trialing)}>
         {label}
       </Button>
     </div>

@@ -1,7 +1,6 @@
-import { Sparkles, WalletCards } from '@/components/ui/glyphs'
+import { WalletCards } from '@/components/ui/glyphs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { billingBadge } from '@/lib/billingAccess'
 import { formatPlanChangeDate as formatDate } from '@/lib/planChange'
@@ -17,11 +16,12 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
     renewable, trialing, periodSummary, graceHeading, graceDetail, statusLabel, billingRequired,
     credits, creditTotal, currentPlanPacks, creditLedger, showBillingSection,
   } = model
+  if (!showBillingSection) return null
   return (
     <>
       {/* Arrived here from a 402 on some other page: say why, so landing on
           Billing without warning does not read as a random redirect. */}
-      {showBillingSection && billingRequired && access?.status !== 'grace' && (
+      {billingRequired && access?.status !== 'grace' && (
         <div
           role="alert"
           className="rounded-lg border border-guava-red/30 bg-guava-red/10 px-4 py-3"
@@ -34,13 +34,13 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
         </div>
       )}
 
-      {showBillingSection && access?.status === 'grace' && (
+      {access?.status === 'grace' && (
         <div role="alert" className="rounded-lg border border-guava-red/30 bg-guava-red/10 px-4 py-3">
           <p className="text-sm font-medium text-text">{graceHeading}</p>
           <p className="mt-1 text-sm text-muted">{graceDetail}</p>
         </div>
       )}
-      {showBillingSection && <Card>
+      <Card>
         <CardHeader>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
@@ -48,7 +48,7 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
                 <WalletCards className="w-4 h-4 text-guava-red-text" />
                 <CardTitle>Billing and Usage</CardTitle>
               </div>
-              {periodSummary && <p className="text-muted text-xs mt-1">{periodSummary}</p>}
+              {periodSummary && <p className="text-lg font-semibold tracking-tight mt-3">{periodSummary}</p>}
             </div>
             {account && (
               <div className="flex flex-wrap gap-2">
@@ -62,7 +62,17 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="usage-summary">
+          {pendingNotice && (
+            <div role="status" className="rounded-lg border border-border bg-sheet px-4 py-3 text-sm">
+              <p className="font-medium text-text">
+                {pendingNotice.title}
+              </p>
+              <p className="mt-1 text-muted">
+                {pendingNotice.body}
+              </p>
+            </div>
+          )}
+          <div className="usage-summary tabular-nums">
             <div className="min-w-0">
               <p className="text-muted text-sm">Seats</p>
               <p className="text-text text-2xl font-semibold mt-2">
@@ -85,86 +95,95 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
           </div>
 
           <UsageMeter label="Guava Credit usage this period" used={credits?.used ?? 0} total={creditTotal} />
-          <div className="flex flex-wrap gap-2">
-            {/* The plan offers several pack sizes at different rates; the UI
-                previously hard-coded the smallest, so larger, better-value
-                packs were unreachable. */}
-            {(currentPlanPacks.length > 0
-              ? currentPlanPacks
-              : [{ credits: 500, price: 0 }]
-            ).map((pack) => (
-              <Button
-                key={pack.credits}
-                type="button"
-                variant="secondary"
-                onClick={() => setPendingPurchase({ kind: 'credits', credits: pack.credits, price: pack.price })}
-                disabled={!isOwner || isBuyingCredits || Boolean(access?.readOnly)}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                {isBuyingCredits
-                  ? 'Opening checkout...'
-                  : `${pack.credits.toLocaleString('en-ZA')} credits${pack.price ? ` · ${formatRand(pack.price)}` : ''}`}
-              </Button>
-            ))}
-            <p className="text-muted text-xs flex items-center">
+          <details className="border-t border-border">
+            <summary className="cursor-pointer py-4 text-sm font-medium">Credit activity</summary>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="rounded-lg border border-border bg-sheet p-4">
+                <h3 className="text-sm font-semibold text-text">Credit usage by feature</h3>
+                <div className="mt-3 space-y-2">
+                  {(creditLedger?.byFeature || []).length === 0 ? (
+                    <p className="text-sm text-muted">No metered usage yet this period.</p>
+                  ) : (
+                    creditLedger?.byFeature.map((row) => (
+                      <div key={row.featureKey} className="flex items-center justify-between gap-3 text-sm">
+                        <span className="truncate text-muted">{row.label}</span>
+                        <span className="font-semibold text-text">{row.credits}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+              <div className="rounded-lg border border-border bg-sheet p-4">
+                <h3 className="text-sm font-semibold text-text">Recent credit activity</h3>
+                <div className="mt-3 space-y-2">
+                  {(creditLedger?.recent || []).length === 0 ? (
+                    <p className="text-sm text-muted">Credit activity will appear here as AI tools run.</p>
+                  ) : (
+                    creditLedger?.recent.slice(0, 5).map((entry) => (
+                      <div key={entry.id} className="flex items-center justify-between gap-3 text-sm">
+                        <span className="min-w-0">
+                          <span className="block truncate text-muted">{entry.label}</span>
+                          <span className="block text-xs text-muted">{formatDate(entry.createdAt)}</span>
+                        </span>
+                        <span className="font-semibold text-text">{entry.credits}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </details>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="pt-5">
+          <section aria-labelledby="credit-packs" className="space-y-3">
+            <h3 id="credit-packs" className="font-semibold">Add credits</h3>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {/* The plan offers several pack sizes at different rates; the UI
+                  previously hard-coded the smallest, so larger, better-value
+                  packs were unreachable. */}
+              {(currentPlanPacks.length > 0
+                ? currentPlanPacks
+                : [{ credits: 500, price: 0 }]
+              ).map((pack) => (
+                <Button
+                  key={pack.credits}
+                  type="button"
+                  variant="secondary"
+                  className="min-h-12 whitespace-normal tabular-nums"
+                  onClick={() => setPendingPurchase({ kind: 'credits', credits: pack.credits, price: pack.price })}
+                  disabled={!isOwner || isBuyingCredits || Boolean(access?.readOnly)}
+                >
+                  {isBuyingCredits
+                    ? 'Opening checkout...'
+                    : `${pack.credits.toLocaleString('en-ZA')} credits${pack.price ? ` · ${formatRand(pack.price)}` : ''}`}
+                </Button>
+              ))}
+            </div>
+            <p className="text-muted text-xs">
               Included credits reset on {formatDate(credits?.resetAt)}. Bonus credits stay until used.
             </p>
-          </div>
+          </section>
+        </CardContent>
+      </Card>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="rounded-lg border border-border bg-sheet p-4">
-              <h3 className="text-sm font-semibold text-text">Credit usage by feature</h3>
-              <div className="mt-3 space-y-2">
-                {(creditLedger?.byFeature || []).length === 0 ? (
-                  <p className="text-sm text-muted">No metered usage yet this period.</p>
-                ) : (
-                  creditLedger?.byFeature.map((row) => (
-                    <div key={row.featureKey} className="flex items-center justify-between gap-3 text-sm">
-                      <span className="truncate text-muted">{row.label}</span>
-                      <span className="font-semibold text-text">{row.credits}</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-            <div className="rounded-lg border border-border bg-sheet p-4">
-              <h3 className="text-sm font-semibold text-text">Recent credit activity</h3>
-              <div className="mt-3 space-y-2">
-                {(creditLedger?.recent || []).length === 0 ? (
-                  <p className="text-sm text-muted">Credit activity will appear here as AI tools run.</p>
-                ) : (
-                  creditLedger?.recent.slice(0, 5).map((entry) => (
-                    <div key={entry.id} className="flex items-center justify-between gap-3 text-sm">
-                      <span className="min-w-0">
-                        <span className="block truncate text-muted">{entry.label}</span>
-                        <span className="block text-xs text-muted">{formatDate(entry.createdAt)}</span>
-                      </span>
-                      <span className="font-semibold text-text">{entry.credits}</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-
-          <Separator />
-
+      <Card>
+        <CardContent className="space-y-5 pt-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-text font-semibold">Plans and card checkout</h3>
               <p className="text-muted text-sm">Pay securely by card through hosted checkout.</p>
             </div>
-            <div className="inline-flex rounded-lg border border-border bg-sheet p-1 w-fit">
+            <div className="guava-range" role="group" aria-label="Plan billing cycle">
               {(['monthly', 'annual'] as const).map((cycle) => (
                 <button
                   key={cycle}
                   type="button"
                   onClick={() => setBillingCycle(cycle)}
-                  className={
-                    billingCycle === cycle
-                      ? 'px-3 py-1.5 rounded-md bg-guava-red text-white text-xs font-medium'
-                      : 'px-3 py-1.5 rounded-md text-muted text-xs font-medium hover:text-text'
-                  }
+                  aria-label={cycle === 'annual' ? 'Annual' : 'Monthly'}
+                  aria-pressed={billingCycle === cycle}
                 >
                   {cycle === 'annual' ? 'Annual' : 'Monthly'}
                 </button>
@@ -172,17 +191,7 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
             </div>
           </div>
 
-          {pendingNotice && (
-            <div role="status" className="rounded-lg border border-border bg-sheet px-4 py-3 text-sm">
-              <p className="font-medium text-text">
-                {pendingNotice.title}
-              </p>
-              <p className="mt-1 text-muted">
-                {pendingNotice.body}
-              </p>
-            </div>
-          )}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
             {(isOwner ? account?.plans || [] : []).map((plan) => (
               <PlanCard
                 key={plan.id}
@@ -202,7 +211,7 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
           </div>
           {!isOwner && <p className="text-muted text-xs">Only the account owner can change billing.</p>}
         </CardContent>
-      </Card>}
+      </Card>
     </>
   )
 }

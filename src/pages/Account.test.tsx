@@ -600,6 +600,17 @@ describe('Account', () => {
     expect(screen.queryByText(/plan activated/i)).not.toBeInTheDocument()
   })
 
+  it('changes the plan comparison without opening checkout', async () => {
+    renderWithAuth(<Account />)
+    const monthly = await screen.findByRole('button', { name: 'Monthly' })
+    const annual = screen.getByRole('button', { name: 'Annual' })
+    expect(monthly).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(annual)
+    expect(annual).toHaveAttribute('aria-pressed', 'true')
+    expect(monthly).toHaveAttribute('aria-pressed', 'false')
+    expect(mockPost).not.toHaveBeenCalled()
+  })
+
   it('does not claim credits were added on a 202 credit purchase', async () => {
     mockPost.mockResolvedValueOnce({
       status: 202,
