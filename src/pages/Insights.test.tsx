@@ -448,6 +448,28 @@ describe('Insights', () => {
     expect(screen.queryByRole('button', { name: /try again \(3 credits\)/i })).not.toBeInTheDocument()
   })
 
+  // Q-20 (walk 6 O-1): a server with no AI provider refuses as AI_UNAVAILABLE. The owner reads the server's words, is
+  // offered no paid retry, and the refusal is never saved into the chat as Guava's reply.
+  it('shows AI_UNAVAILABLE as a failure, not an answer, with no paid retry and nothing saved as a reply', async () => {
+    mockBaseRequests()
+    vi.mocked(fetch).mockResolvedValue(streamResponse('event: error\ndata: ' + JSON.stringify({
+      code: 'AI_UNAVAILABLE', charged: false, credits: 0, retryable: false,
+      message: "Ask Guava isn't available right now. Nothing was charged.",
+    }) + '\n\n'))
+    mockPost.mockImplementation((url: string) => url === '/insight-chats'
+      ? Promise.resolve({ data: { chat: chat({ _id: 'chat-no-ai', messages: [] }) } })
+      : Promise.resolve({ data: {} }))
+    render(<Insights />)
+    await askQuestion('What should I prep tomorrow?')
+    await within(answerBubble()).findByText("Ask Guava isn't available right now. Nothing was charged.")
+    expect(chatFallbackCalls()).toHaveLength(0)
+    expect(within(answerBubble()).queryByRole('button', { name: /try again|load the full answer/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Chat status' })).not.toHaveTextContent(/it was charged|charge could not be confirmed/i)
+    const savedReplies = mockPatch.mock.calls.filter(([url, body]) => url === '/insight-chats/chat-no-ai'
+      && Array.isArray(body?.messages) && body.messages.some((message: { role: string }) => message.role === 'assistant'))
+    expect(savedReplies).toHaveLength(0)
+  })
+
   it('renders the interruption marker stored with a saved partial answer', async () => {
     const saved = chat({ messages: [
       { id: 'question', role: 'user', content: 'What should I stock?' },

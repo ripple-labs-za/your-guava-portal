@@ -40,6 +40,16 @@ describe('the codes BE-13-T02 round 2 registered', () => {
   })
 })
 
+describe('Q-20: no AI provider on the server', () => {
+  it('AI_UNAVAILABLE keeps the server words, says nothing was charged and offers no retry', () => {
+    const message = "Ask Guava isn't available right now. Nothing was charged."
+    const info = readApiError(axiosError(503, { success: false, code: 'AI_UNAVAILABLE', charged: false, message }))
+    expect(API_ERROR_COPY.AI_UNAVAILABLE).toMatchObject({ preferServerMessage: true, action: { kind: 'none' } })
+    expect(API_ERROR_COPY.AI_UNAVAILABLE.body).toMatch(/nothing was charged/i)
+    expect(info).toMatchObject({ code: 'AI_UNAVAILABLE', message })
+  })
+})
+
 describe('the codes the sprint names', () => {
   it('offers a local current-password retry without server text or a sign-in action', () => {
     expect(Object.prototype.hasOwnProperty.call(API_ERROR_COPY, 'CURRENT_PASSWORD_INCORRECT')).toBe(true)
