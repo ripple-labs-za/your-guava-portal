@@ -1,6 +1,5 @@
 .shell-content, .shell-header {
-  width: min(100%, 90rem);
-  margin-inline: auto;
+  width: 100%;
   padding-inline: clamp(1rem, 3.6vw, 3.75rem);
   min-width: 0;
 }
