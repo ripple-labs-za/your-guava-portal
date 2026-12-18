@@ -48,7 +48,7 @@ export default function Dashboard() {
         {isLoading ? (
           <>
             <span className="sr-only">Loading today&apos;s forecast</span>
-            <Skeleton className="h-44" />
+            <Skeleton className="h-44 lg:h-58 rounded-[1.25rem]" />
           </>
         ) : <ForecastSummary metrics={kpis} showArt={!!activeForecast && !isClosedDay && !isAwaitingHistory} />}
       </div>
@@ -99,7 +99,7 @@ export default function Dashboard() {
               )
             })
           : isLoading
-            ? Array.from({ length: 7 }).map((_, i) => <Skeleton key={i} className="w-16 h-14 rounded-lg shrink-0" />)
+            ? Array.from({ length: 7 }).map((_, i) => <Skeleton key={i} className="skeleton-inset w-full min-w-0 h-12 lg:h-32 rounded-lg" />)
             : null}
       </div>
 
@@ -238,8 +238,14 @@ export default function Dashboard() {
       )}
 
       {isLoading && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">
-          {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
+        <div className="rounded-[1.25rem] bg-surface p-6 loading-feedback">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex h-14 items-center gap-3">
+              <span className="size-8 rounded-full bg-border" />
+              <span className="h-3 w-1/3 rounded bg-border" />
+              <span className="ml-auto h-3 w-12 rounded bg-border" />
+            </div>
+          ))}
         </div>
       )}
 

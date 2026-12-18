@@ -117,14 +117,12 @@ export default function Forecasts() {
         </div>
 
         {loading && (
-          <div className="space-y-6" role="status" aria-live="polite" aria-busy="true">
+          <div className="space-y-4" role="status" aria-live="polite" aria-busy="true">
             <span className="sr-only">Loading this week&apos;s forecast</span>
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-72 w-full" />
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
-              {Array.from({ length: 7 }).map((_, i) => (
-                <Skeleton key={i} className="h-48" />
-              ))}
+            <Skeleton className="h-16 sm:h-18 rounded-2xl" />
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-4">
+              <Skeleton className="h-96 rounded-2xl" />
+              <Skeleton className="h-72 rounded-2xl" />
             </div>
           </div>
         )}

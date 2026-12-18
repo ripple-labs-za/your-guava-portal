@@ -715,7 +715,7 @@ describe('Insights', () => {
 
     render(<Insights />)
 
-    const skeletons = document.querySelectorAll('[class*="skeleton-shimmer"]')
+    const skeletons = document.querySelectorAll('.skeleton')
     expect(skeletons.length).toBeGreaterThan(0)
   })
 
