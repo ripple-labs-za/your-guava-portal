@@ -41,6 +41,7 @@ export function DayPlanner({ days, selected, select }: Props) {
 }
 
 function PlanSheet({ day, storageKey }: { day: Forecast, storageKey: string }) {
+  const finder = useRef<HTMLInputElement>(null)
   const sheet = useRef<HTMLHeadingElement>(null)
   const [lines, setLines] = useState(() => loadDraft(storageKey))
   const [saved, setSaved] = useState<boolean | null>(null)
@@ -84,7 +85,7 @@ function PlanSheet({ day, storageKey }: { day: Forecast, storageKey: string }) {
   }
   const name = search.trim()
   return (
-    <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-4 items-start">
+    <div className="work-plan grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-4 items-start">
       <div className="bg-surface rounded-2xl p-4 sm:p-6 min-w-0">
         <h2 className="font-semibold text-xl">{date}</h2>
         <div className="flex gap-x-3 flex-wrap text-sm text-muted mt-1">
@@ -111,14 +112,15 @@ function PlanSheet({ day, storageKey }: { day: Forecast, storageKey: string }) {
             add([newLine(item?.itemName ?? name, item)])
           }
         }}>
-          <input type="search" maxLength={120} value={search} onChange={e => setSearch(e.target.value)}
+          <input ref={finder} type="search" maxLength={120} value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Find or add a product" aria-label="Find or add a product"
             className="flex-1 min-w-0 rounded-xl px-3 bg-surface-2 min-h-11" />
           {name && <Button type="submit" variant="outline" disabled={included(name)}>Add</Button>}
         </form>
-        {lines.length > 0 && <button type="button" className="lg:hidden min-h-11 text-guava-green text-sm font-semibold"
+        {lines.length > 0 && <button type="button" className="plan-shortcut lg:hidden min-h-11 text-guava-green text-sm font-semibold"
           onClick={() => { sheet.current?.focus({preventScroll:true}); sheet.current?.scrollIntoView({ block: 'start' }) }}>
-          View day plan ({lines.length}) ↓
+          <span>View day plan ({lines.length}) ↓</span>
+          <span>{saved === false ? 'Unsaved' : 'In this browser'}</span>
         </button>}
         <div className="max-h-72 lg:max-h-[30rem] overflow-y-auto mt-2">
           {visible.map(item => {
@@ -147,7 +149,7 @@ function PlanSheet({ day, storageKey }: { day: Forecast, storageKey: string }) {
           <span className="text-xs text-muted" role="status">{saved === false ? 'Unsaved · Keep this page open'
             : lines.length ? 'Saved in this browser' : 'Private to this browser'}</span>
         </div>
-        <div className="mt-4 flex bg-surface-2 rounded-xl p-1">
+        <div className="plan-modes mt-4 flex bg-surface-2 rounded-xl p-1">
           {['Prep', 'Order'].map((label, i) => (
             <button type="button" key={label} aria-pressed={buy === !!i}
               className="flex-1 text-sm min-h-11 rounded-lg text-muted aria-pressed:bg-surface aria-pressed:text-guava-green font-semibold"
@@ -159,7 +161,8 @@ function PlanSheet({ day, storageKey }: { day: Forecast, storageKey: string }) {
         {!tasks.length ? (
           <div className="py-7 text-center">
             <div className="flex justify-center mb-3" aria-hidden="true">
-              <ProductArt name={buy ? 'Bottled Water' : 'Croissant'} size={68} />
+              <img className="work-illustration" width="620" height="620" alt=""
+                src={buy ? '/art/studio/order.webp' : '/art/studio/prep.webp'} />
             </div>
             <h3 className="font-semibold">{buy ? 'Build a draft order' : 'What are we making?'}</h3>
             <p className="mx-auto mt-1 max-w-xs text-sm text-muted">{buy
@@ -174,6 +177,9 @@ function PlanSheet({ day, storageKey }: { day: Forecast, storageKey: string }) {
                 {preview ? 'Close preview' : buy ? 'Generate order' : 'Kitchen list'}
               </Button>
             </div>
+            {!buy && (
+              <progress className="kitchen-progress" value={ready} max={tasks.length} aria-label="Prep complete" />
+            )}
             {buy && <p className="mt-2 text-xs text-muted">Count usable units and deliveries due before service. Pack size is units per pack.</p>}
             {!message && <p className="mt-2 text-sm text-muted">{incomplete ? 'Complete the quantities below.'
               : buy ? 'No extra stock needed.' : 'No prep remaining.'}</p>}
@@ -185,6 +191,10 @@ function PlanSheet({ day, storageKey }: { day: Forecast, storageKey: string }) {
                 catch { setCopied('Select the text above to copy it.') }
               }}>Copy text</Button> <span className="text-sm text-muted" role="status">{copied}</span>
             </div>}
+            <button type="button" className="back-to-sales" onClick={() => {
+              finder.current?.focus({ preventScroll: true })
+              finder.current?.scrollIntoView({ block: 'center' })
+            }}>↑ Back to products</button>
             <ul>{tasks.map(line => {
               const match = items.find(i => i.itemName === line.name)
               return <PlanLine key={line.name} line={line}

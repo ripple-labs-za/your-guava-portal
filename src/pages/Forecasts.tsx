@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router'
 import { useState, useCallback } from 'react'
 import { ChevronLeft, ChevronRight, TrendingUp } from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
@@ -44,7 +45,9 @@ export default function Forecasts() {
     null as Forecast | null
   )
   const [planId, setPlanId] = useState<string>()
-  const focusedDay = futureForecasts.find(day => day._id === planId) ?? tradingForecasts[0] ?? awaitingForecasts[0]
+  const requestedDate = useLocation().state?.planDate
+  const requested = futureForecasts.find(day => forecastDateKey(day).slice(0, 10) === requestedDate)
+  const focusedDay = futureForecasts.find(day => day._id === planId) ?? requested ?? tradingForecasts[0] ?? awaitingForecasts[0]
   const focusedIndex = focusedDay ? futureForecasts.indexOf(focusedDay) : -1
   const completeWeek = futureForecasts.length === 7 && !awaitingForecasts.length
   const tradingTotal = tradingForecasts.reduce((s, f) => s + (f.totalPredictedRevenue || 0), 0)
