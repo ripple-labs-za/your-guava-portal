@@ -36,7 +36,7 @@ export default function Signup() {
     const submittedEmail = email.trim().toLowerCase()
     try {
       const result = await register(submittedEmail, password, name, cafeName, orgName.trim() || undefined)
-      setVerificationMessage(result.message)
+      setVerificationMessage(null)
       setDeliveryMode(result.deliveryMode)
       setPassword('')
       setPendingEmail(result.email?.trim().toLowerCase() || submittedEmail)
@@ -97,16 +97,14 @@ export default function Signup() {
             Change email
           </button>
           <p className="mt-2 text-sm leading-6 text-muted">
-            {verificationMessage || 'Open the verification link to finish creating your account.'}
+            {verificationMessage || 'New here? Open the latest link and enter the password you just chose. Already registered? Look for sign-in help.'}
           </p>
           {deliveryMode === 'console' && (
             <p className="mt-2 rounded-lg border border-border px-3 py-2 text-xs text-muted" role="note">
               Development mode: no email was sent. The link is in the server log when EMAIL_CONSOLE_LINKS is on.
             </p>
           )}
-          <p className="mt-2 text-sm text-muted">
-            Open the latest link and enter the password you just chose.
-          </p>
+
           {/* The 24-hour window and the spam folder are the two things an owner
               needs when the link is slow, and neither was stated anywhere. */}
           <p className="mt-4 text-xs leading-5 text-muted">

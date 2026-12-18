@@ -257,6 +257,7 @@ describe('Signup pending screen', () => {
   it('tells the owner how long the link lasts and where else to look', async () => {
     await reachPendingScreen()
 
+    expect(screen.queryByText('Check your email.')).toBeNull()
     expect(screen.getByText(/24 hours/i)).toBeInTheDocument()
     expect(screen.getByText(/spam/i)).toBeInTheDocument()
   })
