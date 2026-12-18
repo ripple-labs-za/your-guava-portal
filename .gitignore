@@ -1,9 +1,9 @@
 node_modules
 dist
-!.env.example
 *.tsbuildinfo
 *.local
 .vercel
 config.bat
 .env
 .env.*
+!.env.example

@@ -131,7 +131,8 @@ describe('Team', () => {
       expect(within(dialog).getByRole('link', { name: 'Review members' })).toHaveAttribute('href', '#team-members')
       await userEvent.click(within(dialog).getByRole('link', { name: 'Review members' }))
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-      expect(document.getElementById('team-members')).toHaveFocus()
+      // The dialog restores focus on close, then Review members moves it on the next frame.
+      await waitFor(() => expect(document.getElementById('team-members')).toHaveFocus())
     } else {
       expect(within(dialog).queryByRole('link', { name: 'Review billing' })).not.toBeInTheDocument()
     }
