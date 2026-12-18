@@ -23,6 +23,7 @@ import { confirmUpload as confirmUploadRequest, type ConfirmUploadResponse } fro
 import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/utils'
 import { addLocalDays, parseDateOnly, toLocalDateOnly } from '@/lib/date'
+import { dataFreshness } from '@/lib/dataFreshness'
 import type { Cafe, TradingHoursEntry } from '@/types'
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -271,31 +272,28 @@ function DataStatusCard({
   const todayCount = coverageMap.get(today) ?? 0
 
   const daysSince = status?.daysSinceLatest ?? null
+  // Recency and coverage are separate facts (Q-15): a recent last sale no longer reads as "up to date"
+  // when most of the last 30 days hold no sales.
+  const freshness = dataFreshness(status, days30, isScheduledClosed, today)
   let pillColor = 'bg-red-500/20 text-red-400 border-red-500/30'
-  let statusLabel = 'No data uploaded yet'
   let statusSubtitle = 'Upload your first sales CSV or XLSX to get started.'
   let statusAction: string | null = null
 
   if (!loading && status && status.latestDataDate) {
-    if (daysSince !== null && daysSince < 2) {
+    if (freshness.recency === 'current') {
       // Opaque ground, not a /20 alpha fill: composited over the card this measured
       // 4.2:1 (#4da63b on #243621) at 12px, under the 4.5 AA needs. The palette
       // already carries the fixed token for exactly this.
       pillColor = 'bg-guava-green-surface text-guava-green border-guava-green/30'
-      statusLabel = 'Data is up to date'
-    } else if (daysSince !== null && daysSince <= 7) {
+    } else if (freshness.recency === 'behind') {
       pillColor = 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
-      statusLabel = `Data is ${daysSince} day${daysSince === 1 ? '' : 's'} behind`
-    } else {
-      pillColor = 'bg-red-500/20 text-red-400 border-red-500/30'
-      statusLabel = daysSince !== null ? `Data is ${daysSince} days behind` : 'Data status unknown'
     }
 
     const txLabel = status.totalTransactions.toLocaleString() + ' transactions'
     const span = status.earliestDataDate
       ? monthsSpan(status.earliestDataDate, status.latestDataDate)
       : ''
-    statusSubtitle = `Latest: ${formatDate(status.latestDataDate)} · ${txLabel}${span ? ` across ${span}` : ''}`
+    statusSubtitle = `${txLabel}${span ? ` across ${span}` : ''}`
 
     // "Data is 4 days behind" states a fact the owner already knows and gives them
     // nothing to do with it. Name the window they need to export, starting the day
@@ -338,8 +336,10 @@ function DataStatusCard({
             <div className="min-w-0 flex-1 basis-64">
               <div className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium mb-2', pillColor)}>
                 <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                {statusLabel}
+                {freshness.recencyLabel}
+                {freshness.behindLabel && ` · ${freshness.behindLabel}`}
               </div>
+              {freshness.coverageLabel && <p className="text-text text-sm">{freshness.coverageLabel}</p>}
               <p className="text-[#9E9E9E] text-sm break-words">{statusSubtitle}</p>
               {statusAction && (
                 <p className="text-text text-sm mt-1">{statusAction}</p>
@@ -407,11 +407,16 @@ function DataStatusCard({
                   <Upload className="w-3.5 h-3.5" />
                   Upload latest data
                 </Button>
-              ) : (
+              ) : freshness.upToDate ? (
                 <div className="flex items-center gap-1.5 text-guava-green text-sm font-medium">
                   <CheckCircle className="w-4 h-4" />
                   Up to date
                 </div>
+              ) : (
+                <Button variant="outline" size="sm" className="rounded-lg" onClick={onUploadClick} disabled={uploadDisabled}>
+                  <Upload className="w-3.5 h-3.5" />
+                  Upload missing days
+                </Button>
               )}
             </div>
           </div>

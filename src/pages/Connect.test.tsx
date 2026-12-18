@@ -616,6 +616,32 @@ describe('Connect first-run guidance', () => {
     expect(screen.getByText(/drop the other 2 files/i)).toBeInTheDocument()
   })
 
+  // Q-15: the second test café said "Data is up to date" with sales on only 2 of the last 30 days.
+  it('shows how recent the latest sale is and how many days hold sales as two separate facts', async () => {
+    const key = (daysAgo: number) => {
+      const d = new Date()
+      d.setHours(12, 0, 0, 0)
+      d.setDate(d.getDate() - daysAgo)
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    }
+    mockGet.mockImplementation((url: string) => {
+      if (url.includes('/auth/me')) return Promise.resolve({ data: { id: 'u1', role: 'owner' } })
+      if (url.includes('/transactions/status')) {
+        return Promise.resolve({ data: { data: {
+          latestDataDate: key(1), earliestDataDate: key(2), daysSinceLatest: 1, totalTransactions: 40,
+          coverage30d: [{ date: key(2), count: 20 }, { date: key(1), count: 20 }],
+        } } })
+      }
+      return Promise.reject(new Error('Unknown URL'))
+    })
+
+    render(<Connect />)
+
+    expect(await screen.findByText(/^Latest sales \d{1,2} \w{3}/)).toBeInTheDocument()
+    expect(screen.getByText('2 of 30 days with data')).toBeInTheDocument()
+    expect(screen.queryByText(/up to date/i)).toBeNull()
+  })
+
   it('gives each coverage square a name and states the gap count in words', async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes('/auth/me')) return Promise.resolve({ data: { id: 'u1', role: 'owner' } })
