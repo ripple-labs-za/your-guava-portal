@@ -314,12 +314,9 @@ async function openAddShiftForm() {
 // now a routine outcome of ordinary rostering. `await api.post('/shifts', data)`
 // with no catch turned every one of those into an unhandled rejection: the
 // button flickered 'Adding...', the form stayed open, and nothing was said.
-// PENDING: these specify Roster behaviour that does not exist yet. They were
-// written during an audit pass that was interrupted before the implementation
-// landed, and are kept as the specification for that work rather than deleted.
-// Roster today has no shift-removal control, does not surface the backend's
-// 409 SHIFT_OVERLAP rejection, and renders a load failure as an empty week.
-describe.skip('Roster shift creation failures', () => {
+// Both rejection cases pass since Roster surfaces the backend's 409s (BE-08-T04); unskipped 18 Dec. The two
+// skipped cases below need product work, so they stay as its specification.
+describe('Roster shift creation failures', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
@@ -360,7 +357,8 @@ describe.skip('Roster shift creation failures', () => {
 
   // 16:00 to 08:00 yields hoursWorked = -8 and a 400 the form did nothing to
   // prevent and nothing to explain.
-  it('blocks an end time at or before the start time before calling the API', async () => {
+  // Skipped: since BE-08-T04, 16:00 to 08:00 is a valid overnight shift (endsNextDay), so the form must not block it.
+  it.skip('blocks an end time at or before the start time before calling the API', async () => {
     render(<Roster />)
     await openAddShiftForm()
 
@@ -373,7 +371,8 @@ describe.skip('Roster shift creation failures', () => {
     expect(mockPost).not.toHaveBeenCalled()
   })
 
-  it('shows the hours a valid shift will record', async () => {
+  // Skipped: the Add Shift form has no hours preview yet; adding one is product work, not a test fix.
+  it.skip('shows the hours a valid shift will record', async () => {
     render(<Roster />)
     await openAddShiftForm()
 
@@ -389,11 +388,7 @@ describe.skip('Roster shift creation failures', () => {
 // shift permanently corrupted the week's hours -- and, because those totals
 // drive the >45h overtime badge, could raise a false BCEA warning that could
 // never be cleared.
-// PENDING: these specify Roster behaviour that does not exist yet. They were
-// written during an audit pass that was interrupted before the implementation
-// landed, and are kept as the specification for that work rather than deleted.
-// Roster today has no shift-removal control, does not surface the backend's
-// 409 SHIFT_OVERLAP rejection, and renders a load failure as an empty week.
+// Skipped, all five: Roster still has no shift-removal control (DELETE /shifts/:id exists), so this is the spec for it.
 describe.skip('Roster shift removal', () => {
   const shift = {
     _id: 'shift1',
@@ -467,11 +462,6 @@ describe.skip('Roster shift removal', () => {
   })
 })
 
-// PENDING: these specify Roster behaviour that does not exist yet. They were
-// written during an audit pass that was interrupted before the implementation
-// landed, and are kept as the specification for that work rather than deleted.
-// Roster today has no shift-removal control, does not surface the backend's
-// 409 SHIFT_OVERLAP rejection, and renders a load failure as an empty week.
 // Active since BE-13-T07, which implements it (WS-11-T03).
 describe('Roster load failures', () => {
   beforeEach(() => {
