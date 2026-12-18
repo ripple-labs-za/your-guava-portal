@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
-import { MemoryRouter, useLocation } from 'react-router'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { TopToolbar } from './TopToolbar'
 import { AuthContext } from '@/contexts/AuthContext'
 import api from '@/lib/api'
@@ -14,7 +14,14 @@ const apiMock = api as unknown as { get: ReturnType<typeof vi.fn> }
 
 function LocationProbe() {
   const location = useLocation()
-  return <div data-testid="location">{location.pathname}{location.search}</div>
+  const navigate = useNavigate()
+  return (
+    <>
+      <div data-testid="location">{location.pathname}{location.search}</div>
+      <button type="button" onClick={() => navigate('/history')}>Probe: go to History</button>
+      <button type="button" onClick={() => navigate(-1)}>Probe: browser Back</button>
+    </>
+  )
 }
 
 function renderToolbar({ available = 1234, logout = vi.fn().mockResolvedValue(undefined), organization = { plan: 'starter', billingStatus: 'trialing', billingCycle: 'monthly' } } = {}) {
@@ -166,6 +173,33 @@ describe('TopToolbar', () => {
       expect(screen.getByTestId('location')).toHaveTextContent('/performance?view=combos')
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       expect(close).toHaveBeenCalled()
+    } finally {
+      for (const [key, descriptor] of saved) {
+        if (descriptor) Object.defineProperty(proto, key, descriptor)
+        else Reflect.deleteProperty(proto, key)
+      }
+    }
+  })
+
+  it('closes the tour for good when the page changes under it, so coming back does not reopen it', async () => {
+    const proto = HTMLDialogElement.prototype
+    const saved = ['showModal', 'close'].map(key => [key, Object.getOwnPropertyDescriptor(proto, key)] as const)
+    Object.defineProperties(proto, {
+      showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true } },
+      close: { configurable: true, value(this: HTMLDialogElement) { this.open = false } },
+    })
+    try {
+      renderToolbar()
+      fireEvent.click(screen.getByRole('button', { name: 'Open user menu' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Take a quick tour' }))
+      expect(await screen.findByText('Bring in your sales')).toBeVisible()
+      fireEvent.click(screen.getByRole('button', { name: 'Probe: go to History', hidden: true }))
+      expect(screen.getByTestId('location')).toHaveTextContent('/history')
+      expect(screen.queryByRole('dialog', { hidden: true })).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Probe: browser Back', hidden: true }))
+      expect(screen.getByTestId('location')).toHaveTextContent('/today')
+      expect(screen.queryByRole('dialog', { hidden: true })).not.toBeInTheDocument()
+      expect(screen.queryByText('Bring in your sales')).not.toBeInTheDocument()
     } finally {
       for (const [key, descriptor] of saved) {
         if (descriptor) Object.defineProperty(proto, key, descriptor)
