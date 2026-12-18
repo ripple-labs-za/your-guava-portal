@@ -1,0 +1,65 @@
+.dialog-art {
+  flex: none;
+  width: 2.875rem;
+  height: 2.875rem;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px #0002);
+}
+.dialog-title {
+  display: flex;
+  gap: .875rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+  font-weight: 620;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.dialog-panel {
+  max-height: calc(100dvh - 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1.35rem;
+  overflow-wrap: anywhere;
+}
+.dialog-actions { flex-wrap: wrap; }
+.dialog-actions button { min-height: 44px; max-width: 100%; white-space: normal; height: auto; }
+@media (width < 30rem) {
+  .dialog-art { width: 2.25rem; height: 2.25rem; }
+  .dialog-title { gap: .625rem; }
+}
+
+.portal-tour {
+  width: min(26rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1rem 1.5rem 1.25rem;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  border-radius: 1.65rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: center;
+  box-shadow: 0 24px 100px #0003;
+}
+.portal-tour::backdrop { background: var(--color-dim); backdrop-filter: blur(6px); }
+.portal-tour button { min-height: 44px; min-width: 44px; border-radius: .875rem; font-size: .9375rem; font-weight: 560; }
+.portal-tour button:hover { background-color: var(--color-border); }
+.tour-top, .tour-actions { display: flex; align-items: center; justify-content: space-between; }
+.tour-top { margin-right: -.625rem; color: var(--color-muted); font-size: .875rem; font-weight: 540; }
+.tour-top button { display: grid; place-items: center; }
+.tour-scene { position: relative; height: clamp(6rem, 20dvh, 10rem); margin: .5rem auto 1.25rem; aspect-ratio: 1.55; }
+.tour-scene .dialog-art { position: absolute; left: 6%; top: 0; height: 94%; width: 61%; transform: rotate(-7deg); }
+.tour-item { position: absolute; right: 3%; bottom: -4%; width: 47%; height: 72%; object-fit: contain; filter: drop-shadow(0 5px 6px #0003); }
+.tour-count { font-variant-numeric: tabular-nums; color: var(--color-guava-green); font-size: .8125rem; font-weight: 650; }
+.portal-tour h2 { font-size: clamp(1.25rem, 5.7vw, 1.625rem); line-height: 1.18; font-weight: 640; margin: .625rem 0; text-wrap: balance; }
+.tour-body { color: var(--color-muted); font-size: .9375rem; line-height: 1.5; min-height: 4.5em; text-wrap: pretty; }
+.tour-visit { margin: .5rem 0 1rem; padding: 0 .875rem; color: var(--color-brand); }
+.tour-actions { gap: .5rem; }
+.tour-actions button { flex: 1; }
+.tour-actions button:last-child { background: var(--color-guava-green); color: var(--color-canvas); }
+.tour-actions button:last-child:hover { filter: brightness(.94); }
+@media (height < 32rem) {
+  .tour-scene { display: none; }
+  .tour-body { min-height: 0; }
+}

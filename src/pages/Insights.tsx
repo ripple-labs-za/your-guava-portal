@@ -1,4 +1,4 @@
-import { Trash2 } from '@/components/ui/glyphs'
+import { DialogArt } from '@/components/ui/DialogArt'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Button } from '@/components/ui/button'
 import { ChatHistoryPanel } from '@/components/insights/ChatHistoryPanel'
@@ -53,11 +53,11 @@ export default function Insights() {
         >
           <form
             onSubmit={confirmRenameChat}
-            className="w-full max-w-md rounded-2xl border border-border bg-surface-2 p-5"
+            className="dialog-panel w-full max-w-md rounded-2xl border border-border bg-surface-2 p-5"
           >
-            <div className="mb-4">
+            <div className="mb-4 flex items-center gap-3">
+              <DialogArt name="chat" />
               <h2 id="rename-chat-title" className="text-lg font-semibold text-text">Rename chat</h2>
-              <p className="mt-1 text-sm text-muted">Give this conversation a clearer name.</p>
             </div>
             <input
               value={renameTitle}
@@ -92,11 +92,9 @@ export default function Insights() {
           aria-modal="true"
           aria-labelledby="delete-chat-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface-2 p-5">
+          <div className="dialog-panel w-full max-w-md rounded-2xl border border-border bg-surface-2 p-5">
             <div className="mb-5 flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center text-guava-red-text">
-                <Trash2 className="h-5 w-5" />
-              </div>
+              <DialogArt name="remove" />
               <div>
                 <h2 id="delete-chat-title" className="text-lg font-semibold text-text">Delete chat?</h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted">

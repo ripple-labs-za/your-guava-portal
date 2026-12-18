@@ -1,3 +1,4 @@
+import { DialogArt } from '@/components/ui/DialogArt'
 import { useRef, useEffect } from 'react'
 import { CheckCircle, LoaderCircle } from '@/components/ui/glyphs'
 import type { UploadRowError } from '@/types/upload'
@@ -128,12 +129,10 @@ export function ProcessingOverlay({
         aria-modal="true"
         aria-labelledby="import-progress-title"
         tabIndex={-1}
-        className="w-full max-w-lg rounded-xl border border-border bg-surface p-6"
+        className="dialog-panel w-full max-w-lg rounded-xl border border-border bg-surface p-6"
       >
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center">
-            <LoaderCircle className="h-5 w-5 animate-spin text-guava-red-text" />
-          </div>
+          <DialogArt name="receipt" />
           <div className="min-w-0 flex-1" aria-live="polite">
             <p id="import-progress-title" className="font-semibold text-text">{current.title}</p>
             <p className="mt-1 text-sm text-muted">{current.detail}</p>

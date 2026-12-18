@@ -1,3 +1,4 @@
+import { DialogArt, type Illustration } from '@/components/ui/DialogArt'
 import { useEffect, useRef } from 'react'
 import { X } from '@/components/ui/glyphs'
 import { cn } from '@/lib/utils'
@@ -17,12 +18,14 @@ export const FOCUSABLE_SELECTOR =
 export function Dialog({
   open,
   title,
+  art = 'apron',
   description,
   children,
   footer,
   onClose,
 }: {
   open: boolean
+  art?: Illustration
   title: string
   description?: string
   children: React.ReactNode
@@ -96,24 +99,25 @@ export function Dialog({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="flex max-h-[calc(100vh-3rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface focus-visible:outline-none"
+        className="dialog-panel flex max-h-[calc(100vh-3rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface focus-visible:outline-none"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border p-5">
-          <div className="min-w-0">
-            <h2 className="text-base font-semibold text-text">{title}</h2>
+        <div className="flex items-start gap-3 px-5 pt-5">
+          <DialogArt name={art} />
+          <div className="min-w-0 flex-1 self-center">
+            <h2 className="text-lg leading-tight font-semibold text-text">{title}</h2>
             {description && <p className="mt-1 text-sm text-muted">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-text"
+            className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-text"
             aria-label={`Close ${title}`}
           >
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        <div className="flex justify-end gap-2 border-t border-border p-5">{footer}</div>
+        <div className="dialog-actions flex justify-end gap-2 px-5 pb-5">{footer}</div>
       </div>
     </div>
   )

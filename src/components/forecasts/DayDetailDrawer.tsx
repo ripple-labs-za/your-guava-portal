@@ -1,3 +1,4 @@
+import { DialogArt } from '@/components/ui/DialogArt'
 import { X, Coffee, Droplets, UtensilsCrossed, Waves, Sparkles } from '@/components/ui/glyphs'
 import { Separator } from '@/components/ui/separator'
 import { ModifierBreakdown } from '@/components/forecasts/ModifierBreakdown'
@@ -34,8 +35,9 @@ export function DayDetailDrawer(props: Props) {
         tabIndex={-1}
       >
         {/* Header */}
-        <div className="sticky top-0 bg-surface border-b border-border px-5 py-4 flex items-start justify-between gap-4 z-10">
-          <div>
+        <div className="sticky top-0 bg-surface border-b border-border px-5 py-4 flex items-center gap-3 z-10">
+          <DialogArt name="calendar" />
+          <div className="min-w-0 flex-1">
             <p id="day-forecast-dialog-title" className="text-text font-semibold text-base">
               {isClosed ? 'Closed day' : isPast ? 'Day review' : 'Day forecast'} — {getDayLabel(calendarDate)}
             </p>
@@ -43,7 +45,7 @@ export function DayDetailDrawer(props: Props) {
           </div>
           <button
             onClick={onClose}
-            className="text-muted hover:text-text p-1 -mr-1 shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green"
+            className="text-muted hover:text-text p-3.5 -mr-2 shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green"
             aria-label="Close forecast details"
           >
             <X className="w-4 h-4" />

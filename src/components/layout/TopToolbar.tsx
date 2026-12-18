@@ -1,3 +1,5 @@
+import { usePortalTour } from './PortalTour'
+import { formatCompactNumber, initialsFor } from './toolbarFormat'
 import { Appearance } from '@/components/ui/Appearance'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -23,17 +25,6 @@ import { cn } from '@/lib/utils'
 
 type OpenMenu = 'notifications' | 'user' | null
 const USE_CREDIT_CACHE = import.meta.env.MODE !== 'test'
-
-const formatCompactNumber = (value?: number) => {
-  if (typeof value !== 'number') return '...'
-  return value.toLocaleString('en-ZA')
-}
-
-const initialsFor = (name?: string | null, email?: string | null) => {
-  const source = (name || email || 'User').trim()
-  const words = source.includes('@') ? [source[0]] : source.split(/\s+/)
-  return words.slice(0, 2).map((word) => word[0]?.toUpperCase()).join('')
-}
 
 export function TopToolbar() {
   const { user, logout, isOwner } = useAuth()
@@ -158,6 +149,7 @@ export function TopToolbar() {
     setOpenMenu(null)
     navigate(path)
   }
+  const tour = usePortalTour(goTo)
 
   const handleLogout = async () => {
     setLoggingOut(true)
@@ -253,6 +245,7 @@ export function TopToolbar() {
           type="button"
           onClick={() => setOpenMenu(openMenu === 'user' ? null : 'user')}
           className="flex h-11 items-center gap-1 rounded-full px-1 text-sm text-text transition-colors hover:border-rule hover:bg-surface-2"
+          ref={tour.returnTo}
           aria-label="Open user menu"
           aria-expanded={openMenu === 'user'}
         >
@@ -277,6 +270,10 @@ export function TopToolbar() {
               className="flex w-full justify-between px-4 py-3 text-sm hover:bg-surface-2">
               Credits <span>{creditsLoading ? '…' : formatCompactNumber(availableCredits)}</span>
             </button>
+            <button type="button" onClick={() => { setOpenMenu(null); tour.start() }}
+              className="flex w-full px-4 py-3 text-sm hover:bg-surface-2">
+              Take a quick tour
+            </button>
             <Appearance />
             <div className="p-2">
               <button
@@ -292,6 +289,7 @@ export function TopToolbar() {
           </div>
         )}
       </div>
+      {tour.dialog}
     </div>
   )
 }
