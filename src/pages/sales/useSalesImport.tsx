@@ -1,3 +1,4 @@
+import { reviewMessage } from '@/lib/uploads'
 import { useState, type DragEvent, type ChangeEvent } from 'react'
 import type { StageUploadResponse } from '@/types/upload'
 import api from '@/lib/api'
@@ -51,6 +52,7 @@ export function useSalesImport() {
     setResult(null)
     setStageErrorMsg(null)
 
+    let staged: StageUploadResponse | undefined
     const formData = new FormData()
     formData.append('file', file)
     if (allowMapping) formData.append('mappingCreditLimit', '10')
@@ -64,6 +66,7 @@ export function useSalesImport() {
           if (e.total) setProgress(Math.min(35, Math.round((e.loaded / e.total) * 35)))
         },
       })
+      staged = data
       if (data.needsConfirmation) {
         setStageResponse(data)
         setStageErrorMsg(null)
@@ -88,6 +91,14 @@ export function useSalesImport() {
         finishConfirmation(confirmed)
       }
     } catch (err: unknown) {
+      const review = reviewMessage(err)
+      if (review && staged) {
+        clearPhaseTimer()
+        setStageResponse(staged)
+        setStageErrorMsg(review)
+        setUploadState('idle')
+        return
+      }
       handleUploadFailure(err)
     } finally {
       uploadAbortRef.current = null

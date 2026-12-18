@@ -1,3 +1,4 @@
+import { reviewMessage } from '@/lib/uploads'
 import { useAuth } from '@/hooks/useAuth'
 import { ColumnMappingWizard } from '@/components/upload/ColumnMappingWizard'
 import { UploadHistoryCard } from '@/components/upload/UploadHistoryCard'
@@ -143,6 +144,12 @@ export default function Connect() {
                 setStageResponse(null)
                 setUploadState('still_running')
                 setHistoryRefreshKey((key) => key + 1)
+                return
+              }
+              const review = reviewMessage(err)
+              if (review) {
+                setStageErrorMsg(review)
+                setUploadState('idle')
                 return
               }
               const msg = uploadFailureMessage(err)

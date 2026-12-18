@@ -781,6 +781,20 @@ describe('Connect mapping wizard lifecycle', () => {
     expect(form.get('mappingCreditLimit')).toBe(allow ? '10' : null)
   })
 
+  it('reopens the auto-matched file with a rejected example and no second commit on review', async () => {
+    mockPost.mockImplementation((url: string) => url === '/transactions/upload'
+      ? stageOnly(false)(url)
+      : Promise.reject({ response: { status: 422, data: { code: 'SEVERE_PARTIAL_IMPORT',
+          details: { errors: 10, totalRows: 12, rowErrors: [{ rowNumber: 3, reason: 'Invalid date' }] } } } }))
+    render(<Connect />)
+    await screen.findByText(/drop your sales csv/i)
+    pickFile(new File(['a,b'], 'week.csv', { type: 'text/csv' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Review columns' }))
+    expect(await screen.findByTestId('column-mapping-wizard')).toHaveTextContent(/Row 3: Invalid date/)
+    expect(mockPost.mock.calls.filter(([path]) => path === '/uploads/u1/confirm')).toHaveLength(1)
+    expect(screen.queryByText('Upload failed')).not.toBeInTheDocument()
+  })
+
   it('takes the drop zone away while the wizard is open', async () => {
     render(<Connect />)
     await screen.findByText(/drop your sales csv/i)

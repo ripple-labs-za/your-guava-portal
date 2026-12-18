@@ -49,12 +49,18 @@ export const confirmationKeyFor = (uploadId: string): string => {
   return generated
 }
 
+type PartialDetails = {
+  errors?: number
+  totalRows?: number
+  rowErrors?: { rowNumber: number; reason: string }[]
+}
+
 const responseOf = (error: unknown) =>
   error && typeof error === 'object' && 'response' in error
     ? (error as {
         response?: {
           status?: number
-          data?: { code?: string; details?: { errors?: number; totalRows?: number } }
+          data?: { code?: string; message?: string; details?: PartialDetails }
         }
       }).response
     : undefined
@@ -65,10 +71,19 @@ const responseOf = (error: unknown) =>
  * valid rows" of a file nothing could be imported from (BE-03-T12). The one decision point for Data Health and the
  * upload page.
  */
-export const severePartialImportDetails = (error: unknown): { errors?: number; totalRows?: number } | null => {
+export const severePartialImportDetails = (error: unknown): PartialDetails | null => {
   const response = responseOf(error)
   if (response?.status !== 422 || response.data?.code !== 'SEVERE_PARTIAL_IMPORT') return null
   return response.data.details ?? {}
+}
+
+export function reviewMessage(error: unknown): string | null {
+  const details = severePartialImportDetails(error)
+  if (!details) return null
+  const examples = Array.isArray(details.rowErrors)
+    ? details.rowErrors.slice(0, 3).map(row => `Row ${row.rowNumber}: ${row.reason}`)
+    : []
+  return [responseOf(error)?.data?.message || 'Check the column matches and try again.', ...examples].join(' ')
 }
 
 /**

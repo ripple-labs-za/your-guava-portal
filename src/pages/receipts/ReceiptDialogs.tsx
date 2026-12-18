@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { ColumnMappingWizard } from '@/components/upload/ColumnMappingWizard'
 import { deleteUploadConsequence, overlapNotice, readmissionOutcome } from '@/lib/uploadMessages'
 import { readApiError } from '@/lib/apiErrors'
-import { confirmUpload } from '@/lib/uploads'
+import { confirmUpload, reviewMessage } from '@/lib/uploads'
 import type { ColumnMapping, ItemsMode } from '@/types/upload'
 import { type useReceipt } from '@/pages/receipts/useReceipt'
 import { extractApiError } from '@/pages/receipts/receiptTools'
@@ -56,6 +56,7 @@ export function ReceiptDialogs({ model }: { model: ReturnType<typeof useReceipt>
           so a reload stranded the upload permanently. */}
       {completing && upload && (
         <ColumnMappingWizard
+          errorMessage={model.completeError}
           open
           headers={upload.headers ?? []}
           preview={upload.sampleRows || []}
@@ -80,6 +81,11 @@ export function ReceiptDialogs({ model }: { model: ReturnType<typeof useReceipt>
                 setAlreadyImported(true)
                 return
               }
+              const review = reviewMessage(err)
+              if (review) {
+                setCompleteError(review)
+                return
+              }
               setCompleteError(extractApiError(err, 'Import failed. Check the column choices and try again.'))
               setCompleting(false)
             }
@@ -89,6 +95,7 @@ export function ReceiptDialogs({ model }: { model: ReturnType<typeof useReceipt>
 
       {remapping && upload && (
         <ColumnMappingWizard
+          errorMessage={model.remapError}
           open
           // The old fallback offered the columns the user had already mapped,
           // which can never contain the one they got wrong -- and an empty
@@ -114,6 +121,11 @@ export function ReceiptDialogs({ model }: { model: ReturnType<typeof useReceipt>
               // just changed. Re-fetching shows the new stats in place.
               setDetailReloadToken((current) => current + 1)
             } catch (err: unknown) {
+              const review = reviewMessage(err)
+              if (review) {
+                setRemapError(review)
+                return
+              }
               setRemapError(extractApiError(err, 'Re-map failed. Check the column choices and try again.'))
               setRemapping(false)
             }
