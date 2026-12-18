@@ -1,6 +1,6 @@
 import { Appearance } from '@/components/ui/Appearance'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import {
   Bell,
   ChevronDown,
@@ -38,6 +38,7 @@ const initialsFor = (name?: string | null, email?: string | null) => {
 export function TopToolbar() {
   const { user, logout, isOwner } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const toolbarRef = useRef<HTMLDivElement | null>(null)
   const latestCreditSnapshotRef = useRef<GuavaCreditSnapshot | null>(null)
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
@@ -54,9 +55,16 @@ export function TopToolbar() {
   const [loggingOut, setLoggingOut] = useState(false)
 
   useEffect(() => {
-    latestCreditSnapshotRef.current = null
     setReadOnlyOverride(null)
     setCreditSnapshotOverride(null)
+    setCredits(null)
+  }, [user?.orgId])
+
+  useEffect(() => {
+    setOpenMenu(null)
+    // Keep the last balance visible during a background refresh. Only a
+    // credit event newer than this request may supersede its response.
+    latestCreditSnapshotRef.current = null
     if (!user) {
       setCredits(null)
       return
@@ -66,6 +74,7 @@ export function TopToolbar() {
 
     const cached = USE_CREDIT_CACHE ? cachedCreditBalance(orgId) : null
     if (cached) {
+      setCreditSnapshotOverride(null)
       setCredits(cached)
       setCreditsLoading(false)
       return
@@ -75,6 +84,7 @@ export function TopToolbar() {
     api
       .get<CreditBalance>('/account/credits')
       .then(({ data }) => {
+        if (cancelled) return
         const latestSnapshot = latestCreditSnapshotRef.current
         const resolvedData = latestSnapshot
           ? {
@@ -88,7 +98,8 @@ export function TopToolbar() {
         if (USE_CREDIT_CACHE) {
           cacheCreditBalance(orgId, resolvedData)
         }
-        if (!cancelled) setCredits(resolvedData)
+        setCreditSnapshotOverride(null)
+        setCredits(resolvedData)
       })
       .catch(() => {
         if (!cancelled) setCredits(null)
@@ -100,7 +111,7 @@ export function TopToolbar() {
     return () => {
       cancelled = true
     }
-  }, [user?.orgId])
+  }, [pathname, user?.orgId])
 
   useEffect(() => {
     const updateCredits = (event: Event) => {
@@ -189,7 +200,7 @@ export function TopToolbar() {
       >
         <WalletCards className="h-5 w-5 text-muted" />
         <span className="hidden text-muted md:inline">Credits</span>
-        <span>{creditsLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : formatCompactNumber(availableCredits)}</span>
+        <span className="min-w-[3ch] text-right tabular-nums">{creditsLoading && availableCredits == null ? <span className="loading-feedback">…</span> : formatCompactNumber(availableCredits)}</span>
       </button>
 
       <div className="relative">

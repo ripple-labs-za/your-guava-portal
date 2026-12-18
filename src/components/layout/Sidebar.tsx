@@ -17,6 +17,7 @@ export const SIDEBAR_ID = 'app-sidebar'
 interface SidebarProps {
   isOpen?: boolean
   onClose?: () => void
+  savedName?: string
   onCafeName?: (name: string) => void
 }
 
@@ -25,7 +26,7 @@ interface CafeOption {
   name: string
 }
 
-export function Sidebar({ isOpen, onClose, onCafeName }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, onCafeName, savedName }: SidebarProps) {
   const { user, logout, switchCafe, isOwner } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -33,6 +34,7 @@ export function Sidebar({ isOpen, onClose, onCafeName }: SidebarProps) {
   useEffect(() => { onCafeName?.(cafeName) }, [cafeName, onCafeName])
   const [cafeList, setCafeList] = useState<CafeOption[]>([])
   const [switcherOpen, setSwitcherOpen] = useState(false)
+  useEffect(() => { setSwitcherOpen(false) }, [location.pathname])
   const switcherButtonRef = useRef<HTMLButtonElement | null>(null)
   // Below xl the closed drawer only slides off-canvas, which hides it from
   // sight alone: its links, cafe switcher and Sign Out stayed in the tab order
@@ -166,7 +168,7 @@ export function Sidebar({ isOpen, onClose, onCafeName }: SidebarProps) {
             <img src={guavaIcon} alt="" className="w-8 h-8 object-contain shrink-0" />
             <div>
               <div className="font-bold text-xl tracking-tight">Your Guava</div>
-              {(user?.cafeIds?.length ?? 0) < 2 && <p className="max-w-32 truncate text-muted text-xs">{cafeName}</p>}
+              {(user?.cafeIds?.length ?? 0) < 2 && <p className="max-w-32 min-h-4 truncate text-muted text-xs">{savedName ?? cafeName}</p>}
             </div>
           </div>
           <button ref={closeButtonRef} type="button" onClick={onClose} className="xl:hidden text-muted hover:text-text p-1" aria-label="Close navigation">
@@ -193,7 +195,7 @@ export function Sidebar({ isOpen, onClose, onCafeName }: SidebarProps) {
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <Store className="w-3.5 h-3.5 shrink-0 text-muted" />
-                  <span className="truncate">{cafeName || 'Select cafe'}</span>
+                  <span className="truncate">{savedName ?? (cafeName || 'Select cafe')}</span>
                 </div>
                 <ChevronDown className={cn('w-3.5 h-3.5 shrink-0 text-muted transition-transform', switcherOpen && 'rotate-180')} />
               </button>
@@ -215,7 +217,7 @@ export function Sidebar({ isOpen, onClose, onCafeName }: SidebarProps) {
                           : 'text-muted hover:bg-surface-2 hover:text-text'
                       )}
                     >
-                      {cafe.name}
+                      {cafe._id === user.activeCafeId ? savedName ?? cafe.name : cafe.name}
                     </button>
                   ))}
                 </div>
