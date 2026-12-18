@@ -149,11 +149,28 @@ describe('Login', () => {
     }
   })
 
-  it('renders welcome text', async () => {
-    render(<Login />)
+  it('selects only the phone crop on a narrow display', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(width < 56rem)', addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }))
+    try {
+      const { container, unmount } = render(<Login />)
+      await waitFor(() => expect(refreshAccessToken).toHaveBeenCalled())
+      expect(container.querySelector('.entry-window img')).toHaveAttribute('src', '/art/studio/coral-mobile.webp')
+      unmount()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('shows one heading and the wide Coral render on desktop', async () => {
+    const { container } = render(<Login />)
     await waitFor(() => expect(refreshAccessToken).toHaveBeenCalled())
-    expect(screen.getByText('Welcome back')).toBeInTheDocument()
-    expect(screen.getByText('Sign in to your portal')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+    const art = container.querySelector('.entry-window')
+    expect(art).toHaveTextContent(/^\s*$/)
+    expect(art?.querySelector('img')).toHaveAttribute('src', '/art/studio/coral-wide.webp')
+    expect(art?.querySelector('img')).toHaveAttribute('alt', '')
     expect(screen.getByRole('link', { name: /forgot password/i })).toHaveAttribute(
       'href',
       '/forgot-password'

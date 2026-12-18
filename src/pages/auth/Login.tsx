@@ -111,8 +111,9 @@ export default function Login() {
 
   return (
     <AuthFrame>
-      <h1 className="text-text text-3xl font-semibold tracking-tight mb-1">{typeof verifiedEmail === 'string' ? 'Email verified' : 'Welcome back'}</h1>
-      <p className="text-muted text-sm mb-6">Sign in to your portal</p>
+      <h1 className="mb-6 font-semibold text-text">
+        {typeof verifiedEmail === 'string' ? 'Email verified' : 'Sign in'}
+      </h1>
       {user && (
         <p role="status" className="mb-6 text-sm text-text">
           You are signed in as {user.email}.{' '}
