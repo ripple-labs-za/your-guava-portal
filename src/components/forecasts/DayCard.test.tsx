@@ -8,6 +8,17 @@ const CONTRADICTED_REASON =
   'Cafe is closed in its trading hours, but 538 sales were recorded on this weekday in the last 8 weeks. Check the trading hours in Settings — this day is forecasting zero.'
 
 describe('DayCard', () => {
+  it('aligns predicted sales with stock and distinguishes a missing suggestion', () => {
+    const forecast = { ...mockForecast, items: [
+      { itemName: 'Flat White', predictedQty: 25, suggestedStock: 28 },
+      { itemName: 'Iced Coffee', predictedQty: 22 },
+    ] }
+    render(<DayCard forecast={forecast} weekAvg={20000} mode="plan" onClick={() => {}} />)
+    expect(screen.getByRole('columnheader', { name: 'Suggested stock' })).toBeInTheDocument()
+    expect(screen.getByRole('row', { name: /Flat White 25 28/ })).toBeInTheDocument()
+    expect(screen.getByRole('row', { name: /Iced Coffee 22 —/ })).toBeInTheDocument()
+  })
+
   it('renders day revenue and calls onClick', () => {
     const handleClick = vi.fn()
     // Use a fixed future date so the label is a weekday name, not "Today"

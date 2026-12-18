@@ -649,9 +649,10 @@ describe('Analytics', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Customers' }))
 
     await waitFor(() => {
-      expect(screen.getByText('Tipping Rate')).toBeInTheDocument()
+      expect(screen.getByText('Tipping rate')).toBeInTheDocument()
     })
 
+    expect(screen.getByText('Items per order')).toBeInTheDocument()
     // Should display "23.5%" not "2350.0%"
     expect(screen.getByText('23.5%')).toBeInTheDocument()
   })
@@ -920,7 +921,7 @@ describe('Analytics', () => {
     expect(
       await screen.findByText(/no customer data for this period/i)
     ).toBeInTheDocument()
-    expect(screen.queryByText('Tipping Rate')).not.toBeInTheDocument()
+    expect(screen.queryByText('Tipping rate')).not.toBeInTheDocument()
   })
 
   it('rounds small per-transaction money to cents', async () => {

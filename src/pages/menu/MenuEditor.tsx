@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ProductArt } from '@/components/ui/ProductArt'
 import { Link } from 'react-router'
 import { ChevronLeft, ChevronRight, Plus, Save, Search } from '@/components/ui/glyphs'
@@ -11,6 +12,7 @@ import { REVIEW_PAGE_SIZE } from '@/components/menu-items/menuItemsApi'
 import { type useImportReview } from '@/pages/menu/useImportReview'
 
 export function MenuEditor({ model }: { model: ReturnType<typeof useImportReview> }) {
+  const [openRows, setOpenRows] = useState<Record<string, boolean>>({})
   const {
     tab, setTab, dirtyIds, items, reviewItems, loading, loadError, savingId, savingAll, keepingAll,
     hiddenItems, hiddenMeta, hiddenPage, setHiddenPage, hiddenLoading, hiddenError, creating,
@@ -208,11 +210,24 @@ export function MenuEditor({ model }: { model: ReturnType<typeof useImportReview
                 {items.map((item) => {
                   const draft = draftFor(item)
                   const conflict = conflicts[item._id]
+                  const open = Boolean(openRows[item._id] || conflict)
                   return (
-                    <tr key={item._id} data-edited={dirtyIds.includes(item._id)} className="border-t border-border">
+                    <tr key={item._id} data-edited={dirtyIds.includes(item._id)} data-open={open} className="border-t border-border">
                       <td className="px-3 py-3">
                         <div className="flex gap-2 items-center font-medium text-text"><ProductArt name={item.name} category={item.category} size={46} />{item.name}</div>
                         <div className="mt-1"><StatusPill item={item} /></div>
+                        <button
+                          type="button"
+                          className="price-toggle"
+                          aria-expanded={open}
+                          aria-describedby={`price-label-${item._id}`}
+                          aria-label={`${open ? 'Close' : 'Edit'} ${item.name}`}
+                          disabled={Boolean(conflict)}
+                          onClick={() => setOpenRows((rows) => ({ ...rows, [item._id]: !rows[item._id] }))}
+                        >
+                          <span id={`price-label-${item._id}`}>{draft.expectedPrice === '' ? 'Set price' : formatZar(Number(draft.expectedPrice))}</span>
+                          <ChevronRight aria-hidden="true" className="size-4" />
+                        </button>
                       </td>
                       <td className="px-3 py-3">
                         <select aria-label={`Category for ${item.name}`} className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm text-text" value={draft.category} onChange={(event) => editDraft(item, { category: event.target.value as SalesItemCategory })}>

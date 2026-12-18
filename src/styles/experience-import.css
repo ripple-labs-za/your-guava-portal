@@ -43,6 +43,7 @@
 .price-book tr[data-edited=true] { background: var(--color-confirmation); }
 .price-book .menu-editor td:first-child > div:first-child { font-size: .96rem; font-weight: 600; }
 .price-book .menu-editor td:first-child > div + div { margin-left: 3.35rem; }
+.price-book .price-toggle { display: none; }
 .price-book .menu-editor td:first-child img { height: auto; }
 @media (width < 84rem) {
   .price-book .menu-editor tbody {
@@ -56,16 +57,25 @@
     padding: 1rem;
     gap: .75rem;
     align-content: start;
+    align-self: start;
   }
-  .price-book .menu-editor td:first-child {
-    display: flex;
+  .price-book .menu-editor tbody tr[data-open=false] td:not(:first-child) { display: none; }
+  .price-book .menu-editor td:first-child { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 .35rem; }
+  .price-book .menu-editor td:first-child > div + div { margin: -.4rem 0 0 3.35rem; }
+  .price-book .price-toggle {
+    display: inline-flex;
+    grid-area: 1 / 2 / 3;
+    cursor: pointer;
+    gap: .3rem;
     align-items: center;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: .4rem;
-    min-width: 0;
+    justify-content: flex-end;
+    min-height: 44px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
   }
-  .price-book .menu-editor td:first-child > div + div { margin: 0; }
+  .price-book .price-toggle svg { color: var(--color-muted); }
+  .price-book .price-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
 }
 @media (width < 42rem) {
   .upload-facts { grid-template-columns: 1fr 1fr; }
@@ -73,6 +83,7 @@
   .mapping-row, .mapping-mode { grid-template-columns: 1fr; gap: .35rem; }
   .mapping-row select, .mapping-mode select { font-size: 1rem; }
   .mapping-actions button { flex: 1 1 6rem; }
-  .price-book .menu-editor tbody tr { border-inline: 0; border-radius: 0; padding-inline: .15rem; border-bottom: 0; }
+  .price-book .menu-editor tbody tr { border-inline: 0; border-radius: 0; padding: .6rem .15rem; border-bottom: 0; }
   .price-book td input, .price-book td select { font-size: 1rem; }
+  .price-book .menu-editor tbody { gap: 0; }
 }

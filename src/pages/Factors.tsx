@@ -81,7 +81,7 @@ export default function Factors() {
             <Card>
               <CardContent className="pt-5">
                 <p className="text-sm text-muted">Next event</p>
-                <p className="mt-1 truncate text-lg font-semibold text-text">{nextEvent ? nextEvent.name : '-'}</p>
+                <p className="mt-1 text-base leading-snug font-semibold text-text [overflow-wrap:anywhere] sm:text-lg">{nextEvent ? nextEvent.name : '-'}</p>
               </CardContent>
             </Card>
           </div>
