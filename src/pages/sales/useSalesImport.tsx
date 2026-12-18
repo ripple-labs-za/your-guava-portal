@@ -2,13 +2,14 @@ import { reviewMessage } from '@/lib/uploads'
 import { useState, type DragEvent, type ChangeEvent } from 'react'
 import type { StageUploadResponse } from '@/types/upload'
 import api from '@/lib/api'
-import { XLS_GUIDANCE, INVALID_TYPE } from '@/lib/uploadMessages'
+import { MAPPING_CREDITS, XLS_GUIDANCE, INVALID_TYPE } from '@/lib/uploadMessages'
 import { parseDateOnly, toLocalDateOnly } from '@/lib/date'
 import { MAX_UPLOAD_BYTES } from '@/components/upload/uploadProgress'
 import { useSalesStatus } from '@/pages/sales/useSalesStatus'
 
 export function useSalesImport() {
   const state = useSalesStatus()
+  const [retryFile, setRetryFile] = useState<File | null>(null)
   const [allowMapping, setAllowMapping] = useState(false)
   const {
     setIsDragging, setUploadState, setUploadPhase, setProgress, result, setResult, setErrorMsg,
@@ -17,6 +18,7 @@ export function useSalesImport() {
     handleUploadFailure,
   } = state
   const handleFile = async (file: File) => {
+    setRetryFile(null)
     setAllowMapping(false)
     const validTypes = [
       'text/csv',
@@ -55,7 +57,7 @@ export function useSalesImport() {
     let staged: StageUploadResponse | undefined
     const formData = new FormData()
     formData.append('file', file)
-    if (allowMapping) formData.append('mappingCreditLimit', '10')
+    if (allowMapping) formData.append('mappingCreditLimit', String(MAPPING_CREDITS))
 
     try {
       const { data } = await api.post<StageUploadResponse>('/transactions/upload', formData, {
@@ -99,6 +101,12 @@ export function useSalesImport() {
         setUploadState('idle')
         return
       }
+      // A failed confirmation may already have committed. Only retry a
+      // staging request, with the per-file AI opt-in cleared.
+      const status = (err as { response?: { status?: number } })?.response?.status
+      if (!staged && !controller.signal.aborted && (!status || status >= 500 || status === 408)) {
+        setRetryFile(file)
+      }
       handleUploadFailure(err)
     } finally {
       uploadAbortRef.current = null
@@ -137,6 +145,7 @@ export function useSalesImport() {
   }
 
   const reset = () => {
+    setRetryFile(null)
     setUploadState('idle')
     setResult(null)
     setErrorMsg(null)
@@ -176,7 +185,7 @@ export function useSalesImport() {
       : null
 
   return {
-    ...state, allowMapping, setAllowMapping, cancelUpload, onDrop, onFileChange, reset, openFilePicker, actualsWereFilled,
+    ...state, retry: retryFile ? () => handleFile(retryFile) : null, allowMapping, setAllowMapping, cancelUpload, onDrop, onFileChange, reset, openFilePicker, actualsWereFilled,
     forwardTarget, importedDaysCount,
   } as const
 }

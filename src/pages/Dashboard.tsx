@@ -37,7 +37,7 @@ export default function Dashboard() {
           <p className="mt-3 max-w-sm text-balance leading-relaxed text-muted">
             Start with three weeks or more of sales from your till. Guava will show you what to make and how much.
           </p>
-          <Button asChild variant="success" className="mt-6 min-h-12 px-8">
+          <Button asChild variant="success" className="mt-6 min-h-12 px-8 bg-guava-green text-on-action">
             <Link to="/data-health"><Upload className="size-4" />Import sales</Link>
           </Button>
           <p className="mt-3 text-sm text-muted">CSV or Excel · You can add more history later</p>
@@ -45,7 +45,7 @@ export default function Dashboard() {
             <details className="mt-7 w-full max-w-md border-t border-border pt-3 text-sm">
               <summary className="cursor-pointer py-3 font-medium">Optional café settings</summary>
               <div className="flex flex-wrap justify-center gap-x-5 text-brand">
-                {!cafeSetup.locationSet && <Link className="py-3" to="/settings?section=general&edit=cafe&from=first-import">Set cafe location</Link>}
+                {!cafeSetup.locationSet && <Link className="py-3" to="/settings?section=general&edit=cafe&from=first-import">Set café location</Link>}
                 {!cafeSetup.hoursSet && <Link className="py-3" to="/settings?section=general&edit=hours&from=first-import">Set trading hours</Link>}
               </div>
             </details>

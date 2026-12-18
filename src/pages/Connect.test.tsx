@@ -111,6 +111,7 @@ describe('Connect', () => {
     render(<Connect />)
     expect(await screen.findByText('Import your first sales')).toBeVisible()
     expect(screen.getByText(/Yoco/i)).toBeVisible()
+    expect(screen.getByText(/Sales → Sales history/)).toBeVisible()
     expect(screen.queryByText('Last 30 days')).not.toBeInTheDocument()
   })
 
@@ -801,6 +802,20 @@ describe('Connect mapping wizard lifecycle', () => {
     expect(await screen.findByTestId('column-mapping-wizard')).toHaveTextContent(/Row 3: Invalid date/)
     expect(mockPost.mock.calls.filter(([path]) => path === '/uploads/u1/confirm')).toHaveLength(1)
     expect(screen.queryByText('Upload failed')).not.toBeInTheDocument()
+  })
+
+  it('retries a network failure without reusing paid consent', async () => {
+    mockPost.mockRejectedValue(new Error('Network Error'))
+    render(<Connect />)
+    await screen.findByText(/drop your sales csv/i)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Use AI if needed/i }))
+    const file = new File(['Date,Items,Total'], 'data.csv', { type: 'text/csv' })
+    pickFile(file)
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(2))
+    const retry = mockPost.mock.calls[1][1] as FormData
+    expect(retry.get('file')).toEqual(file)
+    expect(retry.has('mappingCreditLimit')).toBe(false)
   })
 
   it('opens the picker from an empty-file error without staging the file again', async () => {

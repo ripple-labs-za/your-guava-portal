@@ -9,7 +9,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import api from '@/lib/api'
 import { readApiError } from '@/lib/apiErrors'
-import { savedMappingNotice, mappingAssistNotice } from '@/lib/uploadMessages'
+import { MAPPING_CREDITS, savedMappingNotice, mappingAssistNotice } from '@/lib/uploadMessages'
 import { uploadFailureMessage, ProcessingOverlay } from '@/components/upload/uploadProgress'
 import { DataStatusCard } from '@/components/upload/DataStatusCard'
 import { useSalesImport } from '@/pages/sales/useSalesImport'
@@ -62,7 +62,7 @@ export default function Connect() {
                     <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                       <input type="checkbox" className="size-5 shrink-0 accent-guava-green"
                         checked={model.allowMapping} onChange={(e) => model.setAllowMapping(e.target.checked)} />
-                      Use AI if needed for this file (10 credits)
+                      Use AI if needed for this file ({MAPPING_CREDITS} credits)
                     </label>
                   )}
                 </>
@@ -78,7 +78,7 @@ export default function Connect() {
               <CardContent className="space-y-5 text-sm">
                 <div>
                   <h3 className="font-semibold">Yoco</h3>
-                  <p className="mt-1 leading-relaxed text-muted">Export your transaction history as a CSV. Include receipts and item names so Guava can recognise the file.</p>
+                  <p className="mt-1 leading-relaxed text-muted">Open Sales → Sales history. Choose your dates, then tap the download icon at the top right and select CSV.</p>
                 </div>
                 <div>
                   <h3 className="font-semibold">Other tills</h3>
@@ -89,14 +89,14 @@ export default function Connect() {
             </Card>
           ) : (
             <DataStatusCard
-            status={dataStatus}
-            tradingHours={tradingHours}
-            loading={dataStatusLoading}
-            error={dataStatusError}
-            uploadDisabled={wizardOpen}
-            onRetry={() => fetchDataStatus()}
-            onUploadClick={openFilePicker}
-          />
+              status={dataStatus}
+              tradingHours={tradingHours}
+              loading={dataStatusLoading}
+              error={dataStatusError}
+              uploadDisabled={wizardOpen}
+              onRetry={() => fetchDataStatus()}
+              onUploadClick={openFilePicker}
+            />
           )}
         </div>
 

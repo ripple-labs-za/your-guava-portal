@@ -151,9 +151,9 @@ export function ImportProgress({ model }: { model: ReturnType<typeof useSalesImp
                   <li className="flex items-start gap-2 text-muted text-sm">
                     <span className="text-guava-red-text mt-0.5">•</span>
                     <span>
-                      Filled actuals for past days — see{' '}
+                      Compare sales with your plan in{' '}
                       <Link to="/planning" className="text-guava-red-text underline">
-                        Planning - Last week's results
+                        last week’s results
                       </Link>
                     </span>
                   </li>
@@ -245,6 +245,9 @@ export function ImportProgress({ model }: { model: ReturnType<typeof useSalesImp
               <p className="text-danger text-sm">{errorMsg}</p>
             </div>
           </div>
+          {model.retry && (
+            <Button variant="success" className="mr-2" onClick={model.retry}>Try again</Button>
+          )}
           <Button variant="outline" size="sm" onClick={() => { reset(); openFilePicker() }}>
             Choose another file
           </Button>
