@@ -20,6 +20,7 @@ export function ReceiptDialogs({ model }: { model: ReturnType<typeof useReceipt>
   if (!upload) return null
   return (
     <>
+      {model.decision.panel}
       {showRemapConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4 py-6">
           <div
@@ -68,11 +69,7 @@ export function ReceiptDialogs({ model }: { model: ReturnType<typeof useReceipt>
             try {
               setCompleteError(null)
               await confirmUpload(upload._id, mapping, itemsMode, {
-                onPartialImport: (failed, total) =>
-                  window.confirm(
-                    `${failed ?? 'Many'} of ${total ?? 'the'} rows could not be imported. ` +
-                    'Import only the valid rows anyway? You can review the rejected-row report afterward.'
-                  ),
+                onPartialImport: model.decision.askPartial,
               })
               setCompleting(false)
               setDetailReloadToken((current) => current + 1)

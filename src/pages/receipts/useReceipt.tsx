@@ -1,3 +1,4 @@
+import { useDecision } from '@/components/ui/useDecision'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { useAuth } from '@/hooks/useAuth'
@@ -10,6 +11,7 @@ import { type Row, type RowsPagination, ROWS_LIMIT, useDialogKeyboard, DEFAULT_R
 
 export function useReceipt() {
   const { id } = useParams<{ id: string }>()
+  const decision = useDecision(id)
   const navigate = useNavigate()
   const { user } = useAuth()
   const [upload, setUpload] = useState<Upload | null>(null)
@@ -64,10 +66,7 @@ export function useReceipt() {
     } catch (err: unknown) {
       const details = severePartialImportDetails(err)
       if (details && !allowPartialImport) {
-        const proceed = window.confirm(
-          `${details.errors ?? 'Many'} of ${details.totalRows ?? 'the'} rows could not be imported. ` +
-          'Import only the valid rows anyway? You can review the rejected-row report afterward.'
-        )
+        const proceed = await decision.askPartial(details.errors, details.totalRows)
         if (proceed) {
           return saveRemapping(mapping, itemsMode, true)
         }
@@ -176,6 +175,7 @@ export function useReceipt() {
   }
 
   return {
+    decision,
     id, navigate, user, upload, downloadUrl, rows, rowsPagination, tab, setTab, loading,
     detailError, detailRetryable, setDetailReloadToken, rowsLoading, rowsError, deleting,
     showDeleteConfirm, setShowDeleteConfirm, deleteError, setDeleteError, overlaps, setOverlaps,

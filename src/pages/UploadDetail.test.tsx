@@ -359,7 +359,6 @@ describe('UploadDetail', () => {
   })
 
   it('asks before a severe partial remap and retries with explicit partial-import approval', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
     apiMock.patch
       .mockRejectedValueOnce({
         response: {
@@ -379,9 +378,9 @@ describe('UploadDetail', () => {
     fireEvent.click(screen.getByRole('button', { name: /choose columns/i }))
     fireEvent.click(screen.getByRole('button', { name: /re-import with these columns/i }))
 
-    await waitFor(() => expect(confirmSpy).toHaveBeenCalledWith(
-      expect.stringMatching(/7 of 10 rows could not be imported/i)
-    ))
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent(/7 of 10 rows could not be imported/i)
+    expect(apiMock.patch).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Import valid rows' }))
     await waitFor(() => expect(apiMock.patch).toHaveBeenCalledTimes(2))
     expect(apiMock.patch).toHaveBeenNthCalledWith(1, '/uploads/u1/mapping', {
       columnMapping: { date: 'Date', items: 'Items', total: 'Total' },
@@ -402,11 +401,9 @@ describe('UploadDetail', () => {
     const retryKey = apiMock.patch.mock.calls[1][2].headers['Idempotency-Key']
     expect(retryKey).toBe(firstKey)
 
-    confirmSpy.mockRestore()
   })
 
   it('keeps the existing import unchanged when a severe partial remap is declined', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
     apiMock.patch.mockRejectedValueOnce({
       response: {
         status: 422,
@@ -425,11 +422,10 @@ describe('UploadDetail', () => {
     fireEvent.click(screen.getByRole('button', { name: /choose columns/i }))
     fireEvent.click(screen.getByRole('button', { name: /re-import with these columns/i }))
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Review columns' }))
     expect(await screen.findByText(/fix the mapping or explicitly allow a partial import/i)).toBeInTheDocument()
     expect(apiMock.patch).toHaveBeenCalledTimes(1)
-    expect(confirmSpy).toHaveBeenCalled()
 
-    confirmSpy.mockRestore()
   })
 
   it('recovers from MAPPING_ALREADY_COMMITTED by reloading the upload instead of failing', async () => {

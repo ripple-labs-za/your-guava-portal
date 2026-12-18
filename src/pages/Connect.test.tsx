@@ -780,7 +780,6 @@ describe('Connect mapping wizard lifecycle', () => {
   })
 
   it('warns that cancelling throws the staged file away', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
 
     render(<Connect />)
     await screen.findByText(/drop your sales csv/i)
@@ -789,14 +788,16 @@ describe('Connect mapping wizard lifecycle', () => {
     await screen.findByTestId('column-mapping-wizard')
     fireEvent.click(screen.getByRole('button', { name: /cancel mapping/i }))
 
-    expect(confirmSpy).toHaveBeenCalledWith(expect.stringMatching(/discard this file/i))
+    expect(await screen.findByRole('alertdialog', { name: /discard this file/i })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Keep mapping' })).toHaveFocus()
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
+    expect(mockDelete).not.toHaveBeenCalled()
     expect(screen.getByTestId('column-mapping-wizard')).toBeInTheDocument()
 
-    confirmSpy.mockReturnValue(true)
     fireEvent.click(screen.getByRole('button', { name: /cancel mapping/i }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard file' }))
     await waitFor(() => expect(screen.queryByTestId('column-mapping-wizard')).not.toBeInTheDocument())
 
-    confirmSpy.mockRestore()
   })
 
   it('keeps both rejected-row recovery instructions above AA contrast on the warning surface', async () => {
@@ -834,7 +835,6 @@ describe('Connect mapping wizard lifecycle', () => {
   })
 
   it('waits for one staged upload deletion before closing an owner discard', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
     let finish!: (value: unknown) => void
     mockDelete.mockImplementation(() => new Promise((resolve) => { finish = resolve }))
     render(<Connect />)
@@ -842,30 +842,28 @@ describe('Connect mapping wizard lifecycle', () => {
     pickFile(new File(['a,b'], 'data.csv', { type: 'text/csv' }))
     await screen.findByTestId('column-mapping-wizard')
     fireEvent.click(screen.getByRole('button', { name: /cancel mapping/i }))
-    expect(mockDelete).toHaveBeenCalledExactlyOnceWith('/uploads/u1', { params: { stagedOnly: true } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard file' }))
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledExactlyOnceWith('/uploads/u1', { params: { stagedOnly: true } }))
     fireEvent.click(screen.getByRole('button', { name: /cancel mapping/i }))
     expect(mockDelete).toHaveBeenCalledTimes(1)
     expect(screen.getByTestId('column-mapping-wizard')).toBeInTheDocument()
     finish({ data: { success: true } })
     await waitFor(() => expect(screen.queryByTestId('column-mapping-wizard')).not.toBeInTheDocument())
-    confirmSpy.mockRestore()
   })
 
   it('keeps the wizard and a retryable explanation when staged deletion fails', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
     mockDelete.mockRejectedValue({ response: { status: 503, data: { message: 'Could not discard this file. Try again.' } } })
     render(<Connect />)
     await screen.findByText(/drop your sales csv/i)
     pickFile(new File(['a,b'], 'data.csv', { type: 'text/csv' }))
     await screen.findByTestId('column-mapping-wizard')
     fireEvent.click(screen.getByRole('button', { name: /cancel mapping/i }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard file' }))
     expect(await screen.findByText('Could not discard this file. Try again.')).toBeInTheDocument()
     expect(screen.getByTestId('column-mapping-wizard')).toBeInTheDocument()
-    confirmSpy.mockRestore()
   })
 
   it('truthfully closes a manager mapping without attempting an owner-only delete', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
     mockGet.mockImplementation((url: string) => {
       if (url.includes('/auth/me')) return Promise.resolve({ data: { id: 'm1', role: 'manager' } })
       if (url.includes('/transactions/status')) return Promise.resolve({ data: { data: { totalTransactions: 0, coverage30d: [] } } })
@@ -876,10 +874,10 @@ describe('Connect mapping wizard lifecycle', () => {
     pickFile(new File(['a,b'], 'data.csv', { type: 'text/csv' }))
     await screen.findByTestId('column-mapping-wizard')
     fireEvent.click(screen.getByRole('button', { name: /cancel mapping/i }))
-    expect(confirmSpy).toHaveBeenCalledWith(expect.stringMatching(/stay in Upload History.*owner can remove/i))
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent(/stay in Upload History.*owner can remove/i)
+    fireEvent.click(screen.getByRole('button', { name: 'Finish later' }))
     expect(mockDelete).not.toHaveBeenCalled()
     await waitFor(() => expect(screen.queryByTestId('column-mapping-wizard')).not.toBeInTheDocument())
-    confirmSpy.mockRestore()
   })
 })
 

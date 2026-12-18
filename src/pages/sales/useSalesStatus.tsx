@@ -1,3 +1,4 @@
+import { useDecision } from '@/components/ui/useDecision'
 import { useState, useRef, useEffect } from 'react'
 import { isDuplicateUploadMessage } from '@/components/upload/UploadHistoryCard'
 import type { ColumnMapping, ItemsMode, StageUploadResponse } from '@/types/upload'
@@ -9,6 +10,7 @@ import type { Cafe, TradingHoursEntry } from '@/types'
 import { uploadFailureMessage, type ImportResult, type DataStatus, type UploadPhase } from '@/components/upload/uploadProgress'
 
 export function useSalesStatus() {
+  const decision = useDecision()
   const { isOwner } = useAuth()
   // ── Data status state ────────────────────────────────────────────
   const [dataStatus, setDataStatus] = useState<DataStatus | null>(null)
@@ -58,11 +60,7 @@ export function useSalesStatus() {
     itemsMode: ItemsMode
   ): Promise<ConfirmUploadResponse> =>
     confirmUploadRequest(uploadId, columnMapping, itemsMode, {
-      onPartialImport: (failed, total) =>
-        window.confirm(
-          `${failed ?? 'Many'} of ${total ?? 'the'} rows could not be imported. ` +
-          'Import only the valid rows anyway? You can review the rejected-row report afterward.'
-        ),
+      onPartialImport: decision.askPartial,
     })
 
   const finishConfirmation = (confirmed: ConfirmUploadResponse) => {
@@ -142,6 +140,7 @@ export function useSalesStatus() {
   // ── CSV Upload handlers ──────────────────────────────────────────
 
   return {
+    decision,
     isOwner, dataStatus, tradingHours, dataStatusLoading, dataStatusError, isDragging,
     setIsDragging, historyRefreshKey, setHistoryRefreshKey, uploadState, setUploadState,
     uploadPhase, setUploadPhase, progress, setProgress, result, setResult, itemsNeedingMatch,

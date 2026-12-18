@@ -24,6 +24,7 @@ export default function Connect() {
 
   return (
     <AppLayout title="Data Health">
+      {model.decision.panel}
       <div className="space-y-6">
         {/* Hidden file input (shared between Data Status card CTA and Upload card) */}
         <input
@@ -81,11 +82,15 @@ export default function Connect() {
           }
           onCancel={async () => {
             if (discardInFlightRef.current) return
-            const proceed = window.confirm(
-              isOwner
-                ? 'Discard this file? It will not be imported, and the copy we staged is thrown away. You can upload the same file again at any time.'
-                : 'Close mapping? This file will stay in Upload History so you can finish it later. Only the owner can remove it.'
-            )
+            const proceed = await model.decision.ask(isOwner ? {
+              art: 'receipt', title: 'Discard this file?', cancel: 'Keep mapping',
+              message: 'This removes the staged copy without importing it. You can upload the file again.',
+              accept: 'Discard file', destructive: true,
+            } : {
+              art: 'receipt', title: 'Finish mapping later?', cancel: 'Keep mapping',
+              message: 'This file will stay in Upload History. Only the owner can remove it.',
+              accept: 'Finish later',
+            })
             if (!proceed) return
             setStageErrorMsg(null)
             discardInFlightRef.current = true
