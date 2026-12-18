@@ -70,11 +70,23 @@
 }
 
 #cafe-editor, #hours-editor { scroll-margin-block: 5rem 8rem; outline:none; }
-.hours-actions { position:sticky; bottom:0; background:var(--color-surface); padding-block:.625rem; z-index:1; }
+.hours-actions, .rule-actions { position:sticky; bottom:0; background:var(--color-surface); padding-block:.625rem; z-index:1; }
 @media (width < 80rem) {
   .hours-actions { bottom:calc(4.5rem + env(safe-area-inset-bottom)); }
+  .rule-actions { position:static; }
   #hours-editor input { scroll-margin-block:5rem 10rem; }
 }
 .menu-tabs button[aria-pressed=true], [aria-label="Factor views"] [aria-selected=true] {
   background:var(--color-guava-green); color:var(--color-canvas);
+}
+
+.rule-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
+.rule-actions button:first-of-type { text-align:left; padding-inline:.2rem; }
+@media (width < 40rem) {
+  .rule-actions button:first-of-type { flex:1; min-width:6rem; }
+  .rule-actions button:last-child { padding-inline:.65rem; }
+}
+
+@media (width >= 80rem) {
+  .rule-editor input { scroll-margin-block:5rem 7rem; }
 }
