@@ -867,7 +867,7 @@ describe('Factors', () => {
     expect(screen.queryByText('Past')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove event Annual fair' })).toBeEnabled()
     const tile = screen.getByText('Next event').parentElement as HTMLElement
-    expect(within(tile).getByText('Annual fair')).toBeInTheDocument()
+    expect(within(tile).getByText('Annual fair')).not.toHaveClass('truncate')
     expect(screen.getAllByText(/24 Dec/).length).toBeGreaterThan(0)
   })
 

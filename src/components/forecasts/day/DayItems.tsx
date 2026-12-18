@@ -16,33 +16,34 @@ export function DayItems({ model }: { model: ReturnType<typeof useDaySummary> })
     <>
       {/* Items */}
       {mode === 'plan' && top5Plan.length > 0 && (
-        <div className="space-y-1.5">
-          {top5Plan.map((item) => {
-            return (
-              <div key={item.itemName} className="flex flex-wrap items-center gap-2">
-                <span className="min-w-0 flex-1 basis-28 text-muted text-xs">
-                  {item.itemName}
-                </span>
-                <div className="min-w-0 flex-1 basis-36 flex items-center gap-1.5">
-                  <div
-                    className="h-1.5 rounded-full bg-guava-red/60"
-                    style={{ width: `${Math.max(8, (item.predictedQty / maxQtyPlan) * 100)}%` }}
-                  />
-                  <div className="shrink-0 flex flex-col whitespace-nowrap leading-snug">
-                    <span className="text-muted text-xs">
-                      Predicted: {item.predictedQty}
-                    </span>
-                    {item.suggestedStock != null && item.suggestedStock !== item.predictedQty && (
-                      <span className="text-muted text-xs">
-                        Suggested stock: {item.suggestedStock}
-                      </span>
-                    )}
+        <table className="w-full table-fixed text-right text-sm tabular-nums [overflow-wrap:anywhere]" aria-label="Daily prep">
+          <thead className="text-xs text-muted">
+            <tr>
+              <th scope="col" className="pb-1 text-left font-medium">Item</th>
+              <th scope="col" className="w-[31%] pb-1 text-right font-medium">Predicted</th>
+              <th scope="col" className="w-[26%] pb-1 text-right font-medium"><span className="sr-only">Suggested stock</span><span aria-hidden="true">Prep</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {top5Plan.map((item) => (
+              <tr key={item.itemName} className="border-t border-border">
+                <th scope="row" className="py-2 text-left text-[13px] font-medium">{item.itemName}</th>
+                <td className="text-muted">
+                  <div className="flex items-center justify-end gap-2">
+                    <div aria-hidden="true" className="min-w-0 max-w-14 flex-1 rounded-full bg-sheet">
+                      <div
+                        className="h-1 rounded-full bg-guava-red"
+                        style={{ width: `${(item.predictedQty / maxQtyPlan) * 100}%` }}
+                      />
+                    </div>
+                    <span className="min-w-[2ch]">{item.predictedQty}</span>
                   </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
+                </td>
+                <td className="font-semibold">{item.suggestedStock ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
 
       {/* A small or brand-new cafe is exactly the account whose whole menu

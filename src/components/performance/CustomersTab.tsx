@@ -85,20 +85,20 @@ export function CustomersTab({ period, onWindow }: { period: PeriodId; onWindow:
         ) : data ? (
           <>
             <KpiCard
-              label="Avg Transaction"
+              label="Avg order"
               value={noSales ? '—' : formatZAR(data.avgTransactionValue, 2)}
               sub={refundCaption}
             />
             <KpiCard
-              label="Avg Items/Transaction"
+              label="Items per order"
               value={noSales ? '—' : data.avgItemsPerTransaction.toFixed(1)}
             />
             <KpiCard
-              label="Tipping Rate"
+              label="Tipping rate"
               value={noSales ? '—' : `${data.tippingRate.toFixed(1)}%`}
             />
             <KpiCard
-              label="Avg Tip"
+              label="Avg tip"
               value={noSales ? '—' : formatZAR(data.avgTip, 2)}
             />
           </>
