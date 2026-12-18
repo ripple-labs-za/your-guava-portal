@@ -8,7 +8,8 @@ import { type Tab, type Notice, SEARCH_DEBOUNCE_MS, menuKey, apiError } from '@/
 
 export function useMenuItems() {
   const { user } = useAuth()
-  const [tab, setTab] = useState<Tab>('review')
+  const [chosenTab, setTab] = useState<Tab | null>(null)
+  const tab = chosenTab ?? 'review'
   const [items, setItems] = useState<SalesItem[]>([])
   const [reviewItems, setReviewItems] = useState<SalesItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -145,6 +146,9 @@ export function useMenuItems() {
       if (refreshId !== refreshRef.current) return
       offscreen.forEach((item) => { if (knownItemsRef.current.has(item._id)) knownItemsRef.current.set(item._id, item) })
       mergeServerItems([...batch, ...offscreen])
+      // Choose once. A refresh, search or final resolution must never move the owner.
+      const settled = menuRes.data.items.length > 0 && review.items.length === 0 && !review.meta?.total
+      setTab((current) => current ?? (settled ? 'menu' : 'review'))
     } catch (err) {
       setLoadError(true)
       showNotice('error', apiError(err, 'Could not load menu items.'))

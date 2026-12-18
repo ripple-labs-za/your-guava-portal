@@ -165,9 +165,15 @@ describe('MenuItems accessibility', () => {
     expect(screen.queryByText('No menu item issues to review.')).not.toBeInTheDocument()
   })
 
-  it('keeps the resolved-review message for an existing menu without offering a first import', async () => {
+  it('opens prices for a settled menu and respects an explicit return to imports', async () => {
     mockItems([FLAT_WHITE], [])
     render(<MenuItems />)
+    expect(await screen.findByRole('button', { name: /Menu Prices/, pressed: true })).toBeInTheDocument()
+    const toggle = screen.getByRole('button', { name: 'Edit Flat White (Blend)' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(screen.getByRole('button', { name: /Fix Imports/ }))
     expect(await screen.findByText('No menu item issues to review.')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Upload sales data' })).not.toBeInTheDocument()
   })

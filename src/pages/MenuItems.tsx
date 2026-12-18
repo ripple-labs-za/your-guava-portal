@@ -74,7 +74,7 @@ export default function MenuItems() {
         <Card>
           <CardHeader>
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div>
+              <div className="sr-only lg:not-sr-only">
                 <CardTitle>Menu Items</CardTitle>
                 <CardDescription>POS names, menu prices, and aliases.</CardDescription>
               </div>
