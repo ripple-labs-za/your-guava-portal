@@ -257,7 +257,7 @@ export default function Signup() {
             onChange={(e) => setOrgName(e.target.value)}
             minLength={2}
             maxLength={120}
-            autoComplete="off"
+            autoComplete="organization"
             aria-describedby="signup-org-help"
           />
           <p id="signup-org-help" className="text-muted text-xs">

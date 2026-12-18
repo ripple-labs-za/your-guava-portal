@@ -224,6 +224,7 @@ describe('Signup credential autofill', () => {
       [/email address/i, 'email', 'email'],
       [/^password$/i, 'password', 'new-password'],
       [/cafe name/i, 'cafeName', 'organization'],
+      [/business or group/i, 'orgName', 'organization'],
     ]
 
     for (const [label, name, autocomplete] of expected) {
