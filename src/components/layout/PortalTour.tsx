@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useLocation } from 'react-router'
 import { X } from '@/components/ui/glyphs'
 import { DialogArt } from '@/components/ui/DialogArt'
 
@@ -25,6 +26,24 @@ const stops = [
     art: 'apron', item: 'muffin', action: 'Open Combos', path: '/performance?view=combos',
   },
 ] as const
+
+/**
+ * The account menu's tour. It is open only on the page where it was started, so any route change closes it,
+ * and focus goes to the account button first so the dialog hands focus back there when it closes.
+ */
+export function usePortalTour(visit: (path: string) => void) {
+  const { pathname } = useLocation()
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const returnTo = useRef<HTMLButtonElement>(null)
+  const start = () => {
+    returnTo.current?.focus({ preventScroll: true })
+    setOpenOn(pathname)
+  }
+  const dialog = openOn === pathname && (
+    <PortalTour onDismiss={() => setOpenOn(null)} onVisit={path => { setOpenOn(null); visit(path) }} />
+  )
+  return { returnTo, start, dialog }
+}
 
 export function PortalTour({ onDismiss, onVisit }: {
   onDismiss: () => void

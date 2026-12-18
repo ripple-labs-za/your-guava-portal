@@ -45,7 +45,7 @@ export function DayDetailDrawer(props: Props) {
           </div>
           <button
             onClick={onClose}
-            className="text-muted hover:text-text p-3 -mr-2 shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green"
+            className="text-muted hover:text-text p-3.5 -mr-2 shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green"
             aria-label="Close forecast details"
           >
             <X className="w-4 h-4" />
