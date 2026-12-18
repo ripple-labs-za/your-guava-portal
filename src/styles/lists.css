@@ -65,7 +65,8 @@
   .forecast-matrix thead th { font-size:.67rem; }
   .forecast-matrix thead span { writing-mode:vertical-rl; margin:.3rem auto; }
   .forecast-receipt :is(td,th) { padding-inline:.2rem; letter-spacing:0; }
-  .forecast-receipt th { font-size:.66rem; }
+  .forecast-receipt thead th { font-size:.66rem; overflow-wrap:anywhere; }
+  .forecast-receipt tbody th { font-size:.8rem; }
 }
 
 #cafe-editor, #hours-editor { scroll-margin-block: 5rem 8rem; outline:none; }

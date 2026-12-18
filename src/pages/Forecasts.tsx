@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { TrendingUp } from '@/components/ui/glyphs'
+import { ChevronLeft, ChevronRight, TrendingUp } from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
@@ -42,6 +42,10 @@ export default function Forecasts() {
     (best, f) => (!best || f.totalPredictedRevenue > best.totalPredictedRevenue ? f : best),
     null as Forecast | null
   )
+  const [planId, setPlanId] = useState<string>()
+  const focusedDay = futureForecasts.find(day => day._id === planId) ?? peakDay
+  const focusedIndex = focusedDay ? futureForecasts.indexOf(focusedDay) : -1
+  const completeWeek = futureForecasts.length === 7 && !awaitingForecasts.length
   const tradingTotal = tradingForecasts.reduce((s, f) => s + (f.totalPredictedRevenue || 0), 0)
   const weekAvg = tradingForecasts.length > 0 ? tradingTotal / tradingForecasts.length : 0
   // The engine's own words for why a day is missing, so this copy cannot drift
@@ -195,44 +199,49 @@ export default function Forecasts() {
               </div>
             )}
             {peakDay && futureForecasts.length === 7 && (
-              <WeekPicker days={futureForecasts} peak={peakDay} open={setSelectedForecastId} />
+              <WeekPicker days={futureForecasts} peak={peakDay} open={setSelectedForecastId} selected={planId} onSelect={setPlanId} />
             )}
             <details className="rounded-2xl bg-surface px-5 open:pb-4" open={!peakDay || futureForecasts.length !== 7 || awaitingForecasts.length > 0}>
-              <summary className="cursor-pointer py-4 font-semibold">Daily breakdown and sales history</summary>
-            <WeekTrajectoryChart
-              futureForecasts={usableForecasts}
-              pastForecasts={pastForecasts}
-              todayDateKey={cafeTodayKey}
-            />
-
-            {/* This week's plan */}
-            <div className="space-y-3">
-              <div>
-                <h2 className="text-text text-base font-semibold">This week's plan</h2>
-                <p className="text-muted text-xs mt-0.5">
-                  Predicted output for the next 7 days. Stock suggestions appear only when returned by the forecast service.
-                </p>
-              </div>
-              {/* Every day keeps its slot in the week. A day the engine cannot
-                  answer is marked as such rather than dropped, so the plan is
-                  never quietly shorter than seven days. */}
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
-                {futureForecasts.map((f) =>
-                  dayAvailability(f) === 'awaiting_history' ? (
-                    <AwaitingHistoryDayCard key={f._id} forecast={f} />
-                  ) : (
-                    <DayCard
-                      key={f._id}
-                      forecast={f}
-                      weekAvg={weekAvg}
-                      mode="plan"
-                      onClick={() => setSelectedForecastId(f._id)}
-                    />
-                  )
+              <summary className="cursor-pointer py-4 font-semibold">Daily breakdown</summary>
+              {/* This week's plan */}
+              <div className="space-y-3">
+                {completeWeek && focusedDay && (
+                  <div className="flex items-center justify-between gap-2">
+                    <Button variant="outline" aria-label="Previous forecast day" disabled={focusedIndex === 0}
+                      onClick={() => setPlanId(futureForecasts[focusedIndex - 1]._id)}><ChevronLeft /></Button>
+                    <h2 className="font-semibold" aria-live="polite">
+                      {parseDateOnly(forecastDateKey(focusedDay)).toLocaleDateString('en-ZA', {
+                        weekday: 'long', day: 'numeric', month: 'short',
+                      })}
+                    </h2>
+                    <Button variant="outline" aria-label="Next forecast day" disabled={focusedIndex === futureForecasts.length - 1}
+                      onClick={() => setPlanId(futureForecasts[focusedIndex + 1]._id)}><ChevronRight /></Button>
+                  </div>
                 )}
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
+                  {(completeWeek && focusedDay ? [focusedDay] : futureForecasts).map((f) =>
+                    dayAvailability(f) === 'awaiting_history' ? (
+                      <AwaitingHistoryDayCard key={f._id} forecast={f} />
+                    ) : (
+                      <DayCard
+                        key={f._id}
+                        forecast={f}
+                        weekAvg={weekAvg}
+                        mode="plan"
+                        onClick={() => setSelectedForecastId(f._id)}
+                      />
+                    )
+                  )}
+                </div>
               </div>
-            </div>
-
+            </details>
+            <details className="rounded-2xl bg-surface px-5 open:pb-4">
+              <summary className="cursor-pointer py-4 font-semibold">Sales history and outlook</summary>
+              <WeekTrajectoryChart
+                futureForecasts={usableForecasts}
+                pastForecasts={pastForecasts}
+                todayDateKey={cafeTodayKey}
+              />
             </details>
             {/* Last week's results */}
             <div className="space-y-3">

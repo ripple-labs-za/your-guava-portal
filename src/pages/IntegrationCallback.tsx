@@ -54,7 +54,7 @@ export default function IntegrationCallback() {
     called.current = true
 
     if (!callbackPayload) {
-      setErrorMsg('The provider did not return a valid authorisation response.')
+      setErrorMsg('The connection link is incomplete. You can still import your sales file.')
       setPhase('error')
       return
     }

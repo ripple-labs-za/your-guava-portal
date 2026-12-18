@@ -64,7 +64,7 @@
 @media(width >= 95rem) {
  .item-grid { grid-template-columns:minmax(0,1.8fr) minmax(22rem,1fr); }
 }
-.pair-line { display:grid; grid-template-columns:minmax(0,1fr) 30% 3.5rem; width:100%; text-align:left; align-items:center; gap:.85rem; min-height:3.7rem; padding-block:.6rem; font-weight:520; font-size:.95rem; }
+.pair-line { display:grid; grid-template-columns:minmax(0,1fr) 30% minmax(3.5rem,auto); width:100%; text-align:left; align-items:center; gap:.85rem; min-height:3.7rem; padding-block:.6rem; font-weight:520; font-size:.95rem; }
 .pair-line>span { overflow-wrap:anywhere; }
 .pair-line[aria-pressed=true]>span, .pair-line:hover>span { color:var(--color-brand); }
 .pair-line i,.pair-line i span { display:block; border-radius:1rem; height:.4rem; background:var(--color-surface-2); }
@@ -81,7 +81,7 @@
 .hour-grid button[aria-pressed=true] span { inset:3px; }
 .hour-grid table { min-width:calc(3rem + var(--hours, 9) * 1.75rem); }
 @media(width < 48rem) {
- .pair-line { font-size:.86rem; grid-template-columns:minmax(0,1fr) 20% 2.5rem; gap:.45rem; }
+ .pair-line { font-size:.86rem; grid-template-columns:minmax(0,1fr) 20% minmax(2.5rem,auto); gap:.45rem; }
  .guava-range { width:100%; }
  .guava-range button { flex:1; min-width:0; }
  .item-report table, .item-report tbody { display:block; }

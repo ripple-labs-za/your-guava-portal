@@ -9,6 +9,8 @@ import { ChevronRight } from '@/components/ui/glyphs'
 type Props = {
   days: Forecast[]
   peak: Forecast
+  selected?: string
+  onSelect?: (id: string) => void
   open: (id: string) => void
 }
 
@@ -22,9 +24,9 @@ function available(day: Forecast) {
   return day.availability?.status !== 'insufficient_data' && day.availability?.status !== 'closed'
 }
 
-export function WeekPicker({ days, peak, open }: Props) {
+export function WeekPicker({ days, peak, open, selected, onSelect }: Props) {
   const [choice, setChoice] = useState<string>()
-  const day = days.find(d => d._id === choice) ?? peak
+  const day = days.find(d => d._id === (selected ?? choice)) ?? peak
   const previous = days[days.indexOf(day) - 1]
   const compare = previous && available(previous)
   const items = day.items.filter(i => !isOccasionalSeller(i))
@@ -38,7 +40,7 @@ export function WeekPicker({ days, peak, open }: Props) {
             : d.availability?.status === 'closed' ? 'Closed' : 'Pending'
           return (
             <button type="button" key={d._id} aria-pressed={active}
-              title={value} aria-label={date(d) + ' · ' + value} onClick={() => setChoice(d._id)}>
+              title={value} aria-label={date(d) + ' · ' + value} onClick={() => (onSelect ?? setChoice)(d._id)}>
               <span className="hidden sm:inline">{value}</span>
               <i style={{height: available(d) ? Math.max(2, 112 * d.totalPredictedRevenue / Math.max(1, peak.totalPredictedRevenue)) : 0}} />
               <span>{date(d, true)}</span>

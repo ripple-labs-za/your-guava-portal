@@ -138,7 +138,7 @@ export default function Settings() {
                   <CardTitle>Team</CardTitle>
                 </div>
                 <CardDescription>
-                  Manage users, owner access, and cafe membership from the team workspace.
+                  Invite a manager or change who can access each café.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -153,10 +153,6 @@ export default function Settings() {
                       ) : null}
                     </p>
                   ) : null}
-                  <p className="text-sm font-medium text-text">Access management</p>
-                  <p className="mt-1 text-sm text-muted">
-                    User invitations and roles stay together with the rest of account setup.
-                  </p>
                 </div>
                 <div className="flex justify-end">
                   <Button asChild>

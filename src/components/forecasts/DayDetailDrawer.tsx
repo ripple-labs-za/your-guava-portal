@@ -156,19 +156,15 @@ export function DayDetailDrawer(props: Props) {
             </div>
           )}
 
-          {/* ── FUTURE: Why this prediction ────────────────────────────────── */}
-          {!isClosed && !isPast && (
-            <div>
-              <p className="text-text text-xs font-semibold uppercase tracking-wider mb-3">
-                Why this prediction?
-              </p>
-              <ModifierBreakdown forecast={forecast} basis={basis} />
-            </div>
-          )}
-
           {!isClosed && <Separator className="bg-border" />}
-
           <ItemBreakdown model={model} />
+
+          {!isClosed && !isPast && (
+            <details className="border-t border-border">
+              <summary className="cursor-pointer py-4 text-sm font-semibold">Why this prediction?</summary>
+              <ModifierBreakdown forecast={forecast} basis={basis} />
+            </details>
+          )}
 
           {/* ── FUTURE only: Inventory rollup + AI insight ─────────────────── */}
           {!isClosed && !isPast && SHOW_INVENTORY_ROLLUP && (

@@ -1,3 +1,4 @@
+import { ProductArt } from '@/components/ui/ProductArt'
 import { OCCASIONAL_SELLER_MAX_QTY } from '@/lib/forecastItems'
 import { type useDayDetails } from '@/components/forecasts/detail/useDayDetails'
 import { CONFIDENCE_LABEL, buildReviewRows } from '@/components/forecasts/detail/dayReview'
@@ -42,10 +43,13 @@ export function ItemBreakdown({ model }: { model: ReturnType<typeof useDayDetail
                       : 'text-guava-red-text'
                   return (
                     <tr key={item.itemName} className="border-b border-border last:border-0">
-                      <th scope="row" className="text-text text-xs font-normal text-left truncate pr-1 py-2 max-w-40">
-                        {item.itemName}
+                      <th scope="row" className="text-text text-sm font-medium text-left pr-1 py-2 max-w-40">
+                        <span className="flex items-center gap-2">
+                          <ProductArt name={item.itemName} size={30} />
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{item.itemName}</span>
+                        </span>
                       </th>
-                      <td className="text-muted text-xs text-right py-2">{item.predictedQty}</td>
+                      <td className="text-text text-sm tabular-nums font-semibold text-right py-2">{item.predictedQty}</td>
                       <td className="text-muted text-xs text-right py-2">
                         {item.actual != null ? item.actual : '---'}
                       </td>
@@ -93,10 +97,13 @@ export function ItemBreakdown({ model }: { model: ReturnType<typeof useDayDetail
                   )}
                   {plannedItems.map((item) => (
                     <tr key={item.itemName} className="border-b border-border last:border-0">
-                      <th scope="row" className="text-text text-xs font-normal text-left truncate pr-1 py-2 max-w-40">
-                        {item.itemName}
+                      <th scope="row" className="text-text text-sm font-medium text-left pr-1 py-2 max-w-40">
+                        <span className="flex items-center gap-2">
+                          <ProductArt name={item.itemName} size={30} />
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{item.itemName}</span>
+                        </span>
                       </th>
-                      <td className="text-muted text-xs text-right py-2">{item.predictedQty}</td>
+                      <td className="text-text text-sm tabular-nums font-semibold text-right py-2">{item.predictedQty}</td>
                       {showSuggested && <td className="text-muted text-xs text-right py-2">{item.suggestedStock ?? '—'}</td>}
                       {showConfidence && (
                         <td
@@ -129,7 +136,7 @@ export function ItemBreakdown({ model }: { model: ReturnType<typeof useDayDetail
                       key={item.itemName}
                       className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2.5 py-1 text-xs text-muted"
                     >
-                      <span className="truncate max-w-45">{item.itemName}</span>
+                      <span className="max-w-45 [overflow-wrap:anywhere]">{item.itemName}</span>
                       <span className="tabular-nums text-muted">
                         {item.predictedQty > 0 ? `~${item.predictedQty}` : 'rare'}
                       </span>

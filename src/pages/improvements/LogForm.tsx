@@ -115,43 +115,6 @@ export function LogForm({ onSubmit, onCancel, draftScope }: LogFormProps) {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="imp-area" className="text-xs text-muted">
-                Area of the app
-              </Label>
-              <select
-                id="imp-area"
-                value={area}
-                onChange={(e) => setArea(e.target.value as ImprovementArea)}
-                className={SELECT_CLASS}
-              >
-                {AREA_OPTIONS.map((a) => (
-                  <option key={a.value} value={a.value}>
-                    {a.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <Label htmlFor="imp-priority" className="text-xs text-muted">
-                Priority
-              </Label>
-              <select
-                id="imp-priority"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as ImprovementPriority)}
-                className={SELECT_CLASS}
-              >
-                {PRIORITY_OPTIONS.map((p) => (
-                  <option key={p} value={p}>
-                    {p.charAt(0).toUpperCase() + p.slice(1)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
           <div>
             <Label htmlFor="imp-desc" className="text-xs text-muted">
               {type === 'fix' ? "What's wrong? *" : "What's the idea? *"}
@@ -170,6 +133,47 @@ export function LogForm({ onSubmit, onCancel, draftScope }: LogFormProps) {
               className={TEXTAREA_CLASS}
             />
           </div>
+
+          <details>
+            <summary className="cursor-pointer py-3 text-sm text-muted">Area and priority (optional)</summary>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="imp-area" className="text-xs text-muted">
+                  Area of the app
+                </Label>
+                <select
+                  id="imp-area"
+                  value={area}
+                  onChange={(e) => setArea(e.target.value as ImprovementArea)}
+                  className={SELECT_CLASS}
+                >
+                  {AREA_OPTIONS.map((a) => (
+                    <option key={a.value} value={a.value}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="imp-priority" className="text-xs text-muted">
+                  Priority
+                </Label>
+                <select
+                  id="imp-priority"
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value as ImprovementPriority)}
+                  className={SELECT_CLASS}
+                >
+                  {PRIORITY_OPTIONS.map((p) => (
+                    <option key={p} value={p}>
+                      {p.charAt(0).toUpperCase() + p.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+          </details>
 
           <div>
             <Label htmlFor="imp-outcome" className="text-xs text-muted">

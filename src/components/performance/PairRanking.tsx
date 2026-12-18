@@ -45,7 +45,7 @@ export function PairRanking({ combos, period, sample }: Props) {
                   <span className="inline-flex items-center gap-1 mr-2 align-middle">
                     {pair.map((name,j) => <ProductArt key={j} name={name} size={34} />)}
                   </span>
-                  {count} shared orders in {parseInt(period)} days
+                  {count.toLocaleString('en-ZA')} shared orders in {parseInt(period)} days
                 </div>}
               </li>
             ))}
@@ -64,7 +64,7 @@ export function PairRanking({ combos, period, sample }: Props) {
             <ProductArt name={focus.pair[1]} size={106} />
           </div>
           <p className="font-semibold text-2xl break-words">{focus.pair[0]} <span>+</span> {focus.pair[1]}</p>
-          <p className="mt-2">{focus.count} shared orders in {parseInt(period)} days</p>
+          <p className="mt-2">{focus.count.toLocaleString('en-ZA')} shared orders in {parseInt(period)} days</p>
           <p className="text-muted mt-5 pt-4 border-t text-sm">
             {isFoodDrinkPair(focus)
               ? 'Try showing these together at the counter. Compare orders again before offering a discount.'

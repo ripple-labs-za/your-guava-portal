@@ -437,6 +437,19 @@ describe('Forecasts', () => {
     expect(screen.getByText('3 building-history days not counted.')).toBeVisible()
   })
 
+  it('shares the chosen day between the weekly bars and daily breakdown', async () => {
+    mockWeek(Array.from({ length: 7 }, (_, i) => readyDay('day-' + i, '2026-03-' + (10 + i), 9000 - i * 100)))
+    render(<Forecasts />)
+    const bars = await screen.findByRole('group', { name: 'Daily revenue forecast' })
+    const days = bars.querySelectorAll('button')
+    fireEvent.click(days[2])
+    fireEvent.click(screen.getByText('Daily breakdown'))
+    fireEvent.click(screen.getByRole('button', { name: 'Next forecast day' }))
+    expect(days[3]).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Previous forecast day' }))
+    expect(days[2]).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('opens the day drawer from a real button and returns focus to it on close', async () => {
     mockWeek([readyDay('r1', '2026-03-28', 20100)])
 
