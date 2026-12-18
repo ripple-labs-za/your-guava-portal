@@ -109,3 +109,31 @@
 @media (width >= 100rem) {
   .pair-grid .pair-line { grid-template-columns: 5rem minmax(0,1fr) 30% minmax(3rem,auto); }
 }
+
+.analytics-empty { width: 7rem; margin: 0 auto 1.1rem; }
+.payments { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(1rem,4vw,5rem); }
+.payment-wheel { position: relative; max-width: 100%; }
+.payment-wheel img { position: absolute; inset: 0; width: 4.8rem; margin: auto; pointer-events: none; }
+.payment-list { flex: 1 1 16rem; max-width: 32rem; }
+.payment-share { display: flex; align-items: center; gap: 1rem; padding-block: .95rem; font-size: 1rem; font-weight: 570; font-variant-numeric: tabular-nums; }
+.payment-share svg { width: 1.55rem; height: 1.55rem; }
+.payment-share + .payment-share { border-top: 1px solid var(--color-border); }
+.heat-readout > p:first-child { font-size: 1.05rem; letter-spacing: -.03em; }
+.hour-grid table { border-spacing: .23rem; }
+.hour-grid button, .hour-grid button > span { border-radius: .48rem; }
+.hour-grid button[data-peak]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 50%;
+  width: .45rem;
+  height: .45rem;
+  background: var(--color-on-action);
+}
+.hour-grid button:focus-visible { outline: 2px solid var(--color-text); outline-offset: -2px; }
+@media (width < 40rem) {
+  .payments { justify-content: center; gap: .5rem; }
+  .payments .payment-list { max-width: none; }
+  .heat-readout { min-height: 4.75rem; }
+}

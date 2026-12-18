@@ -16,7 +16,7 @@ describe('ColumnMappingWizard', () => {
     const user = userEvent.setup()
     render(<ColumnMappingWizard open headers={headers} preview={preview} initialMapping={baseMapping}
       initialItemsMode="packed" onConfirm={vi.fn()} onCancel={vi.fn()} />)
-    expect(screen.queryByRole('combobox', { name: 'Tip' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Tip')).not.toBeVisible()
     await user.click(screen.getByText(/Optional columns/i))
     await user.selectOptions(screen.getByRole('combobox', { name: 'Tip' }), 'Amount')
     expect(screen.getByRole('combobox', { name: 'Tip' })).toHaveAttribute('aria-invalid', 'true')

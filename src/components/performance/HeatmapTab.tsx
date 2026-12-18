@@ -25,6 +25,9 @@ export function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true)
+    setCursor(0)
+    setChosen(null)
+    setHoveredCell(null)
     setError(null)
     api
       .get<{ heatmap: HeatmapCell[]; data?: HeatmapCell[]; meta?: RangeMeta & HeatmapMeta }>(`/analytics/heatmap?${windowQuery(period)}`, { signal: controller.signal })
@@ -162,6 +165,7 @@ export function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (
                                     target.focus()
                                   }
                                 }}
+                                data-peak={peak && peak.dayOfWeek === row.value && peak.hour === hour ? 'true' : undefined}
                                 data-closed={isClosed ? 'true' : undefined}
                                 aria-label={labels.label}
                                 onMouseEnter={() =>
