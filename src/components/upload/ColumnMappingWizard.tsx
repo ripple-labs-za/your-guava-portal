@@ -1,3 +1,4 @@
+import { useEffect, useState, type ReactNode } from 'react'
 import { DialogArt } from '@/components/ui/DialogArt'
 import type { ColumnMapping, ItemsMode } from '@/types/upload'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -129,10 +130,7 @@ export function ColumnMappingWizard(props: Props) {
             </select>
           </div>
 
-          <details className="mapping-more" open={showExtras}>
-            <summary>Optional columns</summary>
-            {extras.map(field)}
-          </details>
+          <OptionalColumns suggest={showExtras}>{extras.map(field)}</OptionalColumns>
 
           {preview.length > 0 && (
             <div className="text-xs text-muted">
@@ -193,5 +191,19 @@ export function ColumnMappingWizard(props: Props) {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+// Opens itself for a suggestion or a duplicate, but never closes under the owner: a controlled `open` snapped the
+// section shut the moment its last mapped column was cleared, mid-edit. Its own component, so its state sits below
+// the wizard's early return.
+function OptionalColumns({ suggest, children }: { suggest: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(suggest)
+  useEffect(() => { if (suggest) setOpen(true) }, [suggest])
+  return (
+    <details className="mapping-more" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Optional columns</summary>
+      {children}
+    </details>
   )
 }

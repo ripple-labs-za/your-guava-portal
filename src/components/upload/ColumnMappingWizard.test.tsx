@@ -23,6 +23,15 @@ describe('ColumnMappingWizard', () => {
     expect(screen.getByRole('button', { name: /confirm/i })).toBeDisabled()
   })
 
+  it('keeps the optional columns open while the owner clears the only mapped one', async () => {
+    const user = userEvent.setup()
+    render(<ColumnMappingWizard open headers={headers} preview={preview}
+      initialMapping={{ ...baseMapping, paymentMethod: 'Txn' }}
+      initialItemsMode="packed" onConfirm={vi.fn()} onCancel={vi.fn()} />)
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Payment method' }), '')
+    expect(screen.getByRole('combobox', { name: 'Payment method' })).toBeVisible()
+  })
+
   it('shows a suggested payment column before the owner confirms it', () => {
     render(<ColumnMappingWizard open headers={headers} preview={preview}
       initialMapping={{ ...baseMapping, paymentMethod: 'Txn' }}
