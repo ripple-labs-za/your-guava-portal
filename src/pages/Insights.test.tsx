@@ -620,7 +620,7 @@ describe('Insights', () => {
   it('displays the new five credit price before the first question', async () => {
     mockBaseRequests()
     render(<Insights />)
-    expect(await screen.findByText(/5 credits per answer/i)).toBeVisible()
+    expect(await screen.findByText(/5 credits per AI answer/i)).toBeVisible()
   })
 
   it('reports a charged provider interruption without a paid fallback and asks with a new key next time', async () => {
@@ -663,7 +663,7 @@ describe('Insights', () => {
     render(<Insights />)
     expect(await screen.findByRole('link', { name: 'View performance' })).toHaveAttribute('href', '/performance')
     expect(screen.getByRole('link', { name: 'Plan the week' })).toHaveAttribute('href', '/planning')
-    expect(screen.queryByText(/credits per answer|manual refresh uses/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/credits per AI answer|manual refresh uses/i)).not.toBeInTheDocument()
   })
 
   it('renders insight cards from the API', async () => {
