@@ -141,7 +141,10 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
           <section aria-labelledby="credit-packs" className="space-y-3">
             <h3 id="credit-packs" className="font-semibold">Add credits</h3>
             <div className="grid gap-2 sm:grid-cols-3">
-              {currentPlanPacks.length === 0 && (
+              {/* The server sends plans, and so packs, only to the owner. */}
+              {!isOwner ? (
+                <p className="text-sm text-muted sm:col-span-3">Only the account owner can buy credits.</p>
+              ) : currentPlanPacks.length === 0 && (
                 <p className="text-sm text-muted sm:col-span-3">Credit packs are unavailable right now. Check again later.</p>
               )}
               {currentPlanPacks.map((pack) => (

@@ -701,6 +701,16 @@ describe('Account', () => {
     }
   )
 
+  it('tells a manager only the owner can buy credits, not that packs are unavailable', async () => {
+    // The server sends plans only to the owner, so a manager never has packs to show.
+    mockGet.mockResolvedValue({ data: { account: { ...accountPayload('manager'), plans: [] } } })
+    renderWithAuth(<Account />, { role: 'manager' })
+    const section = await screen.findByRole('region', { name: 'Add credits' })
+    expect(within(section).getByText('Only the account owner can buy credits.')).toBeInTheDocument()
+    expect(within(section).queryByText(/unavailable/i)).not.toBeInTheDocument()
+    expect(within(section).queryByRole('button')).not.toBeInTheDocument()
+  })
+
   it('names the credit pack charge before buying', async () => {
     renderWithAuth(<Account />)
     await userEvent.click(await screen.findByRole('button', { name: /500 credits/i }))
