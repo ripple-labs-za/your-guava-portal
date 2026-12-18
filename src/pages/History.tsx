@@ -23,7 +23,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { historyBackfillBatch, historyBackfillFailure, historyBackfillNote, HISTORY_SPEND_PERMISSION, type HistoryBackfillFailure } from '@/lib/historyBackfill'
 import { cn } from '@/lib/utils'
 import type { ForecastFactorEntitlements, ForecastFactorSettings, ForecastHistoryResponse, ForecastHistoryRow } from '@/types'
-import { formatAccuracyPercent as formatPercent, historyAccuracyDetail, NOT_COUNTED_REASON } from '@/lib/historyAccuracy'
+import { formatAccuracyPercent as formatPercent, historyAccuracyDetail, notCountedReasonText } from '@/lib/historyAccuracy'
 import { parseDateOnly } from '@/lib/date'
 import {
   isWeatherAvailable,
@@ -408,7 +408,7 @@ export default function History() {
                             {row.countsTowardAccuracy === false && (
                               <div className="mt-1 max-w-52 whitespace-normal">
                                 <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted">Not counted</span>
-                                <p className="mt-1 text-xs">{NOT_COUNTED_REASON}</p>
+                                <p className="mt-1 text-xs">{notCountedReasonText(row.notCountedReason)}</p>
                               </div>
                             )}
                           </td>

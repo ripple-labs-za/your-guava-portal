@@ -21,6 +21,14 @@
   scripts\gate-in-container.ps1 C:\dev\your-guava\_wt\q06 src/pages/auth/Login.test.tsx src/pages/History.test.tsx
 
   Exit codes: 0 green, 1 red, 2 usage or copy error, 3 the gate is busy.
+
+.NOTES
+  Backend jest, which this script does not run: in guava-rc-backend-1218 (copy the tree to /gate/<id> and link
+  /work/node_modules the same way), set NODE_OPTIONS=--experimental-vm-modules, then run
+  node node_modules/jest/bin/jest.js <file> --maxWorkers=1. Without it, the memory replica set's driver
+  handshake fails under jest ("Missing required sub-document 'driver' in the client metadata document")
+  and every test dies in beforeAll(setup) after about 4 minutes. That is not a red result. With it, a file
+  takes about 5 seconds.
 #>
 param(
   [Parameter(Mandatory = $true, Position = 0)][string]$Tree,

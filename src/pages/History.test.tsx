@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import History from './History'
+import { DEFAULT_HOURS_REASON } from '@/lib/historyAccuracy'
 
 const mockGet = vi.fn()
 // /forecasts/factors gets its own mock so the history tests' queued answers stay in order.
@@ -259,6 +260,26 @@ describe('History page', () => {
     expect(await screen.findByText('Not counted')).toBeInTheDocument()
     expect(screen.getByText(/1 building-history day not counted/)).toBeInTheDocument()
     expect(screen.getByText('Backtests are scored with observed weather.')).toBeInTheDocument()
+  })
+
+  it('gives a default-hours closure its own reason, matching the headline (Q-16)', async () => {
+    mockGet.mockResolvedValue({
+      data: {
+        ...historyPayload,
+        history: [{
+          ...historyPayload.history[0], countsTowardAccuracy: false, availabilityStatus: 'closed', notCountedReason: 'default_hours',
+        }],
+        meta: {
+          ...historyPayload.meta,
+          liveAccuracy: { ...historyPayload.meta.liveAccuracy, rowCount: 0, excludedRowCount: 1, excludedDefaultHoursCount: 1 },
+        },
+      },
+    })
+    renderHistory()
+    expect(await screen.findByText('Not counted')).toBeInTheDocument()
+    expect(screen.getByText(DEFAULT_HOURS_REASON)).toBeInTheDocument()
+    expect(screen.getByText(/1 default-hours closure not counted/)).toBeInTheDocument()
+    expect(screen.queryByText(/building-history day/)).toBeNull()
   })
 
   beforeEach(() => {
