@@ -144,6 +144,36 @@ describe('TopToolbar', () => {
     })
   })
 
+  it('offers an optional tour and opens the selected report without taking a paid action', async () => {
+    const proto = HTMLDialogElement.prototype
+    const saved = ['showModal', 'close'].map(key => [key, Object.getOwnPropertyDescriptor(proto, key)] as const)
+    const close = vi.fn(function (this: HTMLDialogElement) { this.open = false })
+    Object.defineProperties(proto, {
+      showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true } },
+      close: { configurable: true, value: close },
+    })
+    try {
+      renderToolbar()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Open user menu' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Take a quick tour' }))
+      expect(await screen.findByText('Bring in your sales')).toBeVisible()
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+      expect(screen.getByText('1 of 4')).toBeVisible()
+      for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+      fireEvent.click(screen.getByRole('button', { name: /Open Combos/ }))
+      expect(screen.getByTestId('location')).toHaveTextContent('/performance?view=combos')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(close).toHaveBeenCalled()
+    } finally {
+      for (const [key, descriptor] of saved) {
+        if (descriptor) Object.defineProperty(proto, key, descriptor)
+        else Reflect.deleteProperty(proto, key)
+      }
+    }
+  })
+
   it('opens the user menu and signs out', async () => {
     const logout = vi.fn().mockResolvedValue(undefined)
     renderToolbar({ logout })

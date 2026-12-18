@@ -1,3 +1,4 @@
+import { PortalTour } from './PortalTour'
 import { Appearance } from '@/components/ui/Appearance'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -39,6 +40,8 @@ export function TopToolbar() {
   const { user, logout, isOwner } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const [tourOpen, setTourOpen] = useState(false)
+  const accountButton = useRef<HTMLButtonElement>(null)
   const toolbarRef = useRef<HTMLDivElement | null>(null)
   const latestCreditSnapshotRef = useRef<GuavaCreditSnapshot | null>(null)
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
@@ -62,6 +65,7 @@ export function TopToolbar() {
 
   useEffect(() => {
     setOpenMenu(null)
+    setTourOpen(false)
     // Keep the last balance visible during a background refresh. Only a
     // credit event newer than this request may supersede its response.
     latestCreditSnapshotRef.current = null
@@ -253,6 +257,7 @@ export function TopToolbar() {
           type="button"
           onClick={() => setOpenMenu(openMenu === 'user' ? null : 'user')}
           className="flex h-11 items-center gap-1 rounded-full px-1 text-sm text-text transition-colors hover:border-rule hover:bg-surface-2"
+          ref={accountButton}
           aria-label="Open user menu"
           aria-expanded={openMenu === 'user'}
         >
@@ -277,6 +282,15 @@ export function TopToolbar() {
               className="flex w-full justify-between px-4 py-3 text-sm hover:bg-surface-2">
               Credits <span>{creditsLoading ? '…' : formatCompactNumber(availableCredits)}</span>
             </button>
+            <button type="button"
+              onClick={() => {
+                setOpenMenu(null)
+                accountButton.current?.focus({ preventScroll: true })
+                setTourOpen(true)
+              }}
+              className="flex w-full px-4 py-3 text-sm hover:bg-surface-2">
+              Take a quick tour
+            </button>
             <Appearance />
             <div className="p-2">
               <button
@@ -292,6 +306,12 @@ export function TopToolbar() {
           </div>
         )}
       </div>
+      {tourOpen && (
+        <PortalTour
+          onDismiss={() => setTourOpen(false)}
+          onVisit={path => { setTourOpen(false); goTo(path) }}
+        />
+      )}
     </div>
   )
 }

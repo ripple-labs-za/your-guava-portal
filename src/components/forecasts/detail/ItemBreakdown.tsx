@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { ProductArt } from '@/components/ui/ProductArt'
 import { OCCASIONAL_SELLER_MAX_QTY } from '@/lib/forecastItems'
 import { type useDayDetails } from '@/components/forecasts/detail/useDayDetails'
@@ -8,6 +9,8 @@ export function ItemBreakdown({ model }: { model: ReturnType<typeof useDayDetail
     isClosed, isPast, hasActuals, reviewRows, sortedItems, plannedItems, occasionalItems,
     showConfidence, showSuggested, coverage, itemsTruncated,
   } = model
+  const compact = useMediaQuery('(max-width: 31rem)')
+  const confidenceColumn = showConfidence && !compact
   return (
     <>
       {/* Item breakdown */}
@@ -77,11 +80,11 @@ export function ItemBreakdown({ model }: { model: ReturnType<typeof useDayDetail
                 <thead>
                   <tr className="border-b border-border">
                     <th scope="col" className="text-muted text-xs uppercase tracking-wider text-left font-medium pb-2">Item</th>
-                    <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">Predicted demand</th>
+                    <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">{compact ? 'Demand' : 'Predicted demand'}</th>
                     {showSuggested && (
-                      <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">Suggested stock</th>
+                      <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">{compact ? 'Stock' : 'Suggested stock'}</th>
                     )}
-                    {showConfidence && (
+                    {confidenceColumn && (
                       <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">Confidence</th>
                     )}
                   </tr>
@@ -89,7 +92,7 @@ export function ItemBreakdown({ model }: { model: ReturnType<typeof useDayDetail
                 <tbody>
                   {plannedItems.length === 0 && (
                     <tr>
-                      <td colSpan={2 + (showSuggested ? 1 : 0) + (showConfidence ? 1 : 0)} className="text-muted text-xs py-3">
+                      <td colSpan={2 + (showSuggested ? 1 : 0) + (confidenceColumn ? 1 : 0)} className="text-muted text-xs py-3">
                         Every line on this day sells under {OCCASIONAL_SELLER_MAX_QTY} a day. Keep a few of each
                         on hand rather than ordering to a number.
                       </td>
@@ -100,12 +103,19 @@ export function ItemBreakdown({ model }: { model: ReturnType<typeof useDayDetail
                       <th scope="row" className="text-text text-sm font-medium text-left pr-1 py-2 max-w-40">
                         <span className="flex items-center gap-2">
                           <ProductArt name={item.itemName} size={30} />
-                          <span className="min-w-0 [overflow-wrap:anywhere]">{item.itemName}</span>
+                          <span className="min-w-0 [overflow-wrap:anywhere]">
+                            {item.itemName}
+                            {compact && item.confidence && (
+                              <span className={`block text-xs font-normal ${item.confidence === 'low' ? 'text-guava-yellow' : 'text-muted'}`}>
+                                {CONFIDENCE_LABEL[item.confidence] ?? item.confidence} confidence
+                              </span>
+                            )}
+                          </span>
                         </span>
                       </th>
                       <td className="text-text text-sm tabular-nums font-semibold text-right py-2">{item.predictedQty}</td>
                       {showSuggested && <td className="text-muted text-xs text-right py-2">{item.suggestedStock ?? '—'}</td>}
-                      {showConfidence && (
+                      {confidenceColumn && (
                         <td
                           className={`text-xs text-right py-2 ${
                             item.confidence === 'low' ? 'text-guava-yellow' : 'text-muted'
