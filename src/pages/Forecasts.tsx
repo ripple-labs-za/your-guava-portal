@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { forecastDateKey, parseDateOnly } from '@/lib/date'
 import type { Forecast } from '@/types'
+import { DayPlanner } from '@/components/forecasts/DayPlanner'
 import { WeekPicker } from '@/components/forecasts/WeekPicker'
 import { WeekHeader } from '@/components/forecasts/WeekHeader'
 import { WeekTrajectoryChart } from '@/components/forecasts/WeekTrajectoryChart'
@@ -43,7 +44,7 @@ export default function Forecasts() {
     null as Forecast | null
   )
   const [planId, setPlanId] = useState<string>()
-  const focusedDay = futureForecasts.find(day => day._id === planId) ?? peakDay
+  const focusedDay = futureForecasts.find(day => day._id === planId) ?? tradingForecasts[0] ?? awaitingForecasts[0]
   const focusedIndex = focusedDay ? futureForecasts.indexOf(focusedDay) : -1
   const completeWeek = futureForecasts.length === 7 && !awaitingForecasts.length
   const tradingTotal = tradingForecasts.reduce((s, f) => s + (f.totalPredictedRevenue || 0), 0)
@@ -156,6 +157,10 @@ export default function Forecasts() {
           />
         )}
 
+        {!loading && !loadError && focusedDay && (
+          <DayPlanner days={futureForecasts} selected={focusedDay} select={setPlanId} />
+        )}
+
         {!loading && !loadError && !allForecastsInsufficient && usableForecasts.length > 0 && (
           <>
             {weekMeta?.isPartial && (
@@ -169,6 +174,7 @@ export default function Forecasts() {
                 Forecasts are current, but recent comparisons or accuracy metrics are temporarily unavailable.
               </div>
             )}
+            <h2 className="text-xl font-semibold">Weekly outlook</h2>
             <WeekHeader
               weekTotal={weekTotal}
               peakDay={peakDay}
@@ -199,7 +205,7 @@ export default function Forecasts() {
               </div>
             )}
             {peakDay && futureForecasts.length === 7 && (
-              <WeekPicker days={futureForecasts} peak={peakDay} open={setSelectedForecastId} selected={planId} onSelect={setPlanId} />
+              <WeekPicker days={futureForecasts} peak={peakDay} open={setSelectedForecastId} selected={focusedDay?._id} onSelect={setPlanId} />
             )}
             <details className="rounded-2xl bg-surface px-5 open:pb-4" open={!peakDay || futureForecasts.length !== 7 || awaitingForecasts.length > 0}>
               <summary className="cursor-pointer py-4 font-semibold">Daily breakdown</summary>
