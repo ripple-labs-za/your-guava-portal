@@ -88,7 +88,7 @@ export default function Analytics() {
 
       <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
         <PeriodSelector period={period} onChange={changePeriod} />
-        <p role="status" className="text-muted text-xs">
+        <p role="status" className="report-window text-muted text-xs">
           {queried && (<>
             Showing {formatDayKey(queried.startDay)} – {formatDayKey(queried.endDay)} · {queried.days}{' '}
             {queried.days === 1 ? 'day' : 'days'}

@@ -1,13 +1,15 @@
 import {
   createContext,
   useContext,
-  useEffect,
+  Suspense,
+  useLayoutEffect,
   useRef,
   useState,
   type MouseEvent,
   type ReactNode,
 } from 'react'
-import { useLocation } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
+import { CafeNameContext } from './CafeNameContext'
 import { BottomBar } from './BottomBar'
 import { Sidebar, SIDEBAR_ID } from './Sidebar'
 import { TopToolbar } from './TopToolbar'
@@ -42,8 +44,41 @@ interface AppLayoutProps {
   title?: ReactNode
 }
 
+type PageHeading = { pathname: string; title: ReactNode }
+const HeadingContext = createContext<((page: PageHeading) => void) | null>(null)
+
+/** Keep the frame mounted while only the route outlet changes or suspends. */
+export function PortalLayout() {
+  const { pathname } = useLocation()
+  const [heading, setHeading] = useState<PageHeading | null>(null)
+  return (
+    <HeadingContext.Provider value={setHeading}>
+      <Shell title={heading?.pathname === pathname ? heading.title : undefined}>
+        <Suspense fallback={
+          <div className="loading-feedback text-sm text-muted" role="status">Loading page…</div>
+        }>
+          <Outlet />
+        </Suspense>
+      </Shell>
+    </HeadingContext.Provider>
+  )
+}
+
 export function AppLayout({ children, title }: AppLayoutProps) {
+  const publishHeading = useContext(HeadingContext)
+  const { pathname } = useLocation()
+  // The page owns its title (including dynamic upload names). Publish before paint.
+  useLayoutEffect(() => {
+    publishHeading?.({ pathname, title })
+  }, [publishHeading, pathname, title])
+
+  if (publishHeading) return <>{children}</>
+  return <Shell title={title}>{children}</Shell>
+}
+
+function Shell({ children, title }: AppLayoutProps) {
   const [cafeName, setCafeName] = useState('')
+  const [savedName, setSavedName] = useState<string>()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const mainRef = useRef<HTMLElement | null>(null)
   const headingRef = useRef<HTMLHeadingElement | null>(null)
@@ -51,17 +86,25 @@ export function AppLayout({ children, title }: AppLayoutProps) {
   const { shouldFocusMain, announcePage } = useContext(RouteFocusContext)
   const { pathname } = useLocation()
 
+  const focusedPath = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    setSidebarOpen(false)
+    focusedPath.current = null
+    if (!window.location.hash && window.scrollY) window.scrollTo(0, 0)
+  }, [pathname])
+
   // A client-side route change leaves focus on whatever was clicked - usually a
   // sidebar link - so a screen reader is never told the page changed and the
   // next Tab carries on through the navigation. Move focus to the main region
   // and announce its title instead. `shouldFocusMain` stays false until the
   // first real navigation, so the initial paint is untouched.
-  useEffect(() => {
-    if (!shouldFocusMain) return
-    mainRef.current?.focus()
+  useLayoutEffect(() => {
+    if (!shouldFocusMain || !title || focusedPath.current === pathname) return
+    focusedPath.current = pathname
+    mainRef.current?.focus({ preventScroll: true })
     const pageTitle = headingRef.current?.textContent?.trim()
     if (pageTitle) announcePage(pageTitle)
-  }, [shouldFocusMain, pathname, announcePage])
+  }, [shouldFocusMain, pathname, announcePage, title])
 
   // Fragment navigation alone does not move focus in every browser, and it
   // leaves a stray hash behind, so drive the skip link from script.
@@ -88,13 +131,13 @@ export function AppLayout({ children, title }: AppLayoutProps) {
         Skip to content
       </a>
 
-      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} onCafeName={setCafeName} />
+      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} onCafeName={setCafeName} savedName={savedName} />
 
       <div className="xl:ml-[236px] flex flex-col min-h-screen">
         {/* Top Bar */}
         <header className="shell-header flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            {cafeName && <p className="xl:hidden text-xs truncate text-muted font-medium mb-1">{cafeName}</p>}
+          <div className="shell-identity min-w-0">
+            <p className="xl:hidden min-h-4 text-xs truncate text-muted font-medium mb-1">{savedName ?? cafeName}</p>
             {title && (
               <h1
                 ref={headingRef}
@@ -116,7 +159,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
           aria-labelledby={title ? PAGE_TITLE_ID : undefined}
           className="shell-content flex-1 focus:outline-none"
         >
-          {children}
+          <CafeNameContext.Provider value={setSavedName}>{children}</CafeNameContext.Provider>
         </main>
         <BottomBar buttonRef={menuButtonRef} controls={SIDEBAR_ID}
           open={sidebarOpen} onOpen={() => setSidebarOpen(true)} />

@@ -100,7 +100,7 @@ export function DataStatusCard({
       </CardHeader>
       <CardContent>
         {loading ? (
-          <div className="flex items-center gap-2 text-muted text-sm py-2">
+          <div role="status" className="loading-feedback flex items-center gap-2 text-muted text-sm py-2 min-h-48 md:min-h-24 xl:min-h-20">
             <div className="w-4 h-4 border-2 border-rule/30 border-t-rule rounded-full animate-spin" />
             Checking data status…
           </div>

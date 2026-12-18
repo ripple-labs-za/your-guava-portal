@@ -40,7 +40,7 @@ export default function Team() {
   if (loading) {
     return (
       <AppLayout title="Team">
-        <div className="flex items-center justify-center py-24">
+        <div role="status" aria-label="Loading team" className="loading-feedback flex items-center justify-center py-24">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-guava-red/30 border-t-guava-red" />
         </div>
       </AppLayout>

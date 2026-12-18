@@ -54,10 +54,17 @@ function parseArgs(argv) {
 export function routesFromApp(source) {
   const routes = []
   const seen = new Map()
-  const pattern = /<Route path="([^"]+)" element=\{(<ProtectedPage>)?<([\w.]+)/g
-  for (const [, routePath, protectedTag, component] of source.matchAll(pattern)) {
+  // A pathless layout route (`<Route element={<Portal />}>`, PR10) guards everything nested in it, up to its
+  // closing tag. Its children are self-closing, so the first `</Route>` after it closes it.
+  const guarded = [...source.matchAll(/<Route element=\{<\w+ \/>\}>/g)].map((m) => {
+    const end = source.indexOf('</Route>', m.index)
+    return [m.index, end === -1 ? source.length : end]
+  })
+  const pattern = /<Route path="([^"]+)" element=\{(<Protected(?:Page|Route)>)?<([\w.]+)/g
+  for (const match of source.matchAll(pattern)) {
+    const [, routePath, protectedTag, component] = match
     if (component === 'Navigate' || routePath === '/') continue
-    const isProtected = Boolean(protectedTag)
+    const isProtected = Boolean(protectedTag) || guarded.some(([start, end]) => match.index > start && match.index < end)
     if (routePath === '*') {
       routes.push({ path: '/no-such-page', component: 'NotFound', isProtected, aliases: [] })
       continue
@@ -69,6 +76,12 @@ export function routesFromApp(source) {
     routes.push(route)
   }
   return routes
+}
+
+// Only the sign-in page belongs on /login. Any other route that ends there measured the sign-in form, not itself,
+// so it fails whether or not it was read as protected (PR10's nested routes once read as public and passed this way).
+export function landedOnLogin(routeUrl, finalPath) {
+  return finalPath.startsWith('/login') && !routeUrl.startsWith('/login')
 }
 
 // Ids and query values are normalised so a before and after run compare line for line.
@@ -220,7 +233,7 @@ async function checkRoute(page, state, route, opts) {
     result.widths[width] = { ...m, pass: m.overflow <= 0 && m.offenders.length === 0 }
   }
   result.apiFailures = [...new Set(state.failures)]
-  result.bouncedToLogin = route.isProtected && result.finalPath.startsWith('/login')
+  result.bouncedToLogin = landedOnLogin(route.url, result.finalPath)
   result.pass = !result.bouncedToLogin && !result.apiFailures.length && Object.values(result.widths).every((w) => w.pass)
   return result
 }

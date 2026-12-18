@@ -1,6 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Routes, Route, Navigate, Link, useLocation, useNavigationType } from 'react-router'
-import { AppLayout, RouteFocusContext } from '@/components/layout/AppLayout'
+import { AppLayout, PortalLayout, RouteFocusContext } from '@/components/layout/AppLayout'
 import { SessionWait } from '@/components/SessionWait'
 import { useAuth } from '@/hooks/useAuth'
 import { WORKFORCE_ENABLED } from '@/lib/features'
@@ -38,7 +38,7 @@ const workforcePages = WORKFORCE_ENABLED
 function RouteFallback() {
   return (
     <div className='min-h-screen bg-canvas flex items-center justify-center' role='status'>
-      <div className='flex flex-col items-center gap-4'>
+      <div className='loading-feedback flex flex-col items-center gap-4'>
         <div className='w-8 h-8 border-2 border-guava-red/30 border-t-guava-red rounded-full animate-spin' />
         <p className='text-muted text-sm'>Loading portal...</p>
       </div>
@@ -53,7 +53,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
+        <div className="loading-feedback flex flex-col items-center gap-4">
           <div className="w-8 h-8 border-2 border-guava-red/30 border-t-guava-red rounded-full animate-spin" />
           <p className="text-muted text-sm">Loading...</p>
         </div>
@@ -97,8 +97,11 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-function ProtectedPage({ children }: { children: ReactNode }) {
-  return <ProtectedRoute>{children}</ProtectedRoute>
+function Portal() {
+  const { user } = useAuth()
+  // Nothing from a different login, organisation or location can survive a switch.
+  const scope = JSON.stringify([user?.id, user?.orgId, user?.activeCafeId])
+  return <ProtectedRoute><PortalLayout key={scope} /></ProtectedRoute>
 }
 
 /**
@@ -114,7 +117,7 @@ export function RouteFocusProvider({ children }: { children: ReactNode }) {
   const [shouldFocusMain, setShouldFocusMain] = useState(false)
   const [announcement, setAnnouncement] = useState('')
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previousPathname.current === location.pathname) return
     previousPathname.current = location.pathname
     // A `<Navigate replace>` off the entry URL ("/" -> "/today", or the catch-all
@@ -151,52 +154,54 @@ export default function App() {
 
       <Route path="/" element={<Navigate to="/today" replace />} />
 
-      <Route path="/today" element={<ProtectedPage><Dashboard /></ProtectedPage>} />
-      <Route path="/dashboard" element={<ProtectedPage><Dashboard /></ProtectedPage>} />
+      <Route path="/integrations/:provider/callback" element={<ProtectedRoute><IntegrationCallback /></ProtectedRoute>} />
+      <Route element={<Portal />}>
+        <Route path="/today" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Dashboard />} />
 
-      <Route path="/planning" element={<ProtectedPage><Forecasts /></ProtectedPage>} />
-      <Route path="/forecasts" element={<ProtectedPage><Forecasts /></ProtectedPage>} />
-      <Route path="/planning/factors" element={<ProtectedPage><Factors /></ProtectedPage>} />
-      <Route path="/factors" element={<ProtectedPage><Factors /></ProtectedPage>} />
+        <Route path="/planning" element={<Forecasts />} />
+        <Route path="/forecasts" element={<Forecasts />} />
+        <Route path="/planning/factors" element={<Factors />} />
+        <Route path="/factors" element={<Factors />} />
 
-      <Route path="/performance" element={<ProtectedPage><Analytics /></ProtectedPage>} />
-      <Route path="/analytics" element={<ProtectedPage><Analytics /></ProtectedPage>} />
-      <Route path="/history" element={<ProtectedPage><History /></ProtectedPage>} />
+        <Route path="/performance" element={<Analytics />} />
+        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/history" element={<History />} />
 
-      <Route path="/ask-guava" element={<ProtectedPage><Insights /></ProtectedPage>} />
-      <Route path="/insights" element={<ProtectedPage><Insights /></ProtectedPage>} />
+        <Route path="/ask-guava" element={<Insights />} />
+        <Route path="/insights" element={<Insights />} />
 
-      <Route path="/data-health" element={<ProtectedPage><Connect /></ProtectedPage>} />
-      <Route path="/connect" element={<ProtectedPage><Connect /></ProtectedPage>} />
-      <Route path="/data-health/menu-items" element={<ProtectedPage><MenuItems /></ProtectedPage>} />
-      <Route path="/menu-items" element={<ProtectedPage><MenuItems /></ProtectedPage>} />
+        <Route path="/data-health" element={<Connect />} />
+        <Route path="/connect" element={<Connect />} />
+        <Route path="/data-health/menu-items" element={<MenuItems />} />
+        <Route path="/menu-items" element={<MenuItems />} />
 
-      <Route path="/settings" element={<ProtectedPage><Settings /></ProtectedPage>} />
-      <Route path="/improvements" element={<ProtectedPage><Improvements /></ProtectedPage>} />
-      <Route path="/account" element={<ProtectedPage><Navigate to="/settings?section=account" replace /></ProtectedPage>} />
-      <Route path="/team" element={<ProtectedPage><Team /></ProtectedPage>} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/improvements" element={<Improvements />} />
+        <Route path="/account" element={<Navigate to="/settings?section=account" replace />} />
+        <Route path="/team" element={<Team />} />
 
-      {workforcePages && (
-        <>
-          <Route path="/roster" element={<ProtectedPage><workforcePages.Roster /></ProtectedPage>} />
-          <Route path="/staff" element={<ProtectedPage><workforcePages.Staff /></ProtectedPage>} />
-          <Route path="/leave" element={<ProtectedPage><workforcePages.Leave /></ProtectedPage>} />
-        </>
-      )}
+        {workforcePages && (
+          <>
+            <Route path="/roster" element={<workforcePages.Roster />} />
+            <Route path="/staff" element={<workforcePages.Staff />} />
+            <Route path="/leave" element={<workforcePages.Leave />} />
+          </>
+        )}
 
-      <Route path="/uploads/:id" element={<ProtectedPage><UploadDetail /></ProtectedPage>} />
+        <Route path="/uploads/:id" element={<UploadDetail />} />
 
-      <Route path="/integrations" element={<ProtectedPage><Integrations /></ProtectedPage>} />
-      <Route path="/integrations/:provider/callback" element={<ProtectedPage><IntegrationCallback /></ProtectedPage>} />
+        <Route path="/integrations" element={<Integrations />} />
 
-      <Route path="*" element={<ProtectedPage><AppLayout title="Page not found">
-        <div className="rounded-lg border border-border bg-surface p-6">
-          <p className="text-sm text-muted">This address does not match a page in Your Guava. Check the link, or go to Today to carry on.</p>
-          <Link to="/today" className="mt-4 inline-flex rounded-lg bg-guava-green-strong px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guava-green">
-            Go to Today
-          </Link>
-        </div>
-      </AppLayout></ProtectedPage>} />
+        <Route path="*" element={<AppLayout title="Page not found">
+          <div className="rounded-lg border border-border bg-surface p-6">
+            <p className="text-sm text-muted">This address does not match a page in Your Guava. Check the link, or go to Today to carry on.</p>
+            <Link to="/today" className="mt-4 inline-flex rounded-lg bg-guava-green-strong px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guava-green">
+              Go to Today
+            </Link>
+          </div>
+        </AppLayout>} />
+      </Route>
       </Routes>
     </Suspense>
     </RouteFocusProvider>

@@ -85,8 +85,7 @@ describe('Dashboard', () => {
     mockGet.mockImplementation(() => new Promise(() => {}))
 
     render(<Dashboard />)
-    // Skeleton elements use animate-[skeleton-shimmer...] class
-    const skeletons = document.querySelectorAll('[class*="skeleton-shimmer"]')
+    const skeletons = document.querySelectorAll('.skeleton')
     expect(skeletons.length).toBeGreaterThan(0)
   })
 

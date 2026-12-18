@@ -1,4 +1,5 @@
-import { useEffect, useMemo, type FormEvent } from 'react'
+import { CafeNameContext } from '@/components/layout/CafeNameContext'
+import { useContext, useEffect, useMemo, type FormEvent } from 'react'
 import { tradingHourHints } from '@/lib/tradingHoursHints'
 import { timezoneSaveFailure } from '@/lib/timezones'
 import api from '@/lib/api'
@@ -8,6 +9,7 @@ import { useCafeSettings } from '@/pages/settings/useCafeSettings'
 
 export function useSettingsEditor() {
   const state = useCafeSettings()
+  const publishName = useContext(CafeNameContext)
   const {
     isOwner, searchParams, setSearchParams, loaded, setLoaded, cafeName, setCafeName,
     cafeAddress, setCafeAddress, cafeAddressLine2, setCafeAddressLine2, cafeSuburb,
@@ -76,6 +78,7 @@ export function useSettingsEditor() {
         location: buildLocationPayload(),
         ...(loaded.timezoneEditable && cafeTimezone && cafeTimezone !== loaded.cafeTimezone ? { timezone: cafeTimezone } : {}),
       })
+      publishName?.(cafeName.trim())
       setLoaded((prev) =>
         prev
           ? {

@@ -346,8 +346,8 @@ describe('Analytics', () => {
     mockGet.mockImplementation(() => new Promise(() => {}))
     render(<Analytics />)
 
-    // Should show skeleton loading while waiting (skeleton-shimmer)
-    const skeletons = document.querySelectorAll('[class*="skeleton-shimmer"]')
+    // Should show skeleton loading while waiting
+    const skeletons = document.querySelectorAll('.skeleton')
     expect(skeletons.length).toBeGreaterThan(0)
   })
 

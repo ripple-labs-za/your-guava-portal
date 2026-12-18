@@ -23,7 +23,7 @@ export function MenuEditor({ model }: { model: ReturnType<typeof useImportReview
   return (
     <>
       {loading ? (
-        <div className="text-sm text-muted py-8">Loading menu items...</div>
+        <div role="status" className="loading-feedback text-sm text-muted py-8">Loading menu items...</div>
       ) : tab === 'review' ? (
         <div className="space-y-3">
           {isFirstImport && (

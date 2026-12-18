@@ -22,7 +22,7 @@ export default function UploadDetail() {
   if (loading) {
     return (
       <AppLayout title="Upload">
-        <div className="flex items-center gap-2 text-sm text-muted"><Loader2 className="w-4 h-4 animate-spin" /> Loading...</div>
+        <div className="loading-feedback flex items-center gap-2 text-sm text-muted"><Loader2 className="w-4 h-4 animate-spin" /> Loading...</div>
       </AppLayout>
     )
   }

@@ -118,7 +118,7 @@ export default function Factors() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <div className="py-8 text-sm text-muted" role="status" aria-live="polite">
+              <div className="loading-feedback py-8 text-sm text-muted" role="status" aria-live="polite">
                 Loading factors...
               </div>
             ) : tab === 'rules' && !settings ? (
