@@ -1,4 +1,3 @@
-import { Upload } from '@/components/ui/glyphs'
 import { ColumnMappingWizard } from '@/components/upload/ColumnMappingWizard'
 import { UploadHistoryCard } from '@/components/upload/UploadHistoryCard'
 import { SavedMappingCard } from '@/components/upload/SavedMappingCard'
@@ -35,33 +34,32 @@ export default function Connect() {
           onChange={onFileChange}
         />
 
-        {/* ── Data Status Card ──────────────────────────────────────────── */}
-        <DataStatusCard
-          status={dataStatus}
-          tradingHours={tradingHours}
-          loading={dataStatusLoading}
-          error={dataStatusError}
-          uploadDisabled={wizardOpen}
-          onRetry={() => fetchDataStatus()}
-          onUploadClick={openFilePicker}
-        />
+        <div className="import-pair">
+          <DataStatusCard
+            status={dataStatus}
+            tradingHours={tradingHours}
+            loading={dataStatusLoading}
+            error={dataStatusError}
+            uploadDisabled={wizardOpen}
+            onRetry={() => fetchDataStatus()}
+            onUploadClick={openFilePicker}
+          />
 
-        {/* ── Upload Card ───────────────────────────────────────────────── */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Upload className="w-4 h-4 text-guava-red-text" />
-              <CardTitle>Upload Sales Data</CardTitle>
-            </div>
-            <CardDescription>
-              For unfamiliar formats,
-              a new AI mapping uses 10 Guava Credits.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <ImportProgress model={model} />
-          </CardContent>
-        </Card>
+          <Card className="import-box">
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <CardTitle>Upload Sales Data</CardTitle>
+              </div>
+              <CardDescription>
+                For unfamiliar formats,
+                a new AI mapping uses 10 Guava Credits.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ImportProgress model={model} />
+            </CardContent>
+          </Card>
+        </div>
 
         <UploadHistoryCard refreshKey={historyRefreshKey} canRemove={isOwner} />
         <SavedMappingCard refreshKey={historyRefreshKey} canClear={isOwner} />

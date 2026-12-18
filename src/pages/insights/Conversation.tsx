@@ -1,4 +1,4 @@
-import { Sparkles, Database, MapPin, BarChart3 } from '@/components/ui/glyphs'
+import { Database, MapPin, BarChart3 } from '@/components/ui/glyphs'
 import { Link } from 'react-router'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -41,7 +41,7 @@ export function Conversation({ model }: { model: ReturnType<typeof useAskGuava> 
           </p>
           {unavailable && !hasConversation ? (
             <div className="m-auto max-w-md px-5 py-8 text-center">
-              <img className="mx-auto mb-6 w-40" src="/art/morning.webp" alt="" />
+              <img className="mx-auto mb-6 w-40" src="/art/studio/conversation.webp" alt="" />
               <h2 className="text-xl font-semibold">Ask Guava is unavailable right now</h2>
               <p className="my-4 text-sm text-muted">You can still check sales, compare busy hours and plan tomorrow’s prep.</p>
               <div className="flex flex-wrap justify-center gap-3">
@@ -51,15 +51,11 @@ export function Conversation({ model }: { model: ReturnType<typeof useAskGuava> 
               {input && <p className="mt-4 whitespace-pre-wrap break-words text-sm">{input}</p>}
             </div>
           ) : !hasConversation ? (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-10">
-              <div className="mb-8 text-center">
-                <div className="mb-4 flex items-center justify-center gap-3">
-                  <Sparkles className="h-7 w-7 text-guava-red-text" />
-                  <h2 className="text-2xl font-semibold text-text">Ask your business data</h2>
-                </div>
-                <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted">
-                  Ask about sales, busy hours or what to prepare.
-                </p>
+            <div className="ask-start">
+              <div className="ask-opener">
+                <img width="600" height="600" src="/art/studio/conversation.webp" alt="" />
+                <h2>Ask your business data</h2>
+                <p>Ask about sales, busy hours or what to prepare.</p>
               </div>
               <ChatComposer
                 input={input}
@@ -70,15 +66,15 @@ export function Conversation({ model }: { model: ReturnType<typeof useAskGuava> 
                 cooldownSeconds={cooldownSeconds}
                 creditsRemaining={creditsRemaining}
               />
-              <div className="mt-5 flex max-w-215 flex-wrap justify-center gap-2">
+              <div className="ask-starters">
                 {QUICK_PROMPTS.map((prompt) => (
                   <button
                     key={prompt}
                     type="button"
                     onClick={() => setInput(prompt)}
-                    className="text-xs text-muted hover:text-text border border-border hover:border-rule rounded-lg px-2.5 py-1.5 transition-colors"
+                    aria-label={prompt}
                   >
-                    {prompt}
+                    <span>{prompt}</span><span aria-hidden="true">↖</span>
                   </button>
                 ))}
               </div>
@@ -118,9 +114,9 @@ export function Conversation({ model }: { model: ReturnType<typeof useAskGuava> 
                         key={prompt}
                         type="button"
                         onClick={() => setInput(prompt)}
-                        className="text-xs text-muted hover:text-text border border-border hover:border-rule rounded-lg px-2.5 py-1.5 transition-colors"
+                        aria-label={prompt}
                       >
-                        {prompt}
+                        <span>{prompt}</span><span aria-hidden="true">↖</span>
                       </button>
                     ))}
                   </div>

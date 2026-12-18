@@ -1,4 +1,4 @@
-import { Upload, CheckCircle, AlertCircle, Clock, ArrowRight } from '@/components/ui/glyphs'
+import { CheckCircle, AlertCircle, Clock, ArrowRight } from '@/components/ui/glyphs'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -44,15 +44,13 @@ export function ImportProgress({ model }: { model: ReturnType<typeof useSalesImp
           aria-label="Choose a sales CSV or XLSX file to upload"
           aria-describedby="upload-constraints"
           className={cn(
-            'border border-dashed rounded-xl px-3 py-5 sm:p-8 text-center cursor-pointer transition-colors',
+            'sales-drop border border-dashed rounded-xl px-3 py-5 sm:p-8 text-center cursor-pointer transition-colors',
             isDragging
               ? 'border-guava-red bg-guava-red/5'
               : 'border-border hover:border-rule hover:bg-surface-2'
           )}
         >
-          <div className="w-12 h-12 flex items-center justify-center mx-auto mb-4">
-            <Upload className="w-8 h-8 text-muted" />
-          </div>
+          <img src="/art/studio/sales.webp" width="720" height="720" alt="" />
           <p className="text-text font-medium mb-3">
             Drop your sales CSV or XLSX here
           </p>

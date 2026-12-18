@@ -79,6 +79,12 @@ describe('Connect', () => {
       ? /No missing scheduled trading days in the last 30 completed days/
       : /1 scheduled trading days in the last 30 completed days have no data/)).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').some((item) => /closed in saved trading hours/.test(item.getAttribute('aria-label') || ''))).toBe(true)
+    const chart = screen.getByRole('slider', { name: 'Inspect daily transactions' })
+    expect(chart).toHaveValue('29')
+    fireEvent.change(chart, { target: { value: '30' } })
+    expect(chart).toHaveAttribute('aria-valuetext', 'Today: 0 transactions so far')
+    fireEvent.change(chart, { target: { value: '0' } })
+    expect(chart.getAttribute('aria-valuetext')).toBe(screen.getAllByRole('listitem')[0].getAttribute('aria-label'))
   })
 
   beforeEach(() => {
