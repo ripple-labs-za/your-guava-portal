@@ -103,6 +103,12 @@ export function ColumnMappingWizard(props: Props) {
           <p className="text-sm text-muted">{description}</p>
         </CardHeader>
         <CardContent className="space-y-4">
+          {errorMessage && (
+            <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
+              {errorMessage}
+            </div>
+          )}
+
           {assistiveNotice && (
             <div className="rounded-lg border border-guava-red/25 bg-guava-red/10 px-3 py-2 text-sm text-text" role="status">
               {assistiveNotice}
@@ -169,12 +175,6 @@ export function ColumnMappingWizard(props: Props) {
               role="alert"
             >
               {duplicateMappingMessage}
-            </div>
-          )}
-
-          {errorMessage && (
-            <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
-              {errorMessage}
             </div>
           )}
 

@@ -25,6 +25,13 @@ describe('ColumnMappingWizard', () => {
     expect(screen.getByLabelText('Each row is')).toHaveDisplayValue('One receipt')
   })
 
+  it('puts rejected examples before the selectors when reviewing', () => {
+    render(<ColumnMappingWizard open headers={headers} preview={preview} initialItemsMode="packed"
+      errorMessage="Row 2 has no date" onConfirm={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByRole('alert').compareDocumentPosition(screen.getAllByRole('combobox')[0])
+      & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('keeps unused extras tucked away and exposes a reused column for correction', async () => {
     const user = userEvent.setup()
     render(<ColumnMappingWizard open headers={headers} preview={preview} initialMapping={baseMapping}
