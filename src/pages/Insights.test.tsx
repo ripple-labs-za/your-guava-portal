@@ -335,6 +335,9 @@ describe('Insights', () => {
     vi.mocked(fetch).mockResolvedValue(streamResponse(deltaEvent('Fine.') + 'event: done\ndata: {"contextStats":null}\n\n'))
     render(<Insights />)
     await askQuestion('Newest device question')
+    // Wait for the stream too. Creating the chat finishes before the async
+    // request fingerprint, so an unfinished request can consume the next test's response.
+    expect(await screen.findByText('Fine.')).toBeInTheDocument()
     await waitFor(() => expect(mockPost).toHaveBeenCalledWith('/insight-chats', expect.anything()))
     const payload = mockPost.mock.calls.find((call) => call[0] === '/insight-chats')?.[1]
     expect(payload.messages).toHaveLength(80)
