@@ -37,6 +37,8 @@ async function submitPassword(value = 'victim-password-1') {
 describe('VerifyEmail', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    auth.isLoading = false
+    auth.bootstrapError = false
     auth.user = null
     auth.login.mockReset()
     window.history.replaceState(null, '', `/verify-email#token=${token}`)
@@ -52,12 +54,41 @@ describe('VerifyEmail', () => {
     expect(auth.login).toHaveBeenCalledWith(verified.data.email, 'victim-password-1', expect.any(AbortSignal))
   })
 
-  it('never signs in with an unexpected response or a replayed link', async () => {
-    mockPost.mockResolvedValueOnce({ status: 200, data: { email: verified.data.email } })
+  it.each([[200, true], [201, false]])('requires a valid status and success flag (%i, %s)', async (status, success) => {
+    mockPost.mockResolvedValueOnce({ status, data: { success, email: verified.data.email } })
     renderPage()
     await submitPassword()
     expect(auth.login).not.toHaveBeenCalled()
     expect(await screen.findByText('Verification failed')).toBeInTheDocument()
+  })
+
+  it.each(['isLoading', 'bootstrapError', 'missingEmail'])('avoids auto-login on %s', async condition => {
+    auth.isLoading = condition === 'isLoading'
+    auth.bootstrapError = condition === 'bootstrapError'
+    mockPost.mockResolvedValueOnce(condition === 'missingEmail'
+      ? { status: 201, data: { success: true, email: ' ' } }
+      : verified)
+    renderPage()
+    await submitPassword()
+    expect(auth.login).not.toHaveBeenCalled()
+  })
+
+  it.each([true, false])('ignores stale sign-in completion (success %s)', async success => {
+    let finish!: () => void
+    auth.login.mockReturnValueOnce(new Promise<void>((resolve, reject) => {
+      finish = () => success ? resolve() : reject(new Error('late'))
+    }))
+    mockPost.mockResolvedValueOnce(verified)
+    renderPage()
+    await submitPassword()
+    expect(auth.login).toHaveBeenCalledTimes(1)
+    act(() => {
+      window.history.replaceState(null, '', '/verify-email#token=replacement')
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    await act(async () => finish())
+    expect(window.location.pathname).toBe('/verify-email')
+    expect(screen.getByLabelText(/^password$/i)).toHaveValue('')
   })
 
   it('leaves a signed-in owner alone', async () => {
