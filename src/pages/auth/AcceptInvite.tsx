@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { AlertCircle, CheckCircle, Loader2, ShieldCheck } from 'lucide-react'
+import { AlertCircle, CheckCircle, Loader2, ShieldCheck } from '@/components/ui/glyphs'
 import api from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -126,10 +126,10 @@ export default function AcceptInvite() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0F0F0F] px-4 py-12 text-text flex items-center justify-center">
-      <section className="w-full max-w-md rounded-2xl border border-border bg-[#111111] p-6 shadow-2xl sm:p-8">
+    <main className="min-h-screen bg-canvas px-4 py-12 text-text flex items-center justify-center">
+      <section className="w-full max-w-md rounded-2xl border border-border bg-sheet p-6 sm:p-8">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-guava-green/20 bg-guava-green/10">
+          <div className="flex h-10 w-10 items-center justify-center">
             <ShieldCheck className="h-5 w-5 text-guava-green" />
           </div>
           <div>
@@ -139,7 +139,7 @@ export default function AcceptInvite() {
         </div>
 
         {(phase === 'capturing' || phase === 'loading') && (
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-[#0F0F0F] px-4 py-5" role="status">
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-canvas px-4 py-5" role="status">
             <Loader2 className="h-5 w-5 animate-spin text-guava-green" />
             <span className="text-sm text-muted">Checking your invitation…</span>
           </div>
@@ -147,7 +147,7 @@ export default function AcceptInvite() {
 
         {phase === 'error' && (
           <div role="alert" className="space-y-4">
-            <div className="flex gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="flex gap-3 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error || INVALID_INVITATION_MESSAGE}</span>
             </div>
@@ -157,7 +157,7 @@ export default function AcceptInvite() {
 
         {(phase === 'ready' || phase === 'submitting') && invitation && (
           <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="rounded-xl border border-border bg-[#0F0F0F] p-4 text-sm">
+            <div className="rounded-xl border border-border bg-canvas p-4 text-sm">
               <p className="font-medium">Welcome, {invitation.name}</p>
               <p className="mt-1 text-muted">Join {invitation.organizationName} as {invitation.email}.</p>
               {invitation.cafeNames.length > 0 && (
@@ -166,7 +166,7 @@ export default function AcceptInvite() {
             </div>
 
             {error && (
-              <div role="alert" className="flex gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              <div role="alert" className="flex gap-2 rounded-lg border border-danger/20 bg-danger/10 px-3 py-2 text-sm text-danger">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>

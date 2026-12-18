@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -144,16 +144,16 @@ function ConfirmDialog({ request, onCancel }: { request: ConfirmRequest; onCance
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="leave-confirm-title"
         aria-describedby="leave-confirm-body"
-        className="w-full max-w-md rounded-2xl border border-border bg-[#141414] p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-border bg-surface-2 p-6"
       >
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-guava-yellow/25 bg-guava-yellow/10">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center">
             <AlertTriangle className="h-4.5 w-4.5 text-guava-yellow" />
           </div>
           <div className="min-w-0">
@@ -247,7 +247,7 @@ function SubmitLeaveForm({ staffList, onSubmit, onCancel }: SubmitLeaveFormProps
               id="leave-staff"
               value={staffId}
               onChange={(e) => setStaffId(e.target.value)}
-              className="flex h-9 w-full rounded-lg border border-[#333333] bg-[#111111] px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
+              className="flex h-9 w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
             >
               <option value="">Select staff</option>
               {staffList.filter((s) => s.isActive).map((s) => (
@@ -263,7 +263,7 @@ function SubmitLeaveForm({ staffList, onSubmit, onCancel }: SubmitLeaveFormProps
               id="leave-type"
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="flex h-9 w-full rounded-lg border border-[#333333] bg-[#111111] px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
+              className="flex h-9 w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
             >
               {LEAVE_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -305,10 +305,10 @@ function SubmitLeaveForm({ staffList, onSubmit, onCancel }: SubmitLeaveFormProps
           {formError && (
             <div
               role="alert"
-              className="sm:col-span-2 lg:col-span-3 flex items-start gap-2 rounded-lg border border-red-900/40 bg-red-900/20 px-3 py-2"
+              className="sm:col-span-2 lg:col-span-3 flex items-start gap-2 rounded-lg border border-danger/40 bg-danger/20 px-3 py-2"
             >
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
-              <p className="text-xs text-red-400">{formError}</p>
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" />
+              <p className="text-xs text-danger">{formError}</p>
             </div>
           )}
           <div className="sm:col-span-2 lg:col-span-3 flex justify-end">
@@ -412,7 +412,7 @@ function LeaveCalendar() {
             {/* Header */}
             <div className="grid grid-cols-7 mb-1">
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-                <div key={d} className="text-center text-[10px] text-muted py-1">
+                <div key={d} className="text-center text-xs text-muted py-1">
                   {d}
                 </div>
               ))}
@@ -433,11 +433,11 @@ function LeaveCalendar() {
                   <div
                     key={idx}
                     className={cn(
-                      'h-16 border border-[#1F1F1F] p-1 overflow-hidden',
+                      'h-16 border border-border p-1 overflow-hidden',
                       isToday && 'bg-guava-red/5 border-guava-red/20'
                     )}
                   >
-                    <p className={cn('text-[10px] mb-0.5', isToday ? 'text-guava-red-text font-bold' : 'text-muted')}>
+                    <p className={cn('text-xs mb-0.5', isToday ? 'text-guava-red-text font-bold' : 'text-muted')}>
                       {dayNum}
                     </p>
                     {/* The cell is a fixed height with overflow-hidden, so the
@@ -475,7 +475,7 @@ function LeaveCalendar() {
               {LEAVE_TYPES.map((t) => (
                 <div key={t} className="flex items-center gap-1">
                   <div className="w-2 h-2 rounded-sm" style={{ backgroundColor: LEAVE_TYPE_COLORS[t] }} />
-                  <span className="text-[10px] text-muted capitalize">{t}</span>
+                  <span className="text-xs text-muted capitalize">{t}</span>
                 </div>
               ))}
             </div>
@@ -605,10 +605,10 @@ export default function Leave() {
       {actionError && (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-900/40 bg-red-900/20 px-3.5 py-3"
+          className="mb-4 flex items-start gap-2.5 rounded-lg border border-danger/40 bg-danger/20 px-3.5 py-3"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-          <p className="text-sm text-red-400">{actionError}</p>
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+          <p className="text-sm text-danger">{actionError}</p>
         </div>
       )}
 
@@ -686,12 +686,12 @@ export default function Leave() {
                     </thead>
                     <tbody>
                       {requests.map((req) => (
-                        <tr key={req._id} className="border-b border-[#1F1F1F] last:border-0">
+                        <tr key={req._id} className="border-b border-border last:border-0">
                           <td className="py-2.5 pr-4 text-text">{getStaffName(req.staffId)}</td>
                           <td className="py-2.5 px-4">
                             <Badge
                               variant="secondary"
-                              className="text-[10px]"
+                              className="text-xs"
                               style={{
                                 color: LEAVE_TYPE_COLORS[req.type] ?? '#888888',
                                 backgroundColor: `${LEAVE_TYPE_COLORS[req.type] ?? '#888888'}18`,
@@ -705,7 +705,7 @@ export default function Leave() {
                           </td>
                           <td className="py-2.5 px-4 text-right text-text tabular-nums">{req.days}</td>
                           <td className="py-2.5 px-4 text-center">
-                            <Badge variant={STATUS_VARIANT[req.status] ?? 'secondary'} className="text-[10px]">
+                            <Badge variant={STATUS_VARIANT[req.status] ?? 'secondary'} className="text-xs">
                               {req.status}
                             </Badge>
                           </td>

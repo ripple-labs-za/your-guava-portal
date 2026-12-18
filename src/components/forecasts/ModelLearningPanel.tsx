@@ -1,4 +1,4 @@
-import { Sparkles, TrendingUp } from 'lucide-react'
+import { Sparkles, TrendingUp } from '@/components/ui/glyphs'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type {
@@ -128,13 +128,13 @@ export function ModelLearningPanel({
         </div>
         <div className="grid grid-cols-2 gap-3 sm:min-w-72">
           <div>
-            <p className="text-xs uppercase tracking-wide text-[#9E9E9E]">Overall correction</p>
+            <p className="text-xs uppercase tracking-wide text-muted">Overall correction</p>
             <p className={cn('mt-1 text-xl font-semibold', unavailable ? 'text-muted' : (overallCorrection || 0) >= 0 ? 'text-guava-green' : 'text-guava-red-text')}>
               {unavailable ? '-' : formatPct(overallCorrection)}
             </p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-[#9E9E9E]">Learning samples</p>
+            <p className="text-xs uppercase tracking-wide text-muted">Learning samples</p>
             <p className={cn('mt-1 text-xl font-semibold', unavailable ? 'text-muted' : 'text-text')}>
               {unavailable ? '-' : sampleSize}
             </p>
@@ -170,9 +170,9 @@ function CorrectionList({
   empty: string
 }) {
   return (
-    <div className="rounded-lg border border-border bg-[#111111] p-3">
+    <div className="rounded-lg border border-border bg-sheet p-3">
       <div className="flex items-center gap-2">
-        <TrendingUp className="h-3.5 w-3.5 text-[#9E9E9E]" />
+        <TrendingUp className="h-3.5 w-3.5 text-muted" />
         <p className="text-sm font-medium text-text">{title}</p>
       </div>
       <div className="mt-3 space-y-2">

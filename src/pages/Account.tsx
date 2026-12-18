@@ -9,7 +9,7 @@ import {
   Sparkles,
   User as UserIcon,
   WalletCards,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -91,7 +91,7 @@ function StatusBanner({
       <div
         role="alert"
         id={messageId}
-        className="flex items-center gap-2 bg-red-900/10 border border-red-900/30 rounded-lg px-3.5 py-2.5 text-sm text-red-400"
+        className="flex items-center gap-2 bg-danger/10 border border-danger/30 rounded-lg px-3.5 py-2.5 text-sm text-danger"
       >
         <AlertCircle className="w-4 h-4 shrink-0" />
         <span>{errorMessage}</span>
@@ -104,7 +104,7 @@ function StatusBanner({
 function ReadOnlyField({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-muted text-[11px] uppercase tracking-wider font-medium">{label}</p>
+      <p className="text-muted text-xs uppercase tracking-wider font-medium">{label}</p>
       <p className="text-text text-sm font-medium">{value || '—'}</p>
     </div>
   )
@@ -123,7 +123,7 @@ function UsageMeter({ label, used, total }: { label: string; used: number; total
           {hasAllowance ? `${used} / ${total}` : 'No credit allowance on this plan'}
         </span>
       </div>
-      <div className="h-2 rounded-full bg-[#111111] border border-border overflow-hidden">
+      <div className="h-2 rounded-full bg-sheet border border-border overflow-hidden">
         <div className="h-full bg-guava-red" style={{ width: `${pct}%` }} />
       </div>
     </div>
@@ -167,7 +167,7 @@ function PlanCard({
       className={
         active
           ? 'rounded-lg border border-guava-red bg-guava-red/10 p-4 space-y-4'
-          : 'rounded-lg border border-border bg-[#111111] p-4 space-y-4'
+          : 'rounded-lg border border-border bg-sheet p-4 space-y-4'
       }
     >
       <div className="flex items-start justify-between gap-3">
@@ -267,14 +267,14 @@ function ConfirmDialog({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4 py-6">
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-lg rounded-xl border border-border bg-surface p-5 shadow-2xl focus-visible:outline-none"
+        className="w-full max-w-lg rounded-xl border border-border bg-surface p-5 focus-visible:outline-none"
       >
         <h2 id={titleId} className="text-base font-semibold text-text">
           {title}
@@ -756,8 +756,8 @@ export function AccountSettingsContent({ section = 'all' }: { section?: AccountS
           setSearchParams(withoutPaymentParams(searchParams), { replace: true })
         }} />
         {accountError && (
-          <div className="flex flex-col gap-3 rounded-lg border border-red-900/30 bg-red-900/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="alert">
-            <p className="text-sm text-red-300">Account and billing details could not be loaded.</p>
+          <div className="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="alert">
+            <p className="text-sm text-danger">Account and billing details could not be loaded.</p>
             <Button type="button" variant="outline" size="sm" onClick={() => hydrateAccount().catch(() => setAccountError(true))}>
               Try again
             </Button>
@@ -961,7 +961,7 @@ export function AccountSettingsContent({ section = 'all' }: { section?: AccountS
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-lg border border-border bg-[#111111] p-4">
+              <div className="rounded-lg border border-border bg-sheet p-4">
                 <p className="text-muted text-sm">Seats</p>
                 <p className="text-text text-2xl font-semibold mt-2">
                   {account ? `${account.usage.seats.used}/${account.usage.seats.included}` : '—'}
@@ -972,14 +972,14 @@ export function AccountSettingsContent({ section = 'all' }: { section?: AccountS
                     : 'Active organisation users'}
                 </p>
               </div>
-              <div className="rounded-lg border border-border bg-[#111111] p-4">
+              <div className="rounded-lg border border-border bg-sheet p-4">
                 <p className="text-muted text-sm">Locations</p>
                 <p className="text-text text-2xl font-semibold mt-2">
                   {account ? `${account.usage.locations.used}/${account.usage.locations.included}` : '—'}
                 </p>
                 <p className="text-muted text-xs mt-1">Cafe branches</p>
               </div>
-              <div className="rounded-lg border border-border bg-[#111111] p-4">
+              <div className="rounded-lg border border-border bg-sheet p-4">
                 <p className="text-muted text-sm">Guava Credits</p>
                 <p className="text-text text-2xl font-semibold mt-2">{account ? credits?.available ?? 0 : '—'}</p>
                 <p className="text-muted text-xs mt-1">Power AI and data checks</p>
@@ -1014,7 +1014,7 @@ export function AccountSettingsContent({ section = 'all' }: { section?: AccountS
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="rounded-lg border border-border bg-[#111111] p-4">
+              <div className="rounded-lg border border-border bg-sheet p-4">
                 <h3 className="text-sm font-semibold text-text">Credit usage by feature</h3>
                 <div className="mt-3 space-y-2">
                   {(creditLedger?.byFeature || []).length === 0 ? (
@@ -1029,7 +1029,7 @@ export function AccountSettingsContent({ section = 'all' }: { section?: AccountS
                   )}
                 </div>
               </div>
-              <div className="rounded-lg border border-border bg-[#111111] p-4">
+              <div className="rounded-lg border border-border bg-sheet p-4">
                 <h3 className="text-sm font-semibold text-text">Recent credit activity</h3>
                 <div className="mt-3 space-y-2">
                   {(creditLedger?.recent || []).length === 0 ? (
@@ -1056,7 +1056,7 @@ export function AccountSettingsContent({ section = 'all' }: { section?: AccountS
                 <h3 className="text-text font-semibold">Plans and card checkout</h3>
                 <p className="text-muted text-sm">Pay securely by card through hosted checkout.</p>
               </div>
-              <div className="inline-flex rounded-lg border border-border bg-[#111111] p-1 w-fit">
+              <div className="inline-flex rounded-lg border border-border bg-sheet p-1 w-fit">
                 {(['monthly', 'annual'] as const).map((cycle) => (
                   <button
                     key={cycle}
@@ -1075,7 +1075,7 @@ export function AccountSettingsContent({ section = 'all' }: { section?: AccountS
             </div>
 
             {pendingNotice && (
-              <div role="status" className="rounded-lg border border-border bg-[#111111] px-4 py-3 text-sm">
+              <div role="status" className="rounded-lg border border-border bg-sheet px-4 py-3 text-sm">
                 <p className="font-medium text-text">
                   {pendingNotice.title}
                 </p>

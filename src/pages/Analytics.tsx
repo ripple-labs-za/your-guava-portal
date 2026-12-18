@@ -6,17 +6,10 @@ import { openDaysCaption, formatDayKey, formatDayRange, trendCaptionFrom, querie
 import { useState, useEffect, useMemo, useRef, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
 import {
-  BarChart3,
-  TrendingUp,
-  TrendingDown,
-  Minus,
-  DollarSign,
-  CalendarDays,
   CreditCard,
   Banknote,
-  Percent,
   Wallet,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import {
   AreaChart,
   Area,
@@ -86,7 +79,7 @@ const CHART_TOOLTIP_STYLE = {
   background: '#1A1A1A',
   border: '1px solid #2A2A2A',
   borderRadius: 8,
-  color: '#F0F0F0',
+  color: 'var(--color-text)',
 }
 
 const BAR_HOVER_CURSOR = { fill: 'rgba(77, 166, 59, 0.08)' }
@@ -270,11 +263,11 @@ function RevenueTab({ period, onWindow }: { period: PeriodId; onWindow: (window:
   return (
     <div className="space-y-6">
       {/* KPI Row */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="metric-strip">
         {loading ? (
           Array.from({ length: 4 }).map((_, i) => (
             <Card key={i}>
-              <CardContent className="pt-5 pb-5">
+              <CardContent className="px-4 py-4">
                 <Skeleton className="h-3 w-20 mb-3" />
                 <Skeleton className="h-7 w-28" />
               </CardContent>
@@ -282,22 +275,18 @@ function RevenueTab({ period, onWindow }: { period: PeriodId; onWindow: (window:
           ))
         ) : data ? (
           <>
-            <KpiCard label="Total Revenue" value={data.data.length ? formatZAR(data.totalRevenue) : '—'} icon={DollarSign} accent="#4DA63B" />
-            <KpiCard label="Avg Daily" value={data.data.length ? formatZAR(data.avgDailyRevenue) : '—'} icon={CalendarDays} accent="#4A9ECC"
+            <KpiCard label="Total Revenue" value={data.data.length ? formatZAR(data.totalRevenue) : '—'} />
+            <KpiCard label="Avg Daily" value={data.data.length ? formatZAR(data.avgDailyRevenue) : '—'}
               sub={openDaysCaption(data.openDays)} />
             <KpiCard
               label="Best Day"
               value={data.data.length ? formatZAR(data.bestDay.revenue) : '—'}
               sub={data.bestDay.date ? formatDayKey(data.bestDay.date) : 'No data yet'}
-              icon={TrendingUp}
-              accent="#FFD166"
             />
             <KpiCard
               label="Trend"
               value={data.trend === null ? <span role="img" aria-label="Trend unavailable">—</span> : formatTrend(data.trend)}
               sub={trendCaption || undefined}
-              icon={data.trend === null ? Minus : data.trend < 0 ? TrendingDown : TrendingUp}
-              accent={data.trend === null ? '#888888' : data.trend >= 0 ? '#4DA63B' : '#D43D3D'}
             />
           </>
         ) : null}
@@ -329,24 +318,24 @@ function RevenueTab({ period, onWindow }: { period: PeriodId; onWindow: (window:
                 <AreaChart data={data.data} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
                   <defs>
                     <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#4DA63B" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#4DA63B" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--color-chart)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="var(--color-chart)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#2A2A2A" />
                   <XAxis
                     dataKey="date"
-                    tick={{ fill: '#888888', fontSize: 11 }}
+                    tick={{ fill: 'var(--color-muted)', fontSize: 11 }}
                     tickFormatter={(v: string) => formatDayKey(v)}
                     stroke="#2A2A2A"
                   />
                   <YAxis
-                    tick={{ fill: '#888888', fontSize: 11 }}
+                    tick={{ fill: 'var(--color-muted)', fontSize: 11 }}
                     tickFormatter={(v: number) => formatZARCompact(v)}
                     stroke="#2A2A2A"
                   />
                   <Tooltip
-                    contentStyle={{ background: '#1A1A1A', border: '1px solid #2A2A2A', borderRadius: 8, color: '#F0F0F0' }}
+                    contentStyle={{ background: '#1A1A1A', border: '1px solid #2A2A2A', borderRadius: 8, color: 'var(--color-text)' }}
                     labelFormatter={(v: unknown) => formatDayKey(String(v || ''))}
                     formatter={(value: unknown) => [formatZAR(numberValue(value)), 'Revenue']}
                   />
@@ -357,7 +346,7 @@ function RevenueTab({ period, onWindow }: { period: PeriodId; onWindow: (window:
                     isAnimationActive={false}
                     type="monotone"
                     dataKey="revenue"
-                    stroke="#4DA63B"
+                    stroke="var(--color-chart)"
                     strokeWidth={2}
                     // One or two days of data draws a line with nothing to join,
                     // so the only day the cafe has is invisible without a dot.
@@ -474,7 +463,7 @@ function ItemsTab({ period, onWindow }: { period: PeriodId; onWindow: (window: Q
           <CardHeader className="pb-2">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle className="text-sm">Movers</CardTitle>
-              <Badge variant="secondary" className="text-[10px]">Fixed 7-day window</Badge>
+              <Badge variant="secondary" className="text-xs">Fixed 7-day window</Badge>
             </div>
             <p className="text-muted text-xs mt-0.5">
               {MOVERS_CAPTION}
@@ -560,20 +549,20 @@ function ItemsTab({ period, onWindow }: { period: PeriodId; onWindow: (window: Q
                   <CartesianGrid strokeDasharray="3 3" stroke="#2A2A2A" />
                   <XAxis
                     dataKey="name"
-                    tick={{ fill: '#888888', fontSize: 10 }}
+                    tick={{ fill: 'var(--color-muted)', fontSize: 10 }}
                     stroke="#2A2A2A"
                     interval={0}
                     angle={-30}
                     textAnchor="end"
                     height={60}
                   />
-                  <YAxis tick={{ fill: '#888888', fontSize: 11 }} stroke="#2A2A2A" />
+                  <YAxis tick={{ fill: 'var(--color-muted)', fontSize: 11 }} stroke="#2A2A2A" />
                   <Tooltip
                     contentStyle={CHART_TOOLTIP_STYLE}
                     cursor={BAR_HOVER_CURSOR}
                     formatter={(value: unknown) => [formatCount(numberValue(value)), 'Qty Sold']}
                   />
-                  <Bar isAnimationActive={false} dataKey="totalQty" fill="#4DA63B" radius={[4, 4, 0, 0]} activeBar={BAR_ACTIVE_STYLE} />
+                  <Bar isAnimationActive={false} dataKey="totalQty" fill="var(--color-chart)" radius={[4, 4, 0, 0]} activeBar={BAR_ACTIVE_STYLE} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -617,7 +606,7 @@ function ItemsTab({ period, onWindow }: { period: PeriodId; onWindow: (window: Q
                       <tr
                         key={item.name}
                         className={cn(
-                          'border-b border-[#1F1F1F] last:border-0',
+                          'border-b border-border last:border-0',
                           isRising && 'bg-guava-green/5',
                           isDeclining && 'bg-guava-red/5'
                         )}
@@ -717,7 +706,7 @@ function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (window:
               {/* Tooltip. pointer-events-none so it cannot steal the hover from
                   the cell underneath it and flicker. */}
               {hoveredCell && (
-                <div className="pointer-events-none absolute top-0 right-0 bg-[#111111] border border-border rounded-lg px-3 py-2 z-10 text-xs">
+                <div className="pointer-events-none absolute top-0 right-0 bg-sheet border border-border rounded-lg px-3 py-2 z-10 text-xs">
                   <p className="text-text font-medium">
                     {DAY_LABELS_BY_INDEX[hoveredCell.dayOfWeek]} {String(hoveredCell.hour).padStart(2, '0')}:00
                   </p>
@@ -743,7 +732,7 @@ function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (window:
                     <tr>
                       <th className="w-10" />
                       {HOURS.map((h) => (
-                        <th key={h} scope="col" className="text-center text-[10px] font-normal text-muted">
+                        <th key={h} scope="col" className="text-center text-xs font-normal text-muted">
                           {String(h).padStart(2, '0')}:00
                         </th>
                       ))}
@@ -752,7 +741,7 @@ function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (window:
                   <tbody>
                     {DAY_ROWS.map((row) => (
                       <tr key={row.value}>
-                        <th scope="row" className="w-10 text-left text-[11px] font-normal text-muted">
+                        <th scope="row" className="w-10 text-left text-xs font-normal text-muted">
                           {row.label}
                         </th>
                         {HOURS.map((hour) => {
@@ -791,13 +780,13 @@ function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (window:
               </div>
               {/* Legend */}
               <div className="flex items-center justify-end gap-1 mt-3">
-                <span className="text-[10px] text-muted mr-1">Less</span>
+                <span className="text-xs text-muted mr-1">Less</span>
                 {['#1A1A1A', '#1E2A1E', '#2A4A2A', '#3A6A3A', '#4DA63B'].map((color) => (
                   <div key={color} className="w-3 h-3 rounded-sm" style={{ backgroundColor: color }} />
                 ))}
-                <span className="text-[10px] text-muted ml-1">More</span>
+                <span className="text-xs text-muted ml-1">More</span>
                 <div className="relative w-3 h-3 rounded-sm ml-3" style={CLOSED_CELL_BORDER}><span className="absolute inset-0 opacity-40" style={{ backgroundColor: '#4DA63B' }} /></div>
-                <span className="text-[10px] text-muted ml-1">Closed</span>
+                <span className="text-xs text-muted ml-1">Closed</span>
               </div>
               {withoutTime > 0 && (
                 <p className="mt-3 text-xs text-muted">
@@ -895,11 +884,11 @@ function CustomersTab({ period, onWindow }: { period: PeriodId; onWindow: (windo
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="metric-strip">
         {loading ? (
           Array.from({ length: 5 }).map((_, i) => (
             <Card key={i}>
-              <CardContent className="pt-5 pb-5">
+              <CardContent className="px-4 py-4">
                 <Skeleton className="h-3 w-20 mb-3" />
                 <Skeleton className="h-7 w-28" />
               </CardContent>
@@ -911,26 +900,18 @@ function CustomersTab({ period, onWindow }: { period: PeriodId; onWindow: (windo
               label="Avg Transaction"
               value={noSales ? '—' : formatZAR(data.avgTransactionValue, 2)}
               sub={refundCaption}
-              icon={DollarSign}
-              accent="#4DA63B"
             />
             <KpiCard
               label="Avg Items/Transaction"
               value={noSales ? '—' : data.avgItemsPerTransaction.toFixed(1)}
-              icon={BarChart3}
-              accent="#4A9ECC"
             />
             <KpiCard
               label="Tipping Rate"
               value={noSales ? '—' : `${data.tippingRate.toFixed(1)}%`}
-              icon={Percent}
-              accent="#FFD166"
             />
             <KpiCard
               label="Avg Tip"
               value={noSales ? '—' : formatZAR(data.avgTip, 2)}
-              icon={Banknote}
-              accent="#4DA63B"
             />
           </>
         ) : null}
@@ -979,7 +960,7 @@ function CustomersTab({ period, onWindow }: { period: PeriodId; onWindow: (windo
                         ))}
                       </Pie>
                       <Tooltip
-                        contentStyle={{ background: '#1A1A1A', border: '1px solid #2A2A2A', borderRadius: 8, color: '#F0F0F0' }}
+                        contentStyle={{ background: '#1A1A1A', border: '1px solid #2A2A2A', borderRadius: 8, color: 'var(--color-text)' }}
                         formatter={(value: unknown) => [`${numberValue(value).toFixed(1)}%`, '']}
                       />
                     </PieChart>
@@ -1071,7 +1052,7 @@ function CombosTab({ period, onWindow }: { period: PeriodId; onWindow: (window: 
                 </thead>
                 <tbody>
                   {combos.map((combo, idx) => (
-                    <tr key={idx} className="border-b border-[#1F1F1F] last:border-0">
+                    <tr key={idx} className="border-b border-border last:border-0">
                       <td className="py-2.5 pr-4 text-text">
                         {combo.pair[0]} + {combo.pair[1]}
                       </td>
@@ -1098,30 +1079,21 @@ function KpiCard({
   label,
   value,
   sub,
-  icon: Icon,
-  accent,
 }: {
   label: string
   value: React.ReactNode
   sub?: React.ReactNode
-  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>
-  accent: string
 }) {
   return (
     <Card>
-      <CardContent className="pt-5 pb-5">
+      <CardContent className="px-4 py-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-muted text-xs font-medium uppercase tracking-wider mb-1">{label}</p>
-            <p className="text-text text-2xl font-bold tracking-tight">{value}</p>
+            <p className="text-muted text-sm font-medium mb-1">{label}</p>
+            <p className="text-text text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
             {sub && <p className="text-muted text-xs mt-1">{sub}</p>}
           </div>
-          <div
-            className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-            style={{ backgroundColor: `${accent}18` }}
-          >
-            <Icon className="w-4 h-4" style={{ color: accent }} />
-          </div>
+
         </div>
       </CardContent>
     </Card>
@@ -1170,7 +1142,7 @@ export default function Analytics() {
       <div
         role="tablist"
         aria-label="Performance views"
-        className="flex items-center gap-1 mb-6 border-b border-border pb-px overflow-x-auto"
+        className="flex items-center gap-1 mb-4 border-b border-border pb-px overflow-x-auto report-tabs"
       >
         {TABS.map((tab) => (
           <button
@@ -1202,7 +1174,7 @@ export default function Analytics() {
         ))}
       </div>
 
-      <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <PeriodSelector period={period} onChange={changePeriod} />
         <p role="status" className="text-muted text-xs">
           {queried && (<>

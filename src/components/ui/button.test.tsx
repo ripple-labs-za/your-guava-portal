@@ -8,13 +8,13 @@ describe('Button', () => {
     render(<Button>Click me</Button>)
     const button = screen.getByRole('button', { name: /click me/i })
     expect(button).toBeInTheDocument()
-    expect(button.className).toContain('bg-guava-red')
+    expect(button.className).toContain('bg-action')
   })
 
   it('renders with destructive variant', () => {
     render(<Button variant="destructive">Delete</Button>)
     const button = screen.getByRole('button', { name: /delete/i })
-    expect(button.className).toContain('text-red-400')
+    expect(button.className).toContain('text-danger')
   })
 
   it('renders with outline variant', () => {
@@ -33,13 +33,13 @@ describe('Button', () => {
   it('renders with success variant', () => {
     render(<Button variant="success">Save</Button>)
     const button = screen.getByRole('button', { name: /save/i })
-    expect(button.className).toContain('bg-guava-green-strong')
+    expect(button.className).toContain('bg-action')
   })
 
   it('renders with sm size', () => {
     render(<Button size="sm">Small</Button>)
     const button = screen.getByRole('button', { name: /small/i })
-    expect(button.className).toContain('h-8')
+    expect(button.className).toContain('min-h-10')
   })
 
   it('renders with lg size', () => {
@@ -51,7 +51,7 @@ describe('Button', () => {
   it('renders with icon size', () => {
     render(<Button size="icon">X</Button>)
     const button = screen.getByRole('button', { name: /x/i })
-    expect(button.className).toContain('w-9')
+    expect(button.className).toContain('size-11')
   })
 
   it('handles click events', async () => {

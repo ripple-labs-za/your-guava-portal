@@ -1,6 +1,6 @@
 import { weatherTempLabel } from '@/lib/forecastSignals'
 import { factorUnavailableLabel } from './factorState'
-import { Cloud, Zap, Calendar, Banknote, Megaphone, ChevronRight } from 'lucide-react'
+import { Cloud, Zap, Calendar, Banknote, Megaphone, ChevronRight } from '@/components/ui/glyphs'
 import { ClosedDayNotice } from './ClosedDayNotice'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
@@ -68,7 +68,7 @@ function OpenDetailButton({ label, onClick }: { label: string; onClick: () => vo
         onClick()
       }}
       aria-label={`Open forecast details for ${label}`}
-      className="inline-flex items-center gap-1 rounded-md border border-border bg-[#111111] px-2 py-1 text-[10px] font-medium text-muted transition-colors hover:border-[#3A3A3A] hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
+      className="inline-flex items-center gap-1 rounded-md border border-border bg-sheet px-2 py-1 text-xs font-medium text-muted transition-colors hover:border-rule hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
     >
       View detail
       <ChevronRight className="h-3 w-3" />
@@ -126,7 +126,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
 
   if (forecast.availability?.status === 'closed') {
     return (
-      <Card onClick={onClick} className="min-w-0 break-words cursor-pointer hover:border-[#444444] transition-colors">
+      <Card onClick={onClick} className="min-w-0 break-words cursor-pointer hover:border-rule transition-colors">
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -141,7 +141,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
           {forecast.availability.contradictsHistory ? (
             <ClosedDayNotice availability={forecast.availability} />
           ) : (
-            <div className="rounded-lg border border-border bg-[#111111] px-3 py-3">
+            <div className="rounded-lg border border-border bg-sheet px-3 py-3">
               <p className="text-sm font-medium text-text">No trading forecast</p>
               <p className="mt-1 text-xs text-muted">
                 {forecast.availability.reason || 'This café is closed for the day.'}
@@ -155,7 +155,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
   }
 
   return (
-    <Card onClick={onClick} className="min-w-0 break-words cursor-pointer hover:border-[#444444] transition-colors">
+    <Card onClick={onClick} className="min-w-0 break-words cursor-pointer hover:border-rule transition-colors">
       <CardContent className="p-4 space-y-3">
         {forecast.availability?.scheduleSource === 'inferred_from_sales' && (
           <p className="text-xs text-muted">Assumed open: hours not saved</p>
@@ -212,7 +212,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
             {top5Plan.map((item) => {
               return (
                 <div key={item.itemName} className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-0 flex-1 basis-28 text-muted text-[10px]">
+                  <span className="min-w-0 flex-1 basis-28 text-muted text-xs">
                     {item.itemName}
                   </span>
                   <div className="min-w-0 flex-1 basis-36 flex items-center gap-1.5">
@@ -221,11 +221,11 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
                       style={{ width: `${Math.max(8, (item.predictedQty / maxQtyPlan) * 100)}%` }}
                     />
                     <div className="shrink-0 flex flex-col whitespace-nowrap leading-snug">
-                      <span className="text-muted text-[10px]">
+                      <span className="text-muted text-xs">
                         Predicted: {item.predictedQty}
                       </span>
                       {item.suggestedStock != null && item.suggestedStock !== item.predictedQty && (
-                        <span className="text-muted text-[10px]">
+                        <span className="text-muted text-xs">
                           Suggested stock: {item.suggestedStock}
                         </span>
                       )}
@@ -242,14 +242,14 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
             figure, some chips, and a blank space where the plan should be —
             which reads as broken rather than as a deliberate omission. */}
         {mode === 'plan' && top5Plan.length === 0 && items.length > 0 && (
-          <p className="text-muted text-[10px] leading-snug">
+          <p className="text-muted text-xs leading-snug">
             Every line here sells under {OCCASIONAL_SELLER_MAX_QTY} a day — keep a few of each on hand
             rather than ordering to a number.
           </p>
         )}
 
         {mode === 'plan' && items.length === 0 && (
-          <p className="text-muted text-[10px] leading-snug">
+          <p className="text-muted text-xs leading-snug">
             No item predictions for this day yet.
           </p>
         )}
@@ -275,7 +275,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
                 const sign = pct >= 0 ? '+' : ''
                 const color = deltaColor(pct)
                 deltaLabel = (
-                  <span className={`text-[10px] ${color}`}>
+                  <span className={`text-xs ${color}`}>
                     {sign}{pct.toFixed(0)}%
                   </span>
                 )
@@ -283,7 +283,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
 
               return (
                 <div key={item.itemName} className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-0 flex-1 basis-28 text-muted text-[10px]">
+                  <span className="min-w-0 flex-1 basis-28 text-muted text-xs">
                     {item.itemName}
                   </span>
                   <div className="min-w-0 flex-1 basis-36 flex items-center gap-1.5">
@@ -302,17 +302,17 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
                     <div className="shrink-0 flex flex-col whitespace-nowrap leading-snug gap-0.5">
                       {hasActuals ? (
                         <>
-                          <span className="text-muted text-[10px]">
+                          <span className="text-muted text-xs">
                             pred: {pred}
                           </span>
                           {actual != null && (
-                            <span className="text-muted text-[10px]">
+                            <span className="text-muted text-xs">
                               actual: {actual} {deltaLabel}
                             </span>
                           )}
                         </>
                       ) : (
-                        <span className="text-muted text-[10px]">{pred}</span>
+                        <span className="text-muted text-xs">{pred}</span>
                       )}
                     </div>
                   </div>
@@ -327,7 +327,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
           <div className="flex flex-wrap gap-1.5 pt-1">
             <Badge
               variant="outline"
-              className="text-[10px] py-0 h-5 px-1.5 gap-1 border-border"
+              className="text-xs py-0 h-5 px-1.5 gap-1 border-border"
               title={weatherAvailable ? undefined : weatherUnavailableReason(signals.weather)}
             >
               <Cloud className="w-2.5 h-2.5" />
@@ -345,28 +345,28 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
             </Badge>
 
             {signals.isPayday && (
-              <Badge variant="success" className="text-[10px] py-0 h-5 px-1.5">
+              <Badge variant="success" className="text-xs py-0 h-5 px-1.5">
                 <Banknote className="w-2.5 h-2.5 mr-1" />
                 Payday
               </Badge>
             )}
 
             {signals.isPublicHoliday && (
-              <Badge variant="warning" className="text-[10px] py-0 h-5 px-1.5">
+              <Badge variant="warning" className="text-xs py-0 h-5 px-1.5">
                 <Calendar className="w-2.5 h-2.5 mr-1" />
                 Public holiday
               </Badge>
             )}
 
             {signals.isSchoolHoliday && !signals.isPublicHoliday && (
-              <Badge variant="warning" className="text-[10px] py-0 h-5 px-1.5">
+              <Badge variant="warning" className="text-xs py-0 h-5 px-1.5">
                 <Calendar className="w-2.5 h-2.5 mr-1" />
                 School holiday
               </Badge>
             )}
 
             {loadSheddingAvailable && signals.loadSheddingStage > 0 && (
-              <Badge variant="destructive" className="text-[10px] py-0 h-5 px-1.5">
+              <Badge variant="destructive" className="text-xs py-0 h-5 px-1.5">
                 <Zap className="w-2.5 h-2.5 mr-1" />
                 Stage {signals.loadSheddingStage}
               </Badge>
@@ -375,7 +375,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
             {!loadSheddingAvailable && (
               <Badge
                 variant="outline"
-                className="text-[10px] py-0 h-5 px-1.5"
+                className="text-xs py-0 h-5 px-1.5"
                 title={loadSheddingUnavailableReason(signals)}
               >
                 <Zap className="w-2.5 h-2.5 mr-1" />
@@ -387,7 +387,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
             {(signals.events ?? []).map((ev) => (
               <Badge
                 key={ev.name}
-                className="text-[10px] py-0 h-5 px-1.5 bg-purple-900/30 text-purple-400 border-transparent"
+                className="text-xs py-0 h-5 px-1.5 bg-info/30 text-info border-transparent"
               >
                 <Megaphone className="w-2.5 h-2.5 mr-1" />
                 {ev.name} · {ev.impact}
@@ -401,7 +401,7 @@ export function DayCard({ forecast, weekAvg, mode = 'plan', onClick }: Props) {
           <div className="flex flex-wrap gap-1.5 pt-1">
             <Badge
               variant="outline"
-              className="text-[10px] py-0 h-5 px-1.5 gap-1 border-border"
+              className="text-xs py-0 h-5 px-1.5 gap-1 border-border"
               title={weatherAvailable ? undefined : weatherUnavailableReason(signals.weather)}
             >
               <Cloud className="w-2.5 h-2.5" />

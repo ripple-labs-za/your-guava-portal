@@ -19,7 +19,7 @@ import {
   UserPlus,
   Users,
   X,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -66,7 +66,7 @@ function Toast({ toast, onReviewMembers }: { toast: ToastState; onReviewMembers?
         'flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm',
         toast.type === 'success'
           ? 'border-guava-green/20 bg-guava-green/10 text-guava-green'
-          : 'border-red-900/30 bg-red-900/10 text-red-400'
+          : 'border-danger/30 bg-danger/10 text-danger'
       )}
     >
       {toast.type === 'success' ? (
@@ -107,12 +107,12 @@ function StatTile({
   }[tone]
 
   return (
-    <div className="rounded-lg border border-border bg-[#111111] p-4">
+    <div className="rounded-lg border border-border bg-sheet p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
           <p className="mt-2 text-2xl font-semibold tabular-nums text-text">{value}</p>
-          {sub && <p className="mt-1 truncate text-xs text-[#949494]">{sub}</p>}
+          {sub && <p className="mt-1 truncate text-xs text-muted">{sub}</p>}
         </div>
         <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', toneClass)}>
           <Icon className="h-4 w-4" />
@@ -208,14 +208,14 @@ function Dialog({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4 py-6">
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="flex max-h-[calc(100vh-3rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl focus-visible:outline-none"
+        className="flex max-h-[calc(100vh-3rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface focus-visible:outline-none"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border p-5">
           <div className="min-w-0">
@@ -225,7 +225,7 @@ function Dialog({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-white/5 hover:text-text"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-text"
             aria-label={`Close ${title}`}
           >
             <X className="h-4 w-4" />
@@ -249,7 +249,7 @@ function CafeAccessPicker({
 }) {
   if (cafes.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-border bg-[#111111] px-3 py-4 text-sm text-[#949494]">
+      <div className="rounded-lg border border-dashed border-border bg-sheet px-3 py-4 text-sm text-muted">
         No cafe locations yet.
       </div>
     )
@@ -266,14 +266,14 @@ function CafeAccessPicker({
               'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 transition-colors',
               checked
                 ? 'border-guava-red/50 bg-guava-red/10 text-text'
-                : 'border-border bg-[#111111] text-muted hover:border-[#3A3A3A] hover:text-text'
+                : 'border-border bg-sheet text-muted hover:border-rule hover:text-text'
             )}
           >
             <input
               type="checkbox"
               checked={checked}
               onChange={() => onToggle(cafe._id)}
-              className="h-4 w-4 rounded border-[#333333] bg-[#111111] text-guava-red-text focus:ring-guava-red focus:ring-offset-0"
+              className="h-4 w-4 rounded border-rule bg-sheet text-guava-red-text focus:ring-guava-red focus:ring-offset-0"
             />
             <span className="truncate text-sm">{cafe.name}</span>
           </label>
@@ -697,8 +697,8 @@ export default function Team() {
     return (
       <AppLayout title="Team">
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-900/20">
-            <AlertCircle className="h-8 w-8 text-red-400" />
+          <div className="mb-4 flex h-16 w-16 items-center justify-center">
+            <AlertCircle className="h-8 w-8 text-danger" />
           </div>
           <h2 className="mb-2 text-xl font-semibold text-text">Access Denied</h2>
           <p className="max-w-md text-sm text-muted">
@@ -727,10 +727,10 @@ export default function Team() {
         {loadError && (
           <div
             role="alert"
-            className="flex flex-col gap-3 rounded-lg border border-red-900/30 bg-red-900/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div>
-              <p className="text-sm font-medium text-red-300">Team data could not be loaded</p>
+              <p className="text-sm font-medium text-danger">Team data could not be loaded</p>
               <p className="mt-1 text-xs text-muted">
                 This is a loading failure, not a change to your organisation. Nothing has been removed.
               </p>
@@ -806,7 +806,7 @@ export default function Team() {
                 </div>
               ) : sortedMembers.length === 0 ? (
                 <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-[#111111]">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center">
                     <Users className="h-5 w-5 text-muted" />
                   </div>
                   <h3 className="text-sm font-semibold text-text">No team members yet</h3>
@@ -826,7 +826,7 @@ export default function Team() {
                         <Initials name={member.name} />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium text-text">{member.name}</p>
-                          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-[#949494]">
+                          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted">
                             <Mail className="h-3.5 w-3.5 shrink-0" />
                             <span className="truncate" title={member.email}>{member.email}</span>
                           </div>
@@ -847,7 +847,7 @@ export default function Team() {
                             ))}
                           </div>
                         ) : (
-                          <span className="text-xs text-[#949494]">No cafe access</span>
+                          <span className="text-xs text-muted">No cafe access</span>
                         )}
                         {member.role === 'manager' && (
                           <div className="mt-2">
@@ -888,7 +888,7 @@ export default function Team() {
                               variant="ghost"
                               size="icon"
                               onClick={() => setMemberPendingRemoval(member)}
-                              className="text-[#9E9E9E] hover:text-red-400"
+                              className="text-muted hover:text-danger"
                               aria-label={`Remove ${member.name}`}
                             >
                               <Trash2 className="h-4 w-4" />
@@ -897,7 +897,7 @@ export default function Team() {
                         ) : (
                           // Explains the absent actions rather than repeating the
                           // role badge shown two columns to the left.
-                          <span className="text-xs text-[#949494]">Owners can&rsquo;t be removed</span>
+                          <span className="text-xs text-muted">Owners can&rsquo;t be removed</span>
                         )}
                       </div>
                     </div>
@@ -933,18 +933,18 @@ export default function Team() {
             </CardHeader>
             <CardContent className="space-y-3">
               {loadError && cafes.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-border bg-[#111111] px-4 py-8 text-center">
+                <div className="rounded-lg border border-dashed border-border bg-sheet px-4 py-8 text-center">
                   <p className="text-sm text-muted">Locations could not be loaded.</p>
                 </div>
               ) : cafes.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-border bg-[#111111] px-4 py-8 text-center">
+                <div className="rounded-lg border border-dashed border-border bg-sheet px-4 py-8 text-center">
                   <Building2 className="mx-auto mb-3 h-5 w-5 text-muted" />
-                  <p className="text-sm text-[#949494]">No locations yet</p>
+                  <p className="text-sm text-muted">No locations yet</p>
                 </div>
               ) : (
                 cafes.map((cafe) => (
-                  <div key={cafe._id} className="flex items-center gap-3 rounded-lg border border-border bg-[#111111] px-3 py-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted">
+                  <div key={cafe._id} className="flex items-center gap-3 rounded-lg border border-border bg-sheet px-3 py-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center text-muted">
                       <MapPin className="h-4 w-4" />
                     </div>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-text">{cafe.name}</span>
@@ -990,7 +990,7 @@ export default function Team() {
                       <span className="text-muted">Seat usage</span>
                       <span className="font-medium text-text">{seats.used}/{seats.included}</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full border border-border bg-[#111111]">
+                    <div className="h-2 overflow-hidden rounded-full border border-border bg-sheet">
                       <div
                         className={cn('h-full rounded-full', seatLimitReached ? 'bg-guava-red' : 'bg-guava-green')}
                         style={{ width: `${Math.min(100, Math.round((seats.used / seats.included) * 100))}%` }}
@@ -1007,7 +1007,7 @@ export default function Team() {
           <Card>
             <CardHeader className="border-b border-border">
               <CardTitle className="flex items-center gap-2">
-                <Clock3 className="h-4 w-4 text-amber-300" />
+                <Clock3 className="h-4 w-4 text-guava-yellow" />
                 Invitations
               </CardTitle>
               <CardDescription>
@@ -1049,7 +1049,7 @@ export default function Team() {
                         <RefreshCw className={cn('h-3.5 w-3.5', busy && 'animate-spin')} />
                         Resend
                       </Button>
-                      <Button type="button" variant="ghost" size="sm" disabled={busy} className="text-red-400" onClick={() => setInvitationPendingRevoke(invitation)}>
+                      <Button type="button" variant="ghost" size="sm" disabled={busy} className="text-danger" onClick={() => setInvitationPendingRevoke(invitation)}>
                         Revoke
                       </Button>
                     </div>
@@ -1105,7 +1105,7 @@ export default function Team() {
               />
             </div>
           </div>
-          <p className="text-xs text-[#9E9E9E]">
+          <p className="text-xs text-muted">
             We email a single-use link. The manager chooses their password before an account is created.
           </p>
           {/* A bare <Label> above a grid of checkboxes is not a group name — a
@@ -1115,12 +1115,12 @@ export default function Team() {
             <Label id="invite-cafes-label">Assigned cafes</Label>
             <CafeAccessPicker cafes={cafes} selectedIds={invCafeIds} onToggle={toggleInviteCafe} />
           </div>
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-[#111111] p-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-sheet p-3">
             <input
               type="checkbox"
               checked={invCanSpendCredits}
               onChange={(event) => setInvCanSpendCredits(event.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-[#333333] bg-[#111111] text-guava-red-text"
+              className="mt-0.5 h-4 w-4 rounded border-rule bg-sheet text-guava-red-text"
             />
             <span>
               <span className="block text-sm font-medium text-text">Allow Guava Credit spending</span>
@@ -1157,12 +1157,12 @@ export default function Team() {
             <Label id="edit-cafes-label">Assigned cafes</Label>
             <CafeAccessPicker cafes={cafes} selectedIds={editCafeIds} onToggle={toggleEditCafe} />
           </div>
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-[#111111] p-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-sheet p-3">
             <input
               type="checkbox"
               checked={editCanSpendCredits}
               onChange={(event) => setEditCanSpendCredits(event.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-[#333333] bg-[#111111] text-guava-red-text"
+              className="mt-0.5 h-4 w-4 rounded border-rule bg-sheet text-guava-red-text"
             />
             <span>
               <span className="block text-sm font-medium text-text">Allow Guava Credit spending</span>
@@ -1328,7 +1328,7 @@ export default function Team() {
       >
         {/* A location is metered from the moment it exists; it can be archived
             later (BE-02-T08), but say the price before it is paid. */}
-        <div className="mb-4 rounded-lg border border-border bg-[#111111] px-3 py-3">
+        <div className="mb-4 rounded-lg border border-border bg-sheet px-3 py-3">
           <p className="text-sm text-text">
             {locationUsage
               ? `This uses 1 of your ${locationUsage.included} ${locationPlan ?? ''} locations — ${locationUsage.used} of ${locationUsage.included} are in use now.`.replace(

@@ -36,7 +36,7 @@ const workforcePages = WORKFORCE_ENABLED
 
 function RouteFallback() {
   return (
-    <div className='min-h-screen bg-[#0F0F0F] flex items-center justify-center' role='status'>
+    <div className='min-h-screen bg-canvas flex items-center justify-center' role='status'>
       <div className='flex flex-col items-center gap-4'>
         <div className='w-8 h-8 border-2 border-guava-red/30 border-t-guava-red rounded-full animate-spin' />
         <p className='text-muted text-sm'>Loading portal...</p>
@@ -51,7 +51,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0F0F0F] flex items-center justify-center">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-8 h-8 border-2 border-guava-red/30 border-t-guava-red rounded-full animate-spin" />
           <p className="text-muted text-sm">Loading...</p>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { X, Coffee, Droplets, UtensilsCrossed, Waves, Sparkles } from 'lucide-react'
+import { X, Coffee, Droplets, UtensilsCrossed, Waves, Sparkles } from '@/components/ui/glyphs'
 import { Separator } from '@/components/ui/separator'
 import { ModifierBreakdown } from './ModifierBreakdown'
 import { forecastBasisSentence } from './forecastBasis'
@@ -216,7 +216,7 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 z-40"
+        className="fixed inset-0 bg-dim z-40"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -253,7 +253,7 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
             <p className="text-xs text-muted">Assumed open: hours not saved</p>
           )}
           {/* Revenue tile */}
-          <div className="rounded-lg bg-[#111111] border border-border p-4">
+          <div className="rounded-lg bg-sheet border border-border p-4">
             {isClosed ? (
               <>
                 <p className="text-guava-red-text text-xs font-semibold uppercase tracking-wide">Closed</p>
@@ -378,10 +378,10 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-border">
-                      <th scope="col" className="text-muted text-[10px] uppercase tracking-wider text-left font-medium pb-2">Item</th>
-                      <th scope="col" className="text-muted text-[10px] uppercase tracking-wider text-right font-medium pb-2">Predicted</th>
-                      <th scope="col" className="text-muted text-[10px] uppercase tracking-wider text-right font-medium pb-2">Actual</th>
-                      <th scope="col" className="text-muted text-[10px] uppercase tracking-wider text-right font-medium pb-2">Δ %</th>
+                      <th scope="col" className="text-muted text-xs uppercase tracking-wider text-left font-medium pb-2">Item</th>
+                      <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">Predicted</th>
+                      <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">Actual</th>
+                      <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">Δ %</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -398,7 +398,7 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
                           ? 'text-guava-yellow'
                           : 'text-guava-red-text'
                       return (
-                        <tr key={item.itemName} className="border-b border-[#1F1F1F] last:border-0">
+                        <tr key={item.itemName} className="border-b border-border last:border-0">
                           <th scope="row" className="text-text text-xs font-normal text-left truncate pr-1 py-2 max-w-40">
                             {item.itemName}
                           </th>
@@ -429,13 +429,13 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
                     </caption>
                     <thead>
                       <tr className="border-b border-border">
-                        <th scope="col" className="text-muted text-[10px] uppercase tracking-wider text-left font-medium pb-2">Item</th>
-                        <th scope="col" className="text-muted text-[10px] uppercase tracking-wider text-right font-medium pb-2">Predicted demand</th>
+                        <th scope="col" className="text-muted text-xs uppercase tracking-wider text-left font-medium pb-2">Item</th>
+                        <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">Predicted demand</th>
                         {showSuggested && (
-                          <th scope="col" className="text-muted text-[10px] uppercase tracking-wider text-right font-medium pb-2">Suggested stock</th>
+                          <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">Suggested stock</th>
                         )}
                         {showConfidence && (
-                          <th scope="col" className="text-muted text-[10px] uppercase tracking-wider text-right font-medium pb-2">Confidence</th>
+                          <th scope="col" className="text-muted text-xs uppercase tracking-wider text-right font-medium pb-2">Confidence</th>
                         )}
                       </tr>
                     </thead>
@@ -449,7 +449,7 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
                         </tr>
                       )}
                       {plannedItems.map((item) => (
-                        <tr key={item.itemName} className="border-b border-[#1F1F1F] last:border-0">
+                        <tr key={item.itemName} className="border-b border-border last:border-0">
                           <th scope="row" className="text-text text-xs font-normal text-left truncate pr-1 py-2 max-w-40">
                             {item.itemName}
                           </th>
@@ -473,10 +473,10 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
                 {occasionalItems.length > 0 && (
                   <div>
                     <div className="flex items-baseline gap-2 mb-2">
-                      <h4 className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">
                         Occasional sellers
                       </h4>
-                      <span className="text-[10px] text-muted">
+                      <span className="text-xs text-muted">
                         under {OCCASIONAL_SELLER_MAX_QTY} a day — keep a few on hand rather than ordering to a number
                       </span>
                     </div>
@@ -484,7 +484,7 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
                       {occasionalItems.map((item) => (
                         <span
                           key={item.itemName}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[#161616] px-2.5 py-1 text-[11px] text-muted"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2.5 py-1 text-xs text-muted"
                         >
                           <span className="truncate max-w-45">{item.itemName}</span>
                           <span className="tabular-nums text-muted">
@@ -497,7 +497,7 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
                 )}
 
                 {itemsTruncated && coverage && (
-                  <p className="text-[11px] text-muted">
+                  <p className="text-xs text-muted">
                     Showing the {coverage.storedItemCount} largest of {coverage.itemCount} forecast lines.
                     Predicted revenue covers all {coverage.itemCount}.
                   </p>
@@ -516,43 +516,43 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
                   Rough inventory hint
                 </p>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-lg bg-[#111111] border border-border p-3 flex items-center gap-2">
+                  <div className="rounded-lg bg-sheet border border-border p-3 flex items-center gap-2">
                     <Coffee className="w-4 h-4 text-guava-red-text shrink-0" />
                     <div>
                       <p className="text-text text-sm font-semibold">≈ {inventory.coffee}</p>
-                      <p className="text-muted text-[10px]">coffee drinks</p>
+                      <p className="text-muted text-xs">coffee drinks</p>
                     </div>
                   </div>
-                  <div className="rounded-lg bg-[#111111] border border-border p-3 flex items-center gap-2">
+                  <div className="rounded-lg bg-sheet border border-border p-3 flex items-center gap-2">
                     <Droplets className="w-4 h-4 text-guava-green shrink-0" />
                     <div>
                       <p className="text-text text-sm font-semibold">≈ {inventory.cold}</p>
-                      <p className="text-muted text-[10px]">cold drinks</p>
+                      <p className="text-muted text-xs">cold drinks</p>
                     </div>
                   </div>
-                  <div className="rounded-lg bg-[#111111] border border-border p-3 flex items-center gap-2">
+                  <div className="rounded-lg bg-sheet border border-border p-3 flex items-center gap-2">
                     <UtensilsCrossed className="w-4 h-4 text-guava-yellow shrink-0" />
                     <div>
                       <p className="text-text text-sm font-semibold">≈ {inventory.food}</p>
-                      <p className="text-muted text-[10px]">food items</p>
+                      <p className="text-muted text-xs">food items</p>
                     </div>
                   </div>
-                  <div className="rounded-lg bg-[#111111] border border-border p-3 flex items-center gap-2">
+                  <div className="rounded-lg bg-sheet border border-border p-3 flex items-center gap-2">
                     <Waves className="w-4 h-4 text-muted shrink-0" />
                     <div>
                       <p className="text-text text-sm font-semibold">≈ {inventory.water}</p>
-                      <p className="text-muted text-[10px]">waters</p>
+                      <p className="text-muted text-xs">waters</p>
                     </div>
                   </div>
                 </div>
-                <p className="text-muted text-[10px] mt-3 leading-relaxed">
+                <p className="text-muted text-xs mt-3 leading-relaxed">
                   Rollup uses only suggested stock values returned by the forecast service.
                 </p>
               </div>
 
               <Separator className="bg-border" />
 
-              <div className="rounded-lg bg-[#111111] border border-border p-4 flex items-start gap-3">
+              <div className="rounded-lg bg-sheet border border-border p-4 flex items-start gap-3">
                 <Sparkles className="w-4 h-4 text-guava-red-text shrink-0 mt-0.5" />
                 <p className="text-muted text-xs leading-relaxed">
                   AI insights load globally - see{' '}

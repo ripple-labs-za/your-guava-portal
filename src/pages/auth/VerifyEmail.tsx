@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { AlertCircle, CheckCircle } from 'lucide-react'
+import { AlertCircle, CheckCircle } from '@/components/ui/glyphs'
 import api from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -62,8 +62,8 @@ export default function VerifyEmail() {
   const showForm = state === 'form' || state === 'verifying'
 
   return (
-    <div className="min-h-screen bg-[#0A0808] flex items-center justify-center px-6">
-      <div className="w-full max-w-md rounded-2xl border border-white/8 bg-[#111111] p-8">
+    <div className="min-h-screen bg-canvas flex items-center justify-center px-6">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-sheet p-8">
         <img src={logo} alt="Your Guava" className="mx-auto mb-8 w-36" />
         {state === 'reading' && (
           <p className="text-center text-sm text-muted" role="status">Opening your link...</p>
@@ -90,7 +90,7 @@ export default function VerifyEmail() {
               />
             </div>
             {formError && (
-              <p id={ERROR_ID} className="text-sm text-red-400" role="alert">{formError}</p>
+              <p id={ERROR_ID} className="text-sm text-danger" role="alert">{formError}</p>
             )}
             <Button type="submit" className="w-full" disabled={state === 'verifying' || password.length === 0}>
               {state === 'verifying' ? 'Verifying...' : 'Verify and finish'}
@@ -102,13 +102,13 @@ export default function VerifyEmail() {
             <div
               className={
                 state === 'error'
-                  ? 'mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-red-900/20'
+                  ? 'mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-danger/20'
                   : 'mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-guava-green/10'
               }
             >
               {state === 'verified'
                 ? <CheckCircle className="h-6 w-6 text-guava-green" />
-                : <AlertCircle className="h-6 w-6 text-red-400" />}
+                : <AlertCircle className="h-6 w-6 text-danger" />}
             </div>
             <h1 className="text-xl font-bold text-text">{state === 'verified' ? 'Email verified' : 'Verification failed'}</h1>
             <p className="mt-3 text-sm leading-6 text-muted" role={state === 'error' ? 'alert' : 'status'}>{message}</p>

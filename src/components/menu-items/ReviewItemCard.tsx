@@ -1,6 +1,6 @@
 // One Fix Imports card: a POS name that needs a match or a price decision (split out of MenuItems by BE-03-T14).
 import type { ReactNode } from 'react'
-import { CheckCircle, EyeOff, Link2, Sparkles } from 'lucide-react'
+import { CheckCircle, EyeOff, Link2, Sparkles } from '@/components/ui/glyphs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -38,7 +38,7 @@ export function ReviewItemCard({
   const suggestedMatch = item.reviewStatus === 'needs_review' ? item.candidates?.[0] : undefined
   const aiSuggestion = item.aiSuggestion
   return (
-    <div className="rounded-lg border border-border bg-[#111111] p-4">
+    <div className="rounded-lg border border-border bg-sheet p-4">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0 flex-1">
           <p className="mb-1 text-xs uppercase tracking-wide text-muted">POS item</p>

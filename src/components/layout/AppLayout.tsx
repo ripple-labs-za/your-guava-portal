@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useLocation } from 'react-router'
-import { Menu } from 'lucide-react'
+import { BottomBar } from './BottomBar'
 import { Sidebar, SIDEBAR_ID } from './Sidebar'
 import { TopToolbar } from './TopToolbar'
 
@@ -78,37 +78,26 @@ export function AppLayout({ children, title }: AppLayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#0F0F0F]">
+    <div className="min-h-screen bg-canvas">
       <a
         href={`#${MAIN_CONTENT_ID}`}
         onClick={focusMain}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-60 focus:rounded-lg focus:border focus:border-guava-red/50 focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-text focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-guava-red"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-60 focus:rounded-lg focus:border focus:border-guava-red/50 focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-text focus:outline-none focus:ring-2 focus:ring-guava-red"
       >
         Skip to content
       </a>
 
       <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
 
-      <div className="xl:ml-60 flex flex-col min-h-screen">
+      <div className="xl:ml-[236px] flex flex-col min-h-screen">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 min-h-12.25 flex items-center justify-between gap-3 px-4 py-2 xl:px-8 bg-[#0F0F0F]/90 backdrop-blur-sm border-b border-border shrink-0">
+        <header className="shell-header flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              className="xl:hidden text-muted hover:text-text p-1.5 -ml-1.5"
-              aria-label="Open navigation"
-              aria-controls={SIDEBAR_ID}
-              aria-expanded={sidebarOpen}
-            >
-              <Menu className="w-5 h-5" />
-            </button>
             {title && (
               <h1
                 ref={headingRef}
                 id={PAGE_TITLE_ID}
-                className="text-text text-lg xl:text-xl font-semibold tracking-tight flex min-w-0 flex-wrap items-center gap-2 whitespace-normal wrap-break-word"
+                className="text-text text-[1.85rem] xl:text-4xl font-semibold tracking-tight flex min-w-0 flex-wrap items-center gap-2 whitespace-normal wrap-break-word"
               >
                 {title}
               </h1>
@@ -123,10 +112,12 @@ export function AppLayout({ children, title }: AppLayoutProps) {
           id={MAIN_CONTENT_ID}
           tabIndex={-1}
           aria-labelledby={title ? PAGE_TITLE_ID : undefined}
-          className="flex-1 p-4 xl:p-8 overflow-y-auto focus:outline-none"
+          className="shell-content flex-1 focus:outline-none"
         >
           {children}
         </main>
+        <BottomBar buttonRef={menuButtonRef} controls={SIDEBAR_ID}
+          open={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
       </div>
     </div>
   )

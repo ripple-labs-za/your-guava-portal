@@ -9,7 +9,7 @@ import {
   Mail,
   Calendar,
   DollarSign,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -102,16 +102,16 @@ function ConfirmDialog({ request, onCancel }: { request: ConfirmRequest; onCance
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="staff-confirm-title"
         aria-describedby="staff-confirm-body"
-        className="w-full max-w-md rounded-2xl border border-border bg-[#141414] p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-border bg-surface-2 p-6"
       >
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-guava-yellow/25 bg-guava-yellow/10">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center">
             <AlertTriangle className="h-4.5 w-4.5 text-guava-yellow" />
           </div>
           <div className="min-w-0">
@@ -215,7 +215,7 @@ function AddStaffForm({ onSubmit, onCancel }: AddStaffFormProps) {
               id="staff-role"
               value={role}
               onChange={(e) => setRole(e.target.value as StaffMember['role'])}
-              className="flex h-9 w-full rounded-lg border border-[#333333] bg-[#111111] px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
+              className="flex h-9 w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
             >
               {ROLE_OPTIONS.map((r) => (
                 <option key={r} value={r}>
@@ -245,10 +245,10 @@ function AddStaffForm({ onSubmit, onCancel }: AddStaffFormProps) {
           {formError && (
             <div
               role="alert"
-              className="sm:col-span-2 lg:col-span-3 flex items-start gap-2 rounded-lg border border-red-900/40 bg-red-900/20 px-3 py-2"
+              className="sm:col-span-2 lg:col-span-3 flex items-start gap-2 rounded-lg border border-danger/40 bg-danger/20 px-3 py-2"
             >
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
-              <p className="text-xs text-red-400">{formError}</p>
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" />
+              <p className="text-xs text-danger">{formError}</p>
             </div>
           )}
           <div className="sm:col-span-2 lg:col-span-3 flex justify-end">
@@ -343,7 +343,7 @@ function EditStaffForm({ staff, onSave, onCancel }: EditStaffFormProps) {
             id={fieldId('role')}
             value={role}
             onChange={(e) => setRole(e.target.value as StaffMember['role'])}
-            className="flex h-9 w-full rounded-lg border border-[#333333] bg-[#111111] px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
+            className="flex h-9 w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
           >
             {ROLE_OPTIONS.map((r) => (
               <option key={r} value={r}>
@@ -379,9 +379,9 @@ function EditStaffForm({ staff, onSave, onCancel }: EditStaffFormProps) {
         <WorkDaysField idPrefix={`staff-${staff._id}`} value={workDays} onChange={setWorkDays} />
       </div>
       {formError && (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-900/40 bg-red-900/20 px-3 py-2">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
-          <p className="text-xs text-red-400">{formError}</p>
+        <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger/40 bg-danger/20 px-3 py-2">
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" />
+          <p className="text-xs text-danger">{formError}</p>
         </div>
       )}
       <div className="flex items-center gap-2 justify-end">
@@ -433,12 +433,12 @@ function StaffCard({
               <h3 className="text-text text-sm font-semibold">{staff.name}</h3>
               <Badge
                 variant="secondary"
-                className="text-[10px]"
+                className="text-xs"
                 style={{ color: roleColor, backgroundColor: `${roleColor}18` }}
               >
                 {staff.role}
               </Badge>
-              {!staff.isActive && <Badge variant="destructive" className="text-[10px]">Inactive</Badge>}
+              {!staff.isActive && <Badge variant="destructive" className="text-xs">Inactive</Badge>}
             </div>
           </div>
           {/* POST/PUT/DELETE /staff are all ownerOnly. Showing a manager these
@@ -501,13 +501,13 @@ function StaffCard({
             <Separator className="mb-3" />
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] text-muted uppercase tracking-wider font-medium">Leave Balances</p>
+                <p className="text-xs text-muted uppercase tracking-wider font-medium">Leave Balances</p>
                 {canManage && (
                   <Button
                     aria-label={`Adjust leave for ${staff.name}`}
                     variant="ghost"
                     size="sm"
-                    className="h-6 px-2 text-[10px]"
+                    className="h-6 px-2 text-xs"
                     onClick={() => setAdjusting(!adjusting)}
                   >
                     Adjust
@@ -632,10 +632,10 @@ export default function Staff() {
       {actionError && (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-900/40 bg-red-900/20 px-3.5 py-3"
+          className="mb-4 flex items-start gap-2.5 rounded-lg border border-danger/40 bg-danger/20 px-3.5 py-3"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-          <p className="text-sm text-red-400">{actionError}</p>
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+          <p className="text-sm text-danger">{actionError}</p>
         </div>
       )}
 
@@ -654,7 +654,7 @@ export default function Staff() {
       )}
 
       {!loading && !staffFailure && balancesFailure && (
-        <div className="mb-4 rounded-lg border border-red-900/40 bg-red-900/20 px-3.5">
+        <div className="mb-4 rounded-lg border border-danger/40 bg-danger/20 px-3.5">
           <LoadFailed compact what="leave balances" reason={balancesFailure} reassurance="Staff are shown without their leave days until they load." onRetry={() => loadData()} />
         </div>
       )}
@@ -691,7 +691,7 @@ export default function Staff() {
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center min-h-75 text-center">
-          <div className="w-14 h-14 rounded-xl bg-surface border border-border flex items-center justify-center mb-4">
+          <div className="w-14 h-14 flex items-center justify-center mb-4">
             <UserPlus className="w-7 h-7 text-muted" />
           </div>
           <h2 className="text-text text-lg font-semibold mb-2">No staff yet</h2>

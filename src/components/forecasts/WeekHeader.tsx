@@ -1,4 +1,3 @@
-import { TrendingUp, Star, Target } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import type { Forecast } from '@/types'
 import { forecastDateKey, parseDateOnly } from '@/lib/date'
@@ -67,18 +66,15 @@ export function WeekHeader({
             }`
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
+    <div className="week-totals">
       {/* #123: reflows like DayCard. At 200% text the rand figures (non-breaking spaces) overflowed narrow tracks and clipped. */}
       {/* Weekly predicted revenue */}
       <Card className="min-w-0 break-words">
         <CardContent className="p-5">
           <div className="flex flex-wrap items-start gap-3">
-            <div className="p-2 rounded-lg bg-guava-red/10">
-              <TrendingUp className="w-4 h-4 text-guava-red-text" />
-            </div>
             <div className="min-w-0 flex-1 break-words">
               <p className="text-muted text-xs mb-1">Weekly predicted revenue</p>
-              <p className="text-text text-xl font-semibold [overflow-wrap:anywhere]">
+              <p className="text-text text-2xl font-semibold [overflow-wrap:anywhere]">
                 {formatZAR(weekTotal)}
               </p>
             </div>
@@ -90,13 +86,10 @@ export function WeekHeader({
       <Card className="min-w-0 break-words">
         <CardContent className="p-5">
           <div className="flex flex-wrap items-start gap-3">
-            <div className="p-2 rounded-lg bg-guava-green/10">
-              <Star className="w-4 h-4 text-guava-green" />
-            </div>
             <div className="min-w-0 flex-1 break-words">
               <p className="text-muted text-xs mb-1">Peak day</p>
               {peakDay ? (
-                <p className="text-text text-xl font-semibold [overflow-wrap:anywhere]">
+                <p className="text-text text-2xl font-semibold [overflow-wrap:anywhere]">
                   {getDayName(forecastDateKey(peakDay))}{' '}
                   <span className="text-sm text-muted font-normal">
                     — {formatZAR(peakDay.totalPredictedRevenue)}
@@ -114,12 +107,9 @@ export function WeekHeader({
       <Card className="min-w-0 break-words">
         <CardContent className="p-5">
           <div className="flex flex-wrap items-start gap-3">
-            <div className="p-2 rounded-lg bg-[#555555]/20">
-              <Target className="w-4 h-4 text-muted" />
-            </div>
             <div className="min-w-0 flex-1 break-words">
               <p className="text-muted text-xs mb-1">30-day accuracy</p>
-              <p className={`text-xl font-semibold [overflow-wrap:anywhere] ${accuracyColor}`}>
+              <p className={`text-lg font-semibold [overflow-wrap:anywhere] ${accuracyColor}`}>
                 {accuracyLabel}
                 {accuracyStatus && (
                   <span className="text-xs font-normal text-muted ml-2">

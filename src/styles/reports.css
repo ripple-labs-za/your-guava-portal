@@ -1,0 +1,28 @@
+.metric-strip {
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  background:var(--color-surface);
+  border-radius:1.25rem;
+  gap:1px;
+}
+.metric-strip > div { min-width:0; overflow-wrap:anywhere; background:none; }
+.metric-strip > div + div { border-left:1px solid var(--color-border); border-radius:0; }
+@media (width < 56rem) {
+  .metric-strip { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .metric-strip > div:nth-child(odd) { border:0; }
+  .metric-strip > div:nth-child(n+3) { border-top:1px solid var(--color-border); }
+}
+@media (width < 40rem) {
+  .report-tabs { display:grid; grid-template-columns:repeat(5,auto); justify-content:space-between; }
+  .report-tabs button { font-size:clamp(.625rem,3vw,.8rem); padding-inline:.125rem; min-height:2.75rem; }
+  .metric-strip .text-2xl { font-size:1.28rem; }
+  .recharts-cartesian-axis-tick-value { font-size:.65rem; }
+}
+.recharts-cartesian-grid line { stroke:var(--color-border); }
+.recharts-cartesian-axis text { fill:var(--color-muted); }
+.recharts-default-tooltip {
+  color:var(--color-text) !important;
+  background:var(--color-sheet) !important;
+  border:1px solid var(--color-border) !important;
+  border-radius:.75rem;
+}

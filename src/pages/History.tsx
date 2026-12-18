@@ -11,7 +11,7 @@ import {
   CloudRain,
   History as HistoryIcon,
   RefreshCw,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ModelLearningPanel } from '@/components/forecasts/ModelLearningPanel'
 import { WeeklyAccuracy } from '@/components/forecasts/WeeklyAccuracy'
@@ -223,7 +223,7 @@ export default function History() {
     <AppLayout title="History">
       <div className="space-y-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2 text-sm text-[#9E9E9E]">
+          <div className="flex items-center gap-2 text-sm text-muted">
             <HistoryIcon className="h-4 w-4 text-guava-red-text" />
             Live prediction history and clearly marked retrospective estimates
           </div>
@@ -328,7 +328,7 @@ export default function History() {
               <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red focus-visible:ring-inset"
                 role="region" aria-label="Daily prediction history" tabIndex={0}>
                 <table className="min-w-full text-sm">
-                  <thead className="border-b border-border bg-[#151515] text-left text-xs uppercase tracking-wide text-[#9E9E9E]">
+                  <thead className="border-b border-border bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Date</th>
                       <th className="px-4 py-3 font-semibold">Weather</th>
@@ -351,14 +351,14 @@ export default function History() {
                           <th scope="row" className="whitespace-nowrap px-4 py-3 text-left font-medium text-text">
                             <div>{formatDate(row.dateKey || row.date)}</div>
                             {row.origin === 'backfill' && (
-                              <span className="mt-1 inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-normal text-amber-200">
+                              <span className="mt-1 inline-flex rounded-full border border-guava-yellow/30 bg-guava-yellow/10 px-2 py-0.5 text-xs font-normal text-guava-yellow">
                                 Retrospective backtest
                               </span>
                             )}
                           </th>
                           <td className="min-w-52 px-4 py-3 text-muted">
                             <div className="flex items-center gap-2">
-                              <CloudRain className="h-4 w-4 shrink-0 text-[#9E9E9E]" />
+                              <CloudRain className="h-4 w-4 shrink-0 text-muted" />
                               <span>{weatherLabel(row)}</span>
                             </div>
                           </td>
@@ -370,13 +370,13 @@ export default function History() {
                                 {labels.slice(0, 4).map((label) => (
                                   <span
                                     key={label}
-                                    className="rounded-full border border-border bg-[#1B1B1B] px-2 py-1 text-xs text-muted"
+                                    className="rounded-full border border-border bg-surface-2 px-2 py-1 text-xs text-muted"
                                   >
                                     {label}
                                   </span>
                                 ))}
                                 {labels.length > 4 && (
-                                  <span className="rounded-full border border-border bg-[#1B1B1B] px-2 py-1 text-xs text-muted">
+                                  <span className="rounded-full border border-border bg-surface-2 px-2 py-1 text-xs text-muted">
                                     +{labels.length - 4}
                                   </span>
                                 )}
@@ -407,7 +407,7 @@ export default function History() {
                             )}
                             {row.countsTowardAccuracy === false && (
                               <div className="mt-1 max-w-52 whitespace-normal">
-                                <span className="rounded-full border border-border px-2 py-0.5 text-[10px] text-muted">Not counted</span>
+                                <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted">Not counted</span>
                                 <p className="mt-1 text-xs">{NOT_COUNTED_REASON}</p>
                               </div>
                             )}
@@ -487,7 +487,7 @@ export default function History() {
 
         {!loading && !error && history.length === 0 && !meta?.pendingDays && (
           <div className="rounded-lg border border-border bg-surface p-8 text-center">
-            <CalendarDays className="mx-auto h-8 w-8 text-[#9E9E9E]" />
+            <CalendarDays className="mx-auto h-8 w-8 text-muted" />
             <p className="mt-3 font-medium text-text">No completed trading days found</p>
             <p className="mt-1 text-sm text-muted">Upload approved transaction data to start building history.</p>
             <Button asChild className="mt-4" size="sm">

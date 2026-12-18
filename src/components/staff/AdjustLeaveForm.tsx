@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertCircle, AlertTriangle } from 'lucide-react'
+import { AlertCircle, AlertTriangle } from '@/components/ui/glyphs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -69,7 +69,7 @@ export function AdjustLeaveForm({ staff, balance, onSave, onCancel }: AdjustLeav
             id={fieldId('type')}
             value={type}
             onChange={(e) => chooseType(e.target.value as LeaveCycleType)}
-            className="flex h-9 w-full rounded-lg border border-[#333333] bg-[#111111] px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
+            className="flex h-9 w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
           >
             {CYCLE_TYPES.map((t) => (
               <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>
@@ -86,9 +86,9 @@ export function AdjustLeaveForm({ staff, balance, onSave, onCancel }: AdjustLeav
         <Input id={fieldId('reason')} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
       </div>
       {formError && (
-        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-900/40 bg-red-900/20 px-3 py-2">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
-          <p className="text-xs text-red-400">{formError}</p>
+        <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger/40 bg-danger/20 px-3 py-2">
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" />
+          <p className="text-xs text-danger">{formError}</p>
         </div>
       )}
       {warning && (

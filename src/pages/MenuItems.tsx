@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight, Coffee, Plus, Save, Search, Tags } from 'lucide-react'
+import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight, Coffee, Plus, Save, Search, Tags } from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -533,7 +533,7 @@ export default function MenuItems() {
             'flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm',
             notice.type === 'success'
               ? 'border-guava-green/20 bg-guava-green/10 text-guava-green'
-              : 'border-red-900/30 bg-red-900/10 text-red-400'
+              : 'border-danger/30 bg-danger/10 text-danger'
           )}>
             {notice.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
             {notice.message}
@@ -541,8 +541,8 @@ export default function MenuItems() {
         )}
 
         {loadError && (
-          <div className="flex flex-col gap-3 rounded-lg border border-red-900/30 bg-red-900/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="alert">
-            <p className="text-sm text-red-300">Menu items could not be loaded. Counts below are unavailable.</p>
+          <div className="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="alert">
+            <p className="text-sm text-danger">Menu items could not be loaded. Counts below are unavailable.</p>
             <Button type="button" variant="outline" size="sm" onClick={() => refresh()}>Try again</Button>
           </div>
         )}
@@ -550,9 +550,9 @@ export default function MenuItems() {
         {dirtyIds.length > 0 && (
           <div
             role="status"
-            className="flex flex-col gap-3 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-lg border border-guava-yellow/25 bg-guava-yellow/10 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
           >
-            <p className="text-sm text-amber-200">
+            <p className="text-sm text-guava-yellow">
               {dirtyIds.length} unsaved change{dirtyIds.length === 1 ? '' : 's'} on this page.
               {conflictCount > 0 && ` ${conflictCount} of them changed elsewhere since you started.`}
             </p>
@@ -598,7 +598,7 @@ export default function MenuItems() {
                   <p className="text-muted text-xs uppercase tracking-wide">Price differences</p>
                   <p className="text-text text-2xl font-bold">{headerValue(reviewMeta?.priceMismatches)}</p>
                 </div>
-                <AlertCircle className="w-5 h-5 text-amber-300" />
+                <AlertCircle className="w-5 h-5 text-guava-yellow" />
               </div>
             </CardContent>
           </Card>
@@ -644,11 +644,11 @@ export default function MenuItems() {
                 {/* A failed load is not an empty list: saying "nothing to review" under the failure banner told the owner
                     their items were clean when they had not been read at all (UAT-14-S22). */}
                 {loadError && reviewItems.length === 0 ? (
-                  <div className="rounded-lg border border-border bg-[#111111] px-4 py-8 text-center text-sm text-muted">
+                  <div className="rounded-lg border border-border bg-sheet px-4 py-8 text-center text-sm text-muted">
                     The review list is not shown because it could not be loaded.
                   </div>
                 ) : reviewItems.length === 0 ? (
-                  <div className="rounded-lg border border-border bg-[#111111] px-4 py-8 text-center text-sm text-muted">
+                  <div className="rounded-lg border border-border bg-sheet px-4 py-8 text-center text-sm text-muted">
                     {menuCount === 0 && hiddenCount === 0 ? (
                       <>
                         <p>Your menu fills from the items in your sales imports.</p>
@@ -723,7 +723,7 @@ export default function MenuItems() {
               </div>
             ) : (
               <div className="space-y-4">
-                <form onSubmit={createItem} className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-[#111111] p-4 md:grid-cols-[1fr_170px_150px_130px_auto] md:items-end">
+                <form onSubmit={createItem} className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-sheet p-4 md:grid-cols-[1fr_170px_150px_130px_auto] md:items-end">
                   <div className="space-y-1.5">
                     <Label htmlFor="new-item-name">Item name</Label>
                     <Input id="new-item-name" value={newItem.name} onChange={(event) => setNewItem((current) => ({ ...current, name: event.target.value }))} placeholder="Flat White" />
@@ -791,7 +791,7 @@ export default function MenuItems() {
                 <div className="overflow-auto rounded-lg border border-border">
                   <table className="w-full min-w-[980px] text-sm">
                     <caption className="sr-only">Menu items with their category, menu price, price alert threshold and POS aliases</caption>
-                    <thead className="bg-[#111111] text-left text-xs uppercase tracking-wide text-[#9E9E9E]">
+                    <thead className="bg-sheet text-left text-xs uppercase tracking-wide text-muted">
                       <tr>
                         <th className="px-3 py-2">Item</th>
                         <th className="px-3 py-2">Category</th>

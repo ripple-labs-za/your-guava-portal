@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { useAuth } from '@/hooks/useAuth'
-import { Loader2, Download, RefreshCw, Trash2, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Loader2, Download, RefreshCw, Trash2, ArrowLeft, ChevronLeft, ChevronRight } from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -312,7 +312,7 @@ export default function UploadDetail() {
           <Button variant="ghost" size="sm" onClick={() => navigate('/data-health')}>
             <ArrowLeft className="w-4 h-4" /> Back to Data Health
           </Button>
-          <div className="rounded-lg border border-red-900/30 bg-red-900/10 p-4 text-sm text-red-300" role="alert">
+          <div className="rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm text-danger" role="alert">
             <p>{detailError || 'Upload details could not be loaded.'}</p>
             {detailRetryable && <Button
               variant="outline"
@@ -412,7 +412,7 @@ export default function UploadDetail() {
             <CardContent className="overflow-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[#9E9E9E] text-xs">
+                  <tr className="text-left text-muted text-xs">
                     <th className="py-2">Row</th>
                     <th>Reason</th>
                     <th>Raw values</th>
@@ -454,7 +454,7 @@ export default function UploadDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               {rowsError ? (
-                <div className="rounded-lg border border-red-900/30 bg-red-900/10 p-3 text-sm text-red-300">
+                <div className="rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
                   <p>{rowsError}</p>
                   <Button
                     variant="outline"
@@ -470,7 +470,7 @@ export default function UploadDetail() {
                 <div role="region" aria-label="Imported transactions table" tabIndex={0} className="overflow-x-auto rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-guava-red">
                   <table className="w-full min-w-[40rem] text-sm">
                     <thead>
-                      <tr className="text-left text-[#9E9E9E] text-xs">
+                      <tr className="text-left text-muted text-xs">
                         <th className="py-2 pr-4">Date</th>
                         <th className="pr-4">Receipt</th>
                         <th className="pr-4">Items</th>
@@ -636,20 +636,20 @@ export default function UploadDetail() {
               <Trash2 className="w-4 h-4" /> Delete this upload
             </Button>
           )}
-          {deleteError && <p className="text-red-400 text-xs mt-2">{deleteError}</p>}
-          {remapError && <p className="text-red-400 text-xs mt-2">{remapError}</p>}
+          {deleteError && <p className="text-danger text-xs mt-2">{deleteError}</p>}
+          {remapError && <p className="text-danger text-xs mt-2">{remapError}</p>}
         </div>
       </div>
 
       {showRemapConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4 py-6">
           <div
             ref={remapDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="remap-upload-title"
             tabIndex={-1}
-            className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-border bg-surface p-5"
           >
             <h2 id="remap-upload-title" className="text-lg font-semibold text-text">
               Re-import this file with different columns?
@@ -745,17 +745,17 @@ export default function UploadDetail() {
       )}
 
       {showDeleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4 py-6">
           <div
             ref={deleteDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-upload-title"
             tabIndex={-1}
-            className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-border bg-surface p-5"
           >
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-lg border border-red-900/40 bg-red-900/20 p-2 text-guava-red-text">
+              <div className="mt-0.5 rounded-lg border border-danger/40 bg-danger/20 p-2 text-guava-red-text">
                 <Trash2 className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -775,7 +775,7 @@ export default function UploadDetail() {
                   </>
                 )}
                 {deleteError && (
-                  <p className="mt-3 rounded-lg border border-red-900/30 bg-red-900/10 px-3 py-2 text-sm text-red-400">
+                  <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
                     {deleteError}
                   </p>
                 )}
@@ -810,7 +810,7 @@ export default function UploadDetail() {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="bg-[#111111] border border-border rounded-lg p-3 text-center">
+    <div className="bg-sheet border border-border rounded-lg p-3 text-center">
       <p className="text-text text-xl font-bold">{value}</p>
       <p className="text-muted text-xs">{label}</p>
     </div>

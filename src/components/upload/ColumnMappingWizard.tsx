@@ -216,7 +216,7 @@ export function ColumnMappingWizard({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center p-4 overflow-auto">
+    <div className="fixed inset-0 z-50 bg-dim flex items-start justify-center p-4 overflow-auto">
       <Card
         ref={dialogRef}
         className="max-w-3xl w-full my-auto"
@@ -237,7 +237,7 @@ export function ColumnMappingWizard({
             </div>
           )}
           {headersMissing && (
-            <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-sm text-amber-200" role="alert">
+            <div className="rounded-lg border border-guava-yellow/25 bg-guava-yellow/10 px-3 py-2 text-sm text-guava-yellow" role="alert">
               The original column headers for this file are no longer stored, so there is nothing to
               map. Upload the file again to change how its columns are read.
             </div>
@@ -254,7 +254,7 @@ export function ColumnMappingWizard({
                   <div className="flex flex-col gap-1 min-w-0">
                     <select
                       id={`mapping-${key}`}
-                      className="bg-[#111111] border border-border rounded-lg px-2 py-1 text-sm"
+                      className="bg-sheet border border-border rounded-lg px-2 py-1 text-sm"
                       value={effectiveMapping[key] || ''}
                       aria-required={fieldRequired || undefined}
                       aria-invalid={invalid || undefined}
@@ -281,7 +281,7 @@ export function ColumnMappingWizard({
             <label htmlFor="items-mode" className="text-sm text-text mr-3">Items mode:</label>
             <select
               id="items-mode"
-              className="bg-[#111111] border border-border rounded-lg px-2 py-1 text-sm"
+              className="bg-sheet border border-border rounded-lg px-2 py-1 text-sm"
               value={itemsMode}
               onChange={(e) => setItemsMode(e.target.value as ItemsMode)}
             >
@@ -291,11 +291,11 @@ export function ColumnMappingWizard({
           </div>
 
           {preview.length > 0 && (
-            <div className="text-xs text-[#9E9E9E]">
+            <div className="text-xs text-muted">
               <p className="mb-2">Preview (first {preview.length} rows):</p>
               <div className="overflow-auto max-h-48 border border-border rounded-lg">
                 <table className="text-xs w-full">
-                  <thead className="bg-[#111111]">
+                  <thead className="bg-sheet">
                     <tr>{headers.map((h, index) => <th key={`${h}-${index}`} className="px-2 py-1 text-left">{h}</th>)}</tr>
                   </thead>
                   <tbody>
@@ -313,7 +313,7 @@ export function ColumnMappingWizard({
           {receiptRequirementMessage && (
             <div
               id="mapping-receipt-required"
-              className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-sm text-amber-200"
+              className="rounded-lg border border-guava-yellow/25 bg-guava-yellow/10 px-3 py-2 text-sm text-guava-yellow"
               role="alert"
             >
               {receiptRequirementMessage}
@@ -323,7 +323,7 @@ export function ColumnMappingWizard({
           {duplicateMappingMessage && (
             <div
               id="mapping-duplicate-columns"
-              className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-sm text-amber-200"
+              className="rounded-lg border border-guava-yellow/25 bg-guava-yellow/10 px-3 py-2 text-sm text-guava-yellow"
               role="alert"
             >
               {duplicateMappingMessage}
@@ -331,7 +331,7 @@ export function ColumnMappingWizard({
           )}
 
           {errorMessage && (
-            <div className="rounded-lg border border-red-900/30 bg-red-900/10 px-3 py-2 text-sm text-red-400" role="alert">
+            <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
               {errorMessage}
             </div>
           )}

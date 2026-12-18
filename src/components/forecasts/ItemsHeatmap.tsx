@@ -107,7 +107,7 @@ export function ItemsHeatmap({ forecasts }: Props) {
                 >
                   {day}
                   {closedDays[i] && (
-                    <span className="block text-[10px] font-normal leading-tight text-muted">Closed</span>
+                    <span className="block text-xs font-normal leading-tight text-muted">Closed</span>
                   )}
                 </th>
               ))}
@@ -115,7 +115,7 @@ export function ItemsHeatmap({ forecasts }: Props) {
           </thead>
           <tbody>
             {topItems.map((itemName, rowIdx) => (
-              <tr key={itemName} className="border-b border-[#1F1F1F] last:border-0">
+              <tr key={itemName} className="border-b border-border last:border-0">
                 <th
                   scope="row"
                   title={itemName}
@@ -137,7 +137,7 @@ export function ItemsHeatmap({ forecasts }: Props) {
                       className="text-center px-3 py-2"
                       style={{ backgroundColor: cellBg(val) }}
                     >
-                      <span className={val === 0 ? 'text-[#8A8A8A]' : 'text-text'}>
+                      <span className={val === 0 ? 'text-muted' : 'text-text'}>
                         {val === 0 ? '—' : val}
                       </span>
                     </td>

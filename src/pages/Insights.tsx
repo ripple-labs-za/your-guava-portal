@@ -26,11 +26,10 @@ import {
   Archive,
   Trash2,
   Edit3,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { Link } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import api, { authenticatedFetch } from '@/lib/api'
@@ -41,7 +40,6 @@ import { cn } from '@/lib/utils'
 import { getInsightChatStorageKeys, readScopedStorage, writeScopedStorage } from '@/lib/chatStorage'
 import { CHAT_MESSAGE_MAX_CHARS, trailingChatWindow } from '@/lib/chatWindow'
 import { useAuth } from '@/hooks/useAuth'
-import guavaIcon from '@/assets/guava-icon.png'
 interface Insight {
   id: string
   text: string
@@ -248,14 +246,14 @@ function createChatRequestKey() {
 function InsightCard({ insight, index }: { insight: Insight; index: number }) {
   return (
     <div
-      className="border-b border-[#242424] last:border-0 py-4"
+      className="border-b border-border last:border-0 py-4"
       style={{ animationDelay: `${index * 80}ms` }}
     >
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-guava-green/10">
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center">
           <Sparkles className="h-4 w-4 text-guava-green" />
         </div>
-        <p className="min-w-0 text-[#D0D0D0] text-sm leading-relaxed">{insight.text}</p>
+        <p className="min-w-0 text-text text-sm leading-relaxed">{insight.text}</p>
       </div>
     </div>
   )
@@ -263,7 +261,7 @@ function InsightCard({ insight, index }: { insight: Insight; index: number }) {
 
 function InsightSkeleton() {
   return (
-    <div className="py-4 border-b border-[#242424] last:border-0 flex gap-3">
+    <div className="py-4 border-b border-border last:border-0 flex gap-3">
       <Skeleton className="w-8 h-8 rounded-lg shrink-0" />
       <div className="flex-1 space-y-2">
         <Skeleton className="h-4 w-16 rounded-full" />
@@ -316,7 +314,7 @@ function renderMarkdownTableRow(line: string, index: number, isHeader: boolean) 
       key={index}
       className={cn(
         'grid overflow-hidden border-x border-b border-border first:rounded-t-lg last:rounded-b-lg',
-        isHeader && 'border-t bg-[#202020] text-text'
+        isHeader && 'border-t bg-surface-2 text-text'
       )}
       style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}
     >
@@ -325,7 +323,7 @@ function renderMarkdownTableRow(line: string, index: number, isHeader: boolean) 
           key={`${index}-${cellIndex}`}
           className={cn(
             'px-3 py-2 text-xs border-r border-border last:border-r-0',
-            isHeader ? 'font-semibold text-text' : 'text-[#D8D8D8]'
+            isHeader ? 'font-semibold text-text' : 'text-text'
           )}
         >
           {renderInlineMarkdown(cell)}
@@ -342,7 +340,7 @@ function renderMarkdownTableRow(line: string, index: number, isHeader: boolean) 
 const MarkdownLite = memo(function MarkdownLite({ text, streaming = false }: { text: string; streaming?: boolean }) {
   const lines = useMemo(() => text.split('\n'), [text])
   return (
-    <div className="space-y-3 text-[15px] leading-7 text-[#E4E4E4]">
+    <div className="space-y-3 text-[15px] leading-7 text-text">
       {lines.map((rawLine, index) => {
         const line = rawLine.trim()
         const isFirstContent = lines.slice(0, index).every((previousLine) => !previousLine.trim())
@@ -420,7 +418,7 @@ function ChatFailureNotice({ failure, onRetry }: { failure: ChatFailure; onRetry
   }
 
   return (
-    <div className="mt-4 max-w-2xl rounded-lg border border-red-900/30 bg-red-900/10 px-3.5 py-3 text-sm text-red-400">
+    <div className="mt-4 max-w-2xl rounded-lg border border-danger/30 bg-danger/10 px-3.5 py-3 text-sm text-danger">
       <div className="flex items-start gap-2.5">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
         <div className="min-w-0 space-y-1">
@@ -483,7 +481,7 @@ const MessageRow = memo(function MessageRow({
 
   return (
     <div ref={setNode} data-message-role="user" className="flex justify-end py-4">
-      <div className="max-w-[88%] rounded-2xl rounded-tr-md bg-guava-green-strong px-4 py-3 text-white shadow-lg shadow-black/15 sm:max-w-[72%]">
+      <div className="max-w-[88%] rounded-2xl rounded-tr-md bg-guava-green-strong px-4 py-3 text-white shadow-black/15 sm:max-w-[72%]">
         <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
       </div>
     </div>
@@ -520,7 +518,7 @@ const ChatComposer = memo(function ChatComposer({
     >
       <form
         className={cn(
-          'rounded-2xl border border-[#303030] bg-[#151515]/95 shadow-2xl shadow-black/30 backdrop-blur',
+          'rounded-2xl border border-border bg-surface-2/95 shadow-black/30 backdrop-blur',
           // The textarea clears its own outline, so focus has to be visible on
           // the shell that surrounds it or a keyboard user cannot see where
           // they are in the composer.
@@ -545,13 +543,13 @@ const ChatComposer = memo(function ChatComposer({
           aria-label="Ask a question about your cafe data"
           placeholder={floating ? 'Write a message...' : 'How can I help with your cafe today?'}
           className={cn(
-            'w-full resize-none border-0 bg-transparent px-2 py-2 text-text placeholder:text-[#9E9E9E]',
+            'w-full resize-none border-0 bg-transparent px-2 py-2 text-text placeholder:text-muted',
             'focus-visible:outline-none',
             floating ? 'min-h-12 text-sm' : 'min-h-20 text-base'
           )}
         />
         <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
-          <span className="text-xs text-[#9E9E9E]">
+          <span className="text-xs text-muted">
             {CHAT_CREDIT_COST} credits per answer
             {creditsRemaining != null ? ` · ${creditsRemaining} remaining` : ''}
           </span>
@@ -589,7 +587,7 @@ const ChatComposer = memo(function ChatComposer({
 // takes the warning tone the price-mismatch pill already uses (menuItemDisplay.tsx), not the brand green of success.
 const NOTICE_TONE_CLASS = {
   info: 'border-guava-green/25 bg-guava-green/10 text-guava-green',
-  warning: 'border-amber-500/25 bg-amber-500/10 text-amber-300',
+  warning: 'border-guava-yellow/25 bg-guava-yellow/10 text-guava-yellow',
 } as const
 
 function ChatHistoryPanel({
@@ -631,7 +629,7 @@ function ChatHistoryPanel({
         'group flex items-center gap-2 rounded-lg border px-2 py-2 transition-colors',
         chat._id === activeChatId
           ? 'border-guava-red/35 bg-guava-red/10'
-          : 'border-transparent hover:border-border hover:bg-[#202020]'
+          : 'border-transparent hover:border-border hover:bg-surface-2'
       )}
     >
       <button
@@ -643,7 +641,7 @@ function ChatHistoryPanel({
         title={isBusy ? 'Finish or stop the current answer before switching chats' : undefined}
       >
         <p className="truncate text-sm font-medium text-text">{chat.title}</p>
-        <p className="text-[11px] text-[#949494]">{timeAgo(chat.updatedAt)}</p>
+        <p className="text-xs text-muted">{timeAgo(chat.updatedAt)}</p>
       </button>
       {/* Naming the chat in each label matters most on Delete: there is no undo,
           and a dozen identical "Delete chat" buttons make a screen-reader user
@@ -652,7 +650,7 @@ function ChatHistoryPanel({
         <button
           type="button"
           onClick={() => onRenameChat(chat)}
-          className="rounded-md p-1.5 text-[#9E9E9E] hover:bg-border hover:text-text"
+          className="rounded-md p-1.5 text-muted hover:bg-border hover:text-text"
           aria-label={`Rename chat "${chat.title}"`}
         >
           <Edit3 className="h-3.5 w-3.5" />
@@ -660,7 +658,7 @@ function ChatHistoryPanel({
         <button
           type="button"
           onClick={() => onArchiveChat(chat, !chat.archived)}
-          className="rounded-md p-1.5 text-[#9E9E9E] hover:bg-border hover:text-text"
+          className="rounded-md p-1.5 text-muted hover:bg-border hover:text-text"
           aria-label={`${chat.archived ? 'Unarchive' : 'Archive'} chat "${chat.title}"`}
         >
           <Archive className="h-3.5 w-3.5" />
@@ -668,7 +666,7 @@ function ChatHistoryPanel({
         <button
           type="button"
           onClick={() => onDeleteChat(chat)}
-          className="rounded-md p-1.5 text-[#9E9E9E] hover:bg-border hover:text-guava-red-text"
+          className="rounded-md p-1.5 text-muted hover:bg-border hover:text-guava-red-text"
           aria-label={`Delete chat "${chat.title}"`}
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -705,19 +703,19 @@ function ChatHistoryPanel({
         )}
         {isLoading && <Skeleton className="h-10 w-full rounded-lg" />}
         {!isLoading && activeChats.length === 0 && archivedChats.length === 0 && (
-          <p className="rounded-lg border border-border px-3 py-3 text-sm text-[#9E9E9E]">
+          <p className="rounded-lg border border-border px-3 py-3 text-sm text-muted">
             Your saved chats will appear here.
           </p>
         )}
         {activeChats.length > 0 && (
           <div className="space-y-1.5">
-            <p className="px-1 text-[11px] font-medium uppercase tracking-wide text-[#949494]">Recent</p>
+            <p className="px-1 text-xs font-medium uppercase tracking-wide text-muted">Recent</p>
             {activeChats.map(renderChat)}
           </div>
         )}
         {archivedChats.length > 0 && (
           <div className="space-y-1.5">
-            <p className="px-1 text-[11px] font-medium uppercase tracking-wide text-[#949494]">Archived</p>
+            <p className="px-1 text-xs font-medium uppercase tracking-wide text-muted">Archived</p>
             {archivedChats.map(renderChat)}
           </div>
         )}
@@ -1836,24 +1834,10 @@ export default function Insights() {
           </div>
         }
       >
-        <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[minmax(0,1fr)_420px] 2xl:h-[calc(100vh-113px)] 2xl:min-h-0">
-          <Card className="relative flex min-h-140 flex-col overflow-hidden 2xl:h-full 2xl:min-h-0">
-            <CardHeader className="pb-3 border-b border-[#242424]">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <img src={guavaIcon} alt="" className="h-5 w-5 object-contain" />
-                    Ask Your Data
-                  </CardTitle>
-                  <CardDescription>
-                    Business context includes locations, forecasts, events, items, and recent transactions.
-                  </CardDescription>
-                </div>
-                <Badge variant="secondary" className="flex items-center gap-1.5">
-                  <img src={guavaIcon} alt="" className="h-3.5 w-3.5 object-contain" />
-                  Guava AI
-                </Badge>
-              </div>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px] xl:h-[calc(100dvh-140px)] 2xl:min-h-0">
+          <Card className="relative flex min-h-140 flex-col overflow-hidden xl:h-full xl:min-h-0">
+            <details className="border-b border-border px-5 open:pb-4">
+              <summary className="text-sm text-muted py-4 cursor-pointer">All locations · Data used for answers</summary>
               <div className="flex flex-wrap gap-3 pt-3" title={!shownContextStats && liveStatsFailed ? 'Counts unavailable' : undefined}>
                 <Stat icon={Database} label="Transactions (all your locations)" value={shownContextStats?.transactionCount?.toLocaleString('en-ZA') ?? '—'} />
                 <Stat icon={MapPin} label="Locations" value={shownContextStats?.locations?.toLocaleString('en-ZA') ?? '—'} />
@@ -1864,7 +1848,7 @@ export default function Insights() {
                   Analysis window: {shownContextStats.contextWindow}
                 </p>
               )}
-            </CardHeader>
+            </details>
 
             <CardContent className="flex min-h-0 flex-1 flex-col p-0">
               {/* Lifecycle only. Announcing every typewriter frame would flood
@@ -1878,10 +1862,10 @@ export default function Insights() {
                   <div className="mb-8 text-center">
                     <div className="mb-4 flex items-center justify-center gap-3">
                       <Sparkles className="h-7 w-7 text-guava-red-text" />
-                      <h2 className="text-3xl font-semibold text-text">Ask your business data</h2>
+                      <h2 className="text-2xl font-semibold text-text">Ask your business data</h2>
                     </div>
-                    <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#9E9E9E]">
-                      Query sales, prep, trading windows, locations, forecasts, and recent transactions.
+                    <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted">
+                      Ask about sales, busy hours or what to prepare.
                     </p>
                   </div>
                   <ChatComposer
@@ -1899,7 +1883,7 @@ export default function Insights() {
                         key={prompt}
                         type="button"
                         onClick={() => setInput(prompt)}
-                        className="text-xs text-muted hover:text-text border border-border hover:border-[#3A3A3A] rounded-lg px-2.5 py-1.5 transition-colors"
+                        className="text-xs text-muted hover:text-text border border-border hover:border-rule rounded-lg px-2.5 py-1.5 transition-colors"
                       >
                         {prompt}
                       </button>
@@ -1913,7 +1897,7 @@ export default function Insights() {
                       gradient lets content dissolve into the composer instead. */}
                   <div
                     aria-hidden
-                    className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-40 bg-gradient-to-t from-[#0F0F0F] via-[#0F0F0F]/85 to-transparent"
+                    className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-40 bg-gradient-to-t from-canvas via-canvas/85 to-transparent"
                   />
                   {/* role="log" plus a tab stop: without them the transcript was
                       neither announced nor scrollable without a mouse. */}
@@ -1941,7 +1925,7 @@ export default function Insights() {
                             key={prompt}
                             type="button"
                             onClick={() => setInput(prompt)}
-                            className="text-xs text-muted hover:text-text border border-border hover:border-[#3A3A3A] rounded-lg px-2.5 py-1.5 transition-colors"
+                            className="text-xs text-muted hover:text-text border border-border hover:border-rule rounded-lg px-2.5 py-1.5 transition-colors"
                           >
                             {prompt}
                           </button>
@@ -2039,7 +2023,7 @@ export default function Insights() {
 
                 {!isLoading && !hasData && !insightsError && (
                   <div className="flex flex-col items-center justify-center min-h-65 text-center">
-                    <div className="w-12 h-12 rounded-xl bg-[#111111] border border-border flex items-center justify-center mb-4">
+                    <div className="w-12 h-12 flex items-center justify-center mb-4">
                       <Sparkles className="w-6 h-6 text-muted" />
                     </div>
                     <h2 className="text-text text-base font-semibold mb-2">
@@ -2084,14 +2068,14 @@ export default function Insights() {
       {renameTarget && (
         <div
           ref={chatDialogRef}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="rename-chat-title"
         >
           <form
             onSubmit={confirmRenameChat}
-            className="w-full max-w-md rounded-2xl border border-border bg-[#151515] p-5 shadow-2xl shadow-black/40"
+            className="w-full max-w-md rounded-2xl border border-border bg-surface-2 p-5 shadow-black/40"
           >
             <div className="mb-4">
               <h2 id="rename-chat-title" className="text-lg font-semibold text-text">Rename chat</h2>
@@ -2100,7 +2084,7 @@ export default function Insights() {
             <input
               value={renameTitle}
               onChange={(event) => setRenameTitle(event.target.value)}
-              className="w-full rounded-xl border border-border bg-[#101010] px-3 py-2.5 text-sm text-text outline-none transition-colors placeholder:text-[#949494] focus:border-guava-green"
+              className="w-full rounded-xl border border-border bg-canvas px-3 py-2.5 text-sm text-text outline-none transition-colors placeholder:text-muted focus:border-guava-green"
               aria-label="Chat name"
             />
             <div className="mt-5 flex justify-end gap-2">
@@ -2125,14 +2109,14 @@ export default function Insights() {
       {deleteTarget && (
         <div
           ref={chatDialogRef}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-chat-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-border bg-[#151515] p-5 shadow-2xl shadow-black/40">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface-2 p-5 shadow-black/40">
             <div className="mb-5 flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-guava-red/12 text-guava-red-text">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center text-guava-red-text">
                 <Trash2 className="h-5 w-5" />
               </div>
               <div>

@@ -16,7 +16,7 @@ import {
   Pencil,
   Upload,
   Zap,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ModelLearningPanel } from '@/components/forecasts/ModelLearningPanel'
 import { EventEditForm } from '@/components/forecasts/EventEditForm'
@@ -113,7 +113,7 @@ function NoticeBanner({ notice, onDismiss }: { notice: Notice; onDismiss: () => 
             'flex items-start gap-2 rounded-lg border px-3.5 py-2.5 text-sm',
             notice.type === 'success'
               ? 'border-guava-green/20 bg-guava-green/10 text-guava-green'
-              : 'border-red-900/30 bg-red-900/10 text-red-400'
+              : 'border-danger/30 bg-danger/10 text-danger'
           )}
         >
           {notice.type === 'success' ? (
@@ -150,7 +150,7 @@ function ToggleRow({
   const id = useId()
   return (
     <label htmlFor={id} className={cn(
-      'flex items-center justify-between gap-3 rounded-lg border border-border bg-[#111111] px-3 py-2.5',
+      'flex items-center justify-between gap-3 rounded-lg border border-border bg-sheet px-3 py-2.5',
       disabled && 'opacity-55'
     )}>
       <span className="text-sm font-medium text-text">{label}</span>
@@ -297,7 +297,7 @@ function FactorRuleCard({
           </CardDescription>
         )}
         {unavailable && status?.reason && (
-          <p className="text-sm text-amber-300" data-factor-status={status.state}>
+          <p className="text-sm text-guava-yellow" data-factor-status={status.state}>
             {status.reason}. Forecasts leave this factor out until it is available.
           </p>
         )}
@@ -341,7 +341,7 @@ function FactorsAwaitingHistory({ reason }: { reason: string }) {
   return (
     <Card>
       <CardContent className="flex flex-col items-center py-10 text-center">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface-2">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center">
           <CalendarClock className="h-6 w-6 text-muted" />
         </div>
         <h2 className="text-base font-semibold text-text">Factors are waiting on trading history</h2>
@@ -694,16 +694,16 @@ export default function Factors() {
         <NoticeBanner notice={notice} onDismiss={() => { clearNoticeTimer(); setNotice(null) }} />
         {factorsLoadFailed && (
           <div
-            className="flex flex-col gap-3 rounded-lg border border-red-900/30 bg-red-900/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
             role="alert"
           >
-            <p className="text-sm text-red-300">Forecast factors could not be loaded. The figures below are unavailable.</p>
+            <p className="text-sm text-danger">Forecast factors could not be loaded. The figures below are unavailable.</p>
             <Button type="button" variant="outline" size="sm" onClick={load}>Try again</Button>
           </div>
         )}
         {supportingDataWarning && (
           <div
-            className="flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-200"
+            className="flex items-start gap-2 rounded-lg border border-guava-yellow/25 bg-guava-yellow/10 px-3.5 py-2.5 text-sm text-guava-yellow"
             role="status"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -863,7 +863,7 @@ export default function Factors() {
                   </p>
                 )}
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-[0.8fr_1.2fr]">
-                  <div className="rounded-lg border border-border bg-[#111111] p-4">
+                  <div className="rounded-lg border border-border bg-sheet p-4">
                     <p className="text-sm font-semibold text-text">Active factor mix</p>
                     <div className="mt-3 space-y-2">
                       {factorCounts.length === 0 ? (
@@ -887,7 +887,7 @@ export default function Factors() {
                   {/* W-12: one row per day that stacks at phone width (as Planning's day cards do) and lines up in
                       columns from md, so nothing is clipped and no sideways scroll is needed. */}
                   <div className="rounded-lg border border-border">
-                    <div aria-hidden="true" className="hidden grid-cols-[8rem_9rem_minmax(0,1fr)_minmax(0,1fr)] gap-3 bg-[#111111] px-3 py-2 text-left text-xs uppercase tracking-wide text-[#9E9E9E] md:grid">
+                    <div aria-hidden="true" className="hidden grid-cols-[8rem_9rem_minmax(0,1fr)_minmax(0,1fr)] gap-3 bg-sheet px-3 py-2 text-left text-xs uppercase tracking-wide text-muted md:grid">
                       <span>Day</span>
                       <span>Forecast</span>
                       <span>Signals</span>
@@ -906,7 +906,7 @@ export default function Factors() {
                               <p className="font-medium text-text">{fmtDate(forecastDateKey(forecast))}</p>
                               {/* R0 is only ever a real answer for a closed day. A day still building history has no figure. */}
                               <div className="text-muted">
-                                <span className="mr-2 text-xs text-[#9E9E9E] md:hidden">Forecast</span>
+                                <span className="mr-2 text-xs text-muted md:hidden">Forecast</span>
                                 {availability === 'awaiting_history' ? (
                                   <Badge variant="outline">Building history</Badge>
                                 ) : availability === 'closed' ? (
@@ -916,7 +916,7 @@ export default function Factors() {
                                 )}
                               </div>
                               <div className="min-w-0 text-muted">
-                                <span className="mr-2 text-xs text-[#9E9E9E] md:hidden">Signals</span>
+                                <span className="mr-2 text-xs text-muted md:hidden">Signals</span>
                                 {isWeatherAvailable(forecast.signals.weather)
                                   ? `${weatherTempLabel(forecast.signals.weather)} - ${forecast.signals.weather.condition}`
                                   : (
@@ -928,7 +928,7 @@ export default function Factors() {
                                   )}
                               </div>
                               <div className="min-w-0">
-                                <span className="mb-1 block text-xs text-[#9E9E9E] md:hidden">Active factors</span>
+                                <span className="mb-1 block text-xs text-muted md:hidden">Active factors</span>
                                 <div className="flex flex-wrap gap-1.5">
                                   {active.length === 0 ? (
                                     <span className="text-xs text-muted">None</span>
@@ -958,7 +958,7 @@ export default function Factors() {
             ) : tab === 'rules' && settings ? (
               <div className="space-y-5">
                 <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                  <FactorRuleCard title="Weather" icon={<CloudSun className="h-4 w-4 text-[#4A9ECC]" />} entitlement={entitlementFor('weather')} status={statusFor('weather')}>
+                  <FactorRuleCard title="Weather" icon={<CloudSun className="h-4 w-4 text-info" />} entitlement={entitlementFor('weather')} status={statusFor('weather')}>
                     <ToggleRow label="Weather enabled" checked={settings.weather.enabled} disabled={!canEditRule('weather')} onChange={(value) => updateBoolean('weather', 'enabled', value)} />
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <NumberField id="weather-hot" label="Hot day starts at" value={settings.weather.hotTemp} min={-10} max={45} suffix="C" disabled={!canEditRule('weather')} onChange={(value) => updateNumber('weather', 'hotTemp', value)} />
@@ -981,7 +981,7 @@ export default function Factors() {
                     </div>
                   </FactorRuleCard>
 
-                  <FactorRuleCard title="Load Shedding" icon={<Zap className="h-4 w-4 text-amber-300" />} entitlement={entitlementFor('loadShedding')} status={statusFor('loadShedding')}>
+                  <FactorRuleCard title="Load Shedding" icon={<Zap className="h-4 w-4 text-guava-yellow" />} entitlement={entitlementFor('loadShedding')} status={statusFor('loadShedding')}>
                     <ToggleRow label="Load shedding enabled" checked={settings.loadShedding.enabled} disabled={!canEditRule('loadShedding')} onChange={(value) => updateBoolean('loadShedding', 'enabled', value)} />
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                       <NumberField id="load-1-2" label="Stage 1-2" value={settings.loadShedding.stage1To2Pct} disabled={!canEditRule('loadShedding')} onChange={(value) => updateNumber('loadShedding', 'stage1To2Pct', value)} />
@@ -990,7 +990,7 @@ export default function Factors() {
                     </div>
                   </FactorRuleCard>
 
-                  <FactorRuleCard title="Events" icon={<Percent className="h-4 w-4 text-[#9B59B6]" />} entitlement={entitlementFor('events')}>
+                  <FactorRuleCard title="Events" icon={<Percent className="h-4 w-4 text-info" />} entitlement={entitlementFor('events')}>
                     <ToggleRow label="Event factors enabled" checked={settings.events.enabled} disabled={!canEditRule('events')} onChange={(value) => updateBoolean('events', 'enabled', value)} />
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <NumberField id="event-low" label="Low event" value={settings.events.lowPct} disabled={!canEditRule('events')} onChange={(value) => updateNumber('events', 'lowPct', value)} />
@@ -1006,7 +1006,7 @@ export default function Factors() {
                     </div>
                   </FactorRuleCard>
 
-                  <FactorRuleCard title="History & Learning" icon={<SlidersHorizontal className="h-4 w-4 text-[#4A9ECC]" />} entitlement={entitlementFor('learning')}>
+                  <FactorRuleCard title="History & Learning" icon={<SlidersHorizontal className="h-4 w-4 text-info" />} entitlement={entitlementFor('learning')}>
                     <ToggleRow label="Learning correction enabled" checked={settings.learning.enabled} disabled={!canEditRule('learning')} onChange={(value) => updateBoolean('learning', 'enabled', value)} />
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div className="space-y-1.5">
@@ -1054,7 +1054,7 @@ export default function Factors() {
                 <Card>
                   <CardHeader>
                     <div className="flex items-center gap-2">
-                      <CalendarPlus className="h-4 w-4 text-[#9B59B6]" />
+                      <CalendarPlus className="h-4 w-4 text-info" />
                       <CardTitle>Add Event</CardTitle>
                     </div>
                   </CardHeader>
@@ -1088,7 +1088,7 @@ export default function Factors() {
                                 !eventsUnlocked && 'cursor-not-allowed opacity-50',
                                 eventImpact === option.value
                                   ? 'border-guava-green/30 bg-guava-green/10 text-guava-green'
-                                  : 'border-border bg-[#111111] text-muted hover:border-[#3A3A3A]'
+                                  : 'border-border bg-sheet text-muted hover:border-rule'
                               )}
                             >
                               {option.label}
@@ -1145,7 +1145,7 @@ export default function Factors() {
                             <div
                               key={event._id}
                               className={cn(
-                                'flex items-center justify-between gap-3 rounded-lg border border-border bg-[#111111] px-3 py-2.5',
+                                'flex items-center justify-between gap-3 rounded-lg border border-border bg-sheet px-3 py-2.5',
                                 isPast && 'opacity-60'
                               )}
                             >
@@ -1249,7 +1249,7 @@ export default function Factors() {
                         tabIndex={0}
                       >
                         <table className="w-full min-w-[920px] text-sm">
-                          <thead className="bg-[#111111] text-left text-xs uppercase tracking-wide text-[#9E9E9E]">
+                          <thead className="bg-sheet text-left text-xs uppercase tracking-wide text-muted">
                             <tr>
                               <th className="px-3 py-2">Event</th>
                               <th className="px-3 py-2">Actual sales</th>
@@ -1278,7 +1278,7 @@ export default function Factors() {
                                 <td className="px-3 py-3">
                                   <span className={cn(
                                     'font-semibold',
-                                    effect.revenueImpactPct == null ? 'text-muted' : effect.revenueImpactPct >= 0 ? 'text-guava-green' : 'text-red-400'
+                                    effect.revenueImpactPct == null ? 'text-muted' : effect.revenueImpactPct >= 0 ? 'text-guava-green' : 'text-danger'
                                   )}>
                                     {effect.revenueImpactPct == null ? effect.actualTransactions === 0 ? 'No sales uploaded' : 'No comparable days' : fmtPct(effect.revenueImpactPct)}
                                   </span>
@@ -1288,7 +1288,7 @@ export default function Factors() {
                                 <td className="px-3 py-3">
                                   <span className={cn(
                                     'font-medium',
-                                    (effect.vsExpectedPct ?? 0) >= 0 ? 'text-guava-green' : 'text-amber-300'
+                                    (effect.vsExpectedPct ?? 0) >= 0 ? 'text-guava-green' : 'text-guava-yellow'
                                   )}>
                                     {fmtPct(effect.vsExpectedPct)}
                                   </span>

@@ -7,7 +7,7 @@ import {
   Clock,
   AlertTriangle,
   X,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -90,7 +90,7 @@ function AddShiftForm({ date, staffList, onSubmit, onCancel }: AddShiftFormProps
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-[#111111] border border-border rounded-lg p-3 mt-2 space-y-2">
+    <form onSubmit={handleSubmit} className="bg-sheet border border-border rounded-lg p-3 mt-2 space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-text text-xs font-medium">Add Shift</p>
         <button
@@ -108,7 +108,7 @@ function AddShiftForm({ date, staffList, onSubmit, onCancel }: AddShiftFormProps
           id={`shift-staff-${date}`}
           value={staffId}
           onChange={(e) => setStaffId(e.target.value)}
-          className="flex h-9 w-full rounded-lg border border-[#333333] bg-[#111111] px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
+          className="flex h-9 w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
         >
           <option value="">Select staff</option>
           {staffList.filter((s) => s.isActive).map((s) => (
@@ -133,7 +133,7 @@ function AddShiftForm({ date, staffList, onSubmit, onCancel }: AddShiftFormProps
         <Input id={`shift-notes-${date}`} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Any notes..." />
       </div>
       {formError && (
-        <p role="alert" className="text-[10px] leading-4 text-red-400">
+        <p role="alert" className="text-xs leading-4 text-danger">
           {formError}
         </p>
       )}
@@ -148,7 +148,7 @@ function AddShiftForm({ date, staffList, onSubmit, onCancel }: AddShiftFormProps
 
 function ShiftCard({ shift }: { shift: Shift }) {
   return (
-    <div className="bg-[#111111] border border-border rounded-lg p-2.5 mb-1.5">
+    <div className="bg-sheet border border-border rounded-lg p-2.5 mb-1.5">
       <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
         <span className="min-w-0 text-text text-xs font-medium wrap-break-word">{getStaffName(shift.staffId)}</span>
         <Badge
@@ -160,13 +160,13 @@ function ShiftCard({ shift }: { shift: Shift }) {
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-muted">
         <Clock className="w-3 h-3 shrink-0" />
-        <span className="text-[10px]">
+        <span className="text-xs">
           {shift.startTime} — {shift.endTime}{shift.endsNextDay ? ' (next day)' : ''}
         </span>
-        <span className="text-[10px] text-muted ml-auto">{shift.hoursWorked}h</span>
+        <span className="text-xs text-muted ml-auto">{shift.hoursWorked}h</span>
       </div>
       {shift.notes && (
-        <p className="text-[10px] text-muted mt-1 wrap-break-word">{shift.notes}</p>
+        <p className="text-xs text-muted mt-1 wrap-break-word">{shift.notes}</p>
       )}
     </div>
   )
@@ -217,7 +217,7 @@ function StaffSidebar({
               return (
                 <div
                   key={staff._id}
-                  className="flex items-center justify-between py-1.5 border-b border-[#1F1F1F] last:border-0"
+                  className="flex items-center justify-between py-1.5 border-b border-border last:border-0"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-text text-xs font-medium truncate">{staff.name}</span>
@@ -370,7 +370,7 @@ export default function Roster() {
                   <p className={cn('text-xs font-bold', isToday ? 'text-guava-red-text' : 'text-text')}>
                     {dayLabel}
                   </p>
-                  <p className="text-[10px] text-muted">{formatDateShort(dayDate)}</p>
+                  <p className="text-xs text-muted">{formatDateShort(dayDate)}</p>
                 </div>
 
                 {/* Shifts */}
@@ -386,7 +386,7 @@ export default function Roster() {
                         <ShiftCard key={shift._id} shift={shift} />
                       ))}
                       {dayShifts.length === 0 && (
-                        <p className="text-[10px] text-muted text-center py-4">No shifts</p>
+                        <p className="text-xs text-muted text-center py-4">No shifts</p>
                       )}
 
                       {/* Add Shift */}
@@ -401,7 +401,7 @@ export default function Roster() {
                         <button
                           aria-label={`Add Shift on ${dayLabel} ${formatDateShort(dayDate)}`}
                           onClick={() => setAddingDay(dateStr)}
-                          className="w-full flex items-center justify-center gap-1 text-[10px] text-muted hover:text-guava-green py-1.5 mt-1 rounded border border-dashed border-border hover:border-guava-green/30 transition-colors"
+                          className="w-full flex items-center justify-center gap-1 text-xs text-muted hover:text-guava-green py-1.5 mt-1 rounded border border-dashed border-border hover:border-guava-green/30 transition-colors"
                         >
                           <Plus className="w-3 h-3" />
                           Add Shift

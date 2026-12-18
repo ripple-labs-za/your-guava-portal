@@ -1,4 +1,4 @@
-import { Cloud, Zap, Calendar, Banknote, Megaphone, Sparkles, Clock, Scale } from 'lucide-react'
+import { Cloud, Zap, Calendar, Banknote, Megaphone, Sparkles, Clock, Scale } from '@/components/ui/glyphs'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Forecast } from '@/types'
@@ -63,8 +63,8 @@ export function ModifierBreakdown({ forecast, basis }: Props) {
   return (
     <div className="space-y-2">
       {basis && (
-        <div className="rounded-lg border border-border bg-[#111111] px-3 py-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Built from</p>
+        <div className="rounded-lg border border-border bg-sheet px-3 py-2.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">Built from</p>
           <p className="mt-1 text-xs text-text">{basis}</p>
         </div>
       )}
@@ -97,7 +97,7 @@ export function ModifierBreakdown({ forecast, basis }: Props) {
 
       {limited.length > 0 && (
         <div className="flex items-start gap-3 py-1.5" data-factor-limit>
-          <span className="text-amber-300"><Scale className="w-3.5 h-3.5" /></span>
+          <span className="text-guava-yellow"><Scale className="w-3.5 h-3.5" /></span>
           <span className="text-xs font-medium w-24 shrink-0 text-text">Combined factor limit</span>
           <span className="min-w-0 break-words text-xs text-muted">
             Held on {limited.length} {limited.length === 1 ? 'item' : 'items'} so stacked factors stay within x0.5 to x1.6
@@ -115,7 +115,7 @@ export function ModifierBreakdown({ forecast, basis }: Props) {
       {unavailable.map((factor) => {
         const fix = signalFix(factor.reason)
         return (
-          <p key={factor.key} className="flex flex-wrap items-center gap-x-1.5 text-xs text-amber-300" data-factor-state="unavailable">
+          <p key={factor.key} className="flex flex-wrap items-center gap-x-1.5 text-xs text-guava-yellow" data-factor-state="unavailable">
             <span className="font-medium">{factor.label}:</span>
             <span>{factor.detail}. Left out of this forecast.</span>
             {fix && (

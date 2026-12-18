@@ -9,7 +9,7 @@ import {
   Trash2,
   MessageSquarePlus,
   User as UserIcon,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -90,9 +90,9 @@ const FILTERS: { value: 'all' | ImprovementStatus; label: string }[] = [
 ]
 
 const TEXTAREA_CLASS =
-  'flex w-full rounded-lg border border-[#333333] bg-[#111111] px-3 py-2 text-sm text-text placeholder:text-muted scheme-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red resize-y'
+  'flex w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red resize-y'
 const SELECT_CLASS =
-  'flex h-9 w-full rounded-lg border border-[#333333] bg-[#111111] px-3 py-2 text-sm text-text scheme-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red'
+  'flex h-9 w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red'
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -106,7 +106,7 @@ function TypeChip({ type }: { type: ImprovementType }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold',
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
         isFix ? 'bg-guava-red/15 text-guava-red-text' : 'bg-guava-green/15 text-guava-green'
       )}
     >
@@ -184,7 +184,7 @@ function LogForm({ onSubmit, onCancel, draftScope }: LogFormProps) {
             <Label id="imp-type-label" className="text-xs text-muted">
               What are you logging?
             </Label>
-            <div className="mt-1.5 inline-flex rounded-lg border border-border bg-[#111111] p-0.5">
+            <div className="mt-1.5 inline-flex rounded-lg border border-border bg-sheet p-0.5">
               {(['improvement', 'fix'] as ImprovementType[]).map((value) => {
                 const active = type === value
                 const Icon = value === 'fix' ? Wrench : Lightbulb
@@ -292,7 +292,7 @@ function LogForm({ onSubmit, onCancel, draftScope }: LogFormProps) {
             />
           </div>
 
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {error && <p className="text-xs text-danger">{error}</p>}
 
           <div className="flex items-center justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
@@ -354,13 +354,13 @@ function TicketCard({ ticket, canManage, onStatusChange, onDelete }: TicketCardP
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs text-muted">#{ticket.ticketNumber}</span>
               <TypeChip type={ticket.type} />
-              <Badge variant={STATUS_BADGE[ticket.status]} className="text-[10px]">
+              <Badge variant={STATUS_BADGE[ticket.status]} className="text-xs">
                 {STATUS_LABELS[ticket.status]}
               </Badge>
             </div>
             <h3 className="text-sm font-semibold text-text">{ticket.title}</h3>
           </div>
-          <Badge variant={PRIORITY_BADGE[ticket.priority]} className="shrink-0 text-[10px] capitalize">
+          <Badge variant={PRIORITY_BADGE[ticket.priority]} className="shrink-0 text-xs capitalize">
             {ticket.priority}
           </Badge>
         </div>
@@ -369,13 +369,13 @@ function TicketCard({ ticket, canManage, onStatusChange, onDelete }: TicketCardP
 
         {ticket.desiredOutcome && (
           <div className="mt-3 rounded-lg border border-border bg-surface px-3 py-2">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted">Desired outcome</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-muted">Desired outcome</p>
             <p className="mt-0.5 whitespace-pre-wrap text-xs text-muted">{ticket.desiredOutcome}</p>
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
-          <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] text-muted">{AREA_LABELS[ticket.area]}</span>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          <span className="rounded bg-surface-2 px-1.5 py-0.5 text-xs text-muted">{AREA_LABELS[ticket.area]}</span>
           <span className="inline-flex items-center gap-1">
             <UserIcon className="h-3 w-3" />
             {reporter}
@@ -386,7 +386,7 @@ function TicketCard({ ticket, canManage, onStatusChange, onDelete }: TicketCardP
         {canManage && (
           <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3">
             <div className="flex items-center gap-2">
-              <Label htmlFor={`status-${ticket._id}`} className="text-[10px] text-muted">
+              <Label htmlFor={`status-${ticket._id}`} className="text-xs text-muted">
                 Status
               </Label>
               <select
@@ -394,7 +394,7 @@ function TicketCard({ ticket, canManage, onStatusChange, onDelete }: TicketCardP
                 value={ticket.status}
                 disabled={busy}
                 onChange={(e) => handleStatus(e.target.value as ImprovementStatus)}
-                className="h-7 rounded-md border border-[#333333] bg-[#111111] px-2 text-xs text-text scheme-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red disabled:opacity-50"
+                className="h-7 rounded-md border border-rule bg-sheet px-2 text-xs text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red disabled:opacity-50"
                 aria-label={`Status for ticket ${ticket.ticketNumber}`}
               >
                 {STATUS_OPTIONS.map((s) => (
@@ -407,7 +407,7 @@ function TicketCard({ ticket, canManage, onStatusChange, onDelete }: TicketCardP
 
             {confirmingDelete ? (
               <div className="flex items-center gap-1.5" role="group" aria-label={`Confirm deleting ticket ${ticket.ticketNumber}`}>
-                <span className="text-[11px] text-muted">Delete?</span>
+                <span className="text-xs text-muted">Delete?</span>
                 <Button variant="destructive" size="sm" className="h-7" onClick={handleDelete} disabled={busy}>
                   Yes
                 </Button>
@@ -419,7 +419,7 @@ function TicketCard({ ticket, canManage, onStatusChange, onDelete }: TicketCardP
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 text-muted hover:text-red-400"
+                className="h-7 w-7 text-muted hover:text-danger"
                 onClick={() => setConfirmingDelete(true)}
                 aria-label={`Delete ticket ${ticket.ticketNumber}`}
               >
@@ -615,7 +615,7 @@ export default function Improvements() {
                 'mb-4 flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm',
                 toast.type === 'success'
                   ? 'border-guava-green/20 bg-guava-green/10 text-guava-green'
-                  : 'border-red-900/30 bg-red-900/10 text-red-400'
+                  : 'border-danger/30 bg-danger/10 text-danger'
               )}
             >
               {toast.type === 'success' ? (
@@ -661,7 +661,7 @@ export default function Improvements() {
                   'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors',
                   active
                     ? 'border-guava-red/30 bg-guava-red/10 font-semibold text-guava-red-text'
-                    : 'border-border font-medium text-muted hover:border-[#3A3A3A] hover:text-text'
+                    : 'border-border font-medium text-muted hover:border-rule hover:text-text'
                 )}
               >
                 {f.label}
@@ -687,8 +687,8 @@ export default function Improvements() {
             </div>
           ) : showLoadError ? (
             <div className="flex flex-col items-center justify-center min-h-75 text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-red-900/30 bg-red-900/10">
-                <AlertCircle className="h-7 w-7 text-red-400" />
+              <div className="mb-4 flex h-14 w-14 items-center justify-center">
+                <AlertCircle className="h-7 w-7 text-danger" />
               </div>
               <h2 className="mb-2 text-lg font-semibold text-text">Couldn't load improvements</h2>
               <p className="mb-6 max-w-xs text-sm text-muted">Something went wrong fetching the board.</p>
@@ -727,7 +727,7 @@ export default function Improvements() {
             </>
           ) : (
             <div className="flex flex-col items-center justify-center min-h-75 text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-surface">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center">
                 <Lightbulb className="h-7 w-7 text-muted" />
               </div>
               <h2 className="mb-2 text-lg font-semibold text-text">

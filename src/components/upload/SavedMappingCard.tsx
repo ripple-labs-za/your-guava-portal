@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Columns3, Loader2 } from 'lucide-react'
+import { Columns3, Loader2 } from '@/components/ui/glyphs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import api from '@/lib/api'

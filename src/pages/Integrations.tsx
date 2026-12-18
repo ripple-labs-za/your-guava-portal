@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { CheckCircle, AlertCircle, RefreshCw, Unplug, Plug } from 'lucide-react'
+import { CheckCircle, AlertCircle, RefreshCw, Unplug, Plug } from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -51,10 +51,10 @@ const PROVIDER_CONFIG: Record<
   xero: {
     name: 'Xero',
     description: 'Push daily sales summaries directly into your Xero accounting books.',
-    accentColor: 'text-[#13B5EA]',
-    accentBg: 'bg-[#13B5EA]/10',
-    accentHoverBg: 'hover:bg-[#13B5EA]/15',
-    accentBorder: 'border-[#13B5EA]/25',
+    accentColor: 'text-info',
+    accentBg: 'bg-info/10',
+    accentHoverBg: 'hover:bg-info/15',
+    accentBorder: 'border-info/25',
     comingSoon: true,
     bullets: [
       'Automatic bank transaction entries per sales period',
@@ -65,10 +65,10 @@ const PROVIDER_CONFIG: Record<
   quickbooks: {
     name: 'QuickBooks',
     description: 'Sync sales totals and tax breakdowns with your QuickBooks Online company.',
-    accentColor: 'text-[#2CA01C]',
-    accentBg: 'bg-[#2CA01C]/10',
-    accentHoverBg: 'hover:bg-[#2CA01C]/15',
-    accentBorder: 'border-[#2CA01C]/25',
+    accentColor: 'text-guava-green',
+    accentBg: 'bg-guava-green-strong/10',
+    accentHoverBg: 'hover:bg-guava-green-strong/15',
+    accentBorder: 'border-guava-green/25',
     comingSoon: true,
     bullets: [
       'Map sales to QuickBooks income accounts automatically',
@@ -79,10 +79,10 @@ const PROVIDER_CONFIG: Record<
   sage: {
     name: 'Sage Accounting',
     description: 'Post sales summaries to Sage Accounting for seamless bookkeeping.',
-    accentColor: 'text-[#00C853]',
-    accentBg: 'bg-[#00C853]/10',
-    accentHoverBg: 'hover:bg-[#00C853]/15',
-    accentBorder: 'border-[#00C853]/25',
+    accentColor: 'text-guava-green',
+    accentBg: 'bg-guava-green-strong/10',
+    accentHoverBg: 'hover:bg-guava-green-strong/15',
+    accentBorder: 'border-guava-green/25',
     comingSoon: true,
     bullets: [
       'Create journal entries from your daily revenue totals',
@@ -135,8 +135,8 @@ function StatusPill({
 }) {
   if (comingSoon) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-200">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-300" />
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-guava-yellow/25 bg-guava-yellow/10 px-2.5 py-0.5 text-xs font-medium text-guava-yellow">
+        <span className="w-1.5 h-1.5 rounded-full bg-guava-yellow" />
         Coming soon
       </span>
     )
@@ -144,16 +144,16 @@ function StatusPill({
 
   if (!connected) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3A3A3A] bg-border px-2.5 py-0.5 text-xs font-medium text-muted">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#555555]" />
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-border px-2.5 py-0.5 text-xs font-medium text-muted">
+        <span className="w-1.5 h-1.5 rounded-full bg-surface-2" />
         Not connected
       </span>
     )
   }
   if (syncStatus === 'failed') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-xs font-medium text-red-400">
-        <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/30 bg-danger/10 px-2.5 py-0.5 text-xs font-medium text-danger">
+        <span className="w-1.5 h-1.5 rounded-full bg-guava-red" />
         Sync failed
       </span>
     )
@@ -178,15 +178,15 @@ function ConfirmDialog({
   onCancel: () => void
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-sm rounded-xl bg-surface border border-border p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4">
+      <div className="w-full max-w-sm rounded-xl bg-surface border border-border p-6">
         <div className="flex items-start gap-3 mb-4">
-          <div className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center shrink-0">
-            <Unplug className="w-4 h-4 text-red-400" />
+          <div className="w-8 h-8 flex items-center justify-center shrink-0">
+            <Unplug className="w-4 h-4 text-danger" />
           </div>
           <div>
             <p className="text-text font-semibold text-sm">Disconnect {provider}?</p>
-            <p className="text-[#9E9E9E] text-sm mt-1">
+            <p className="text-muted text-sm mt-1">
               You'll need to reconnect to sync sales data.
             </p>
           </div>
@@ -197,7 +197,7 @@ function ConfirmDialog({
           </Button>
           <Button
             size="sm"
-            className="bg-red-600 hover:bg-red-700 text-white rounded-lg"
+            className="bg-guava-red hover:bg-guava-red text-white rounded-lg"
             onClick={onConfirm}
           >
             Disconnect
@@ -269,7 +269,7 @@ function ProviderCard({
 
       <div
         className={cn(
-          'flex flex-col rounded-xl border bg-[#111111] p-5 gap-4',
+          'flex flex-col rounded-xl border bg-sheet p-5 gap-4',
           state.connected ? cfg.accentBorder : 'border-border'
         )}
       >
@@ -287,7 +287,7 @@ function ProviderCard({
               </div>
               <h3 className={cn('text-base font-semibold', cfg.accentColor)}>{cfg.name}</h3>
             </div>
-            <p className="text-[#9E9E9E] text-sm leading-relaxed">{cfg.description}</p>
+            <p className="text-muted text-sm leading-relaxed">{cfg.description}</p>
           </div>
           <StatusPill connected={state.connected} syncStatus={state.lastSyncStatus} comingSoon={cfg.comingSoon} />
         </div>
@@ -297,7 +297,7 @@ function ProviderCard({
           <div className="space-y-3">
             <ul className="space-y-1.5">
               {cfg.bullets.map((bullet) => (
-                <li key={bullet} className="flex items-start gap-2 text-sm text-[#949494]">
+                <li key={bullet} className="flex items-start gap-2 text-sm text-muted">
                   <span className={cn('mt-0.5 text-base leading-none', cfg.accentColor)}>•</span>
                   <span>{bullet}</span>
                 </li>
@@ -316,7 +316,7 @@ function ProviderCard({
         ) : state.connected ? (
           <div className="space-y-3">
             {/* Meta info */}
-            <div className="rounded-lg bg-[#0F0F0F] border border-[#1E1E1E] px-3 py-2.5 text-xs space-y-1.5">
+            <div className="rounded-lg bg-canvas border border-border px-3 py-2.5 text-xs space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted">Connected since</span>
                 <span className="text-muted">{formatDate(state.connectedAt)}</span>
@@ -333,14 +333,14 @@ function ProviderCard({
                       <CheckCircle className="w-3 h-3" /> Success
                     </span>
                   ) : (
-                    <span className="text-red-400 flex items-center gap-1">
+                    <span className="text-danger flex items-center gap-1">
                       <AlertCircle className="w-3 h-3" /> Failed
                     </span>
                   )}
                 </div>
               )}
               {state.lastSyncStatus === 'failed' && state.lastSyncError && (
-                <p className="text-red-400 text-[11px] pt-0.5 border-t border-border">
+                <p className="text-danger text-xs pt-0.5 border-t border-border">
                   {state.lastSyncError}
                 </p>
               )}
@@ -361,13 +361,13 @@ function ProviderCard({
               </div>
             )}
             {syncResult && !syncResult.success && (
-              <div className="flex items-center gap-2 rounded-lg bg-red-500/10 border border-red-500/20 px-3 py-2 text-xs text-red-400">
+              <div className="flex items-center gap-2 rounded-lg bg-danger/10 border border-danger/20 px-3 py-2 text-xs text-danger">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>{syncResult.message || 'Sync did not complete.'}</span>
               </div>
             )}
             {syncError && (
-              <div className="flex items-center gap-2 rounded-lg bg-red-500/10 border border-red-500/20 px-3 py-2 text-xs text-red-400">
+              <div className="flex items-center gap-2 rounded-lg bg-danger/10 border border-danger/20 px-3 py-2 text-xs text-danger">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>{syncError}</span>
               </div>
@@ -377,7 +377,7 @@ function ProviderCard({
             <div className="flex items-center gap-2 pt-1">
               <Button
                 size="sm"
-                className="bg-guava-green-strong hover:bg-[#35722A] text-white rounded-lg gap-1.5"
+                className="bg-action hover:opacity-90 text-on-action rounded-lg gap-1.5"
                 onClick={handleSync}
                 disabled={syncing || disconnecting}
               >
@@ -387,7 +387,7 @@ function ProviderCard({
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-lg text-muted hover:text-red-400 hover:border-red-500/40"
+                className="rounded-lg text-muted hover:text-danger hover:border-danger/40"
                 onClick={() => setShowConfirm(true)}
                 disabled={syncing || disconnecting}
               >
@@ -401,7 +401,7 @@ function ProviderCard({
             {/* What this enables */}
             <ul className="space-y-1.5">
               {cfg.bullets.map((bullet) => (
-                <li key={bullet} className="flex items-start gap-2 text-sm text-[#949494]">
+                <li key={bullet} className="flex items-start gap-2 text-sm text-muted">
                   <span className={cn('mt-0.5 text-base leading-none', cfg.accentColor)}>•</span>
                   <span>{bullet}</span>
                 </li>
@@ -466,12 +466,12 @@ export default function Integrations() {
       <div className="space-y-6">
         {/* Page intro */}
         <div className="space-y-3">
-          <p className="text-[#9E9E9E] text-sm mt-1">
+          <p className="text-muted text-sm mt-1">
             Connect your accounting software to push sales summaries automatically.
           </p>
           {/* Stated once for the page rather than repeated identically inside
               every provider card, which read as three separate warnings. */}
-          <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 px-3 py-2 text-xs leading-relaxed text-amber-100/90">
+          <div className="rounded-lg border border-guava-yellow/15 bg-guava-yellow/5 px-3 py-2 text-xs leading-relaxed text-guava-yellow/90">
             Accounting integrations are planned after the MVP — none of these connections are live yet.
             Your sales data continues to import through Data Health in the meantime.
           </div>
@@ -480,7 +480,7 @@ export default function Integrations() {
         {loadError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+            className="flex items-start gap-2 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{loadError}</span>
@@ -493,7 +493,7 @@ export default function Integrations() {
             {(['xero', 'quickbooks', 'sage'] as Provider[]).map((p) => (
               <div
                 key={p}
-                className="rounded-xl border border-border bg-[#111111] p-5 h-48 animate-[skeleton-shimmer_1.5s_ease-in-out_infinite]"
+                className="rounded-xl border border-border bg-sheet p-5 h-48 animate-[skeleton-shimmer_1.5s_ease-in-out_infinite]"
               />
             ))}
           </div>

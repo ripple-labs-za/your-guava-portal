@@ -25,7 +25,7 @@ describe('Badge', () => {
   it('renders with destructive variant', () => {
     render(<Badge variant="destructive">Error</Badge>)
     const badge = screen.getByText('Error')
-    expect(badge.className).toContain('bg-red-900/30')
+    expect(badge.className).toContain('text-danger')
   })
 
   it('renders with outline variant', () => {

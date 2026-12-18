@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, type DragEvent, type ChangeEvent } from 'react'
-import { Upload, CheckCircle, AlertCircle, Clock, TrendingUp, LoaderCircle, ArrowRight } from 'lucide-react'
+import { Upload, CheckCircle, AlertCircle, Clock, TrendingUp, LoaderCircle, ArrowRight } from '@/components/ui/glyphs'
 import { Link } from 'react-router'
 import { ColumnMappingWizard } from '@/components/upload/ColumnMappingWizard'
 import { UploadHistoryCard, isDuplicateUploadMessage } from '@/components/upload/UploadHistoryCard'
@@ -139,17 +139,17 @@ function ProcessingOverlay({
   }, [])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4 backdrop-blur-sm">
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="import-progress-title"
         tabIndex={-1}
-        className="w-full max-w-lg rounded-xl border border-border bg-surface p-6 shadow-2xl"
+        className="w-full max-w-lg rounded-xl border border-border bg-surface p-6"
       >
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-guava-red/10">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center">
             <LoaderCircle className="h-5 w-5 animate-spin text-guava-red-text" />
           </div>
           <div className="min-w-0 flex-1" aria-live="polite">
@@ -271,7 +271,7 @@ function DataStatusCard({
   const todayCount = coverageMap.get(today) ?? 0
 
   const daysSince = status?.daysSinceLatest ?? null
-  let pillColor = 'bg-red-500/20 text-red-400 border-red-500/30'
+  let pillColor = 'bg-danger/20 text-danger border-danger/30'
   let statusLabel = 'No data uploaded yet'
   let statusSubtitle = 'Upload your first sales CSV or XLSX to get started.'
   let statusAction: string | null = null
@@ -284,10 +284,10 @@ function DataStatusCard({
       pillColor = 'bg-guava-green-surface text-guava-green border-guava-green/30'
       statusLabel = 'Data is up to date'
     } else if (daysSince !== null && daysSince <= 7) {
-      pillColor = 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+      pillColor = 'bg-guava-yellow/20 text-guava-yellow border-guava-yellow/30'
       statusLabel = `Data is ${daysSince} day${daysSince === 1 ? '' : 's'} behind`
     } else {
-      pillColor = 'bg-red-500/20 text-red-400 border-red-500/30'
+      pillColor = 'bg-danger/20 text-danger border-danger/30'
       statusLabel = daysSince !== null ? `Data is ${daysSince} days behind` : 'Data status unknown'
     }
 
@@ -316,31 +316,31 @@ function DataStatusCard({
           <TrendingUp className="w-4 h-4 text-guava-red-text" />
           <CardTitle>Data Status</CardTitle>
         </div>
-        <CardDescription>How fresh is your uploaded transaction data?</CardDescription>
+
       </CardHeader>
       <CardContent>
         {loading ? (
           <div className="flex items-center gap-2 text-muted text-sm py-2">
-            <div className="w-4 h-4 border-2 border-[#555555]/30 border-t-[#555555] rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-rule/30 border-t-rule rounded-full animate-spin" />
             Checking data status…
           </div>
         ) : error ? (
           <div className="flex flex-col items-start gap-3 py-2" role="alert">
             <div>
-              <p className="text-sm font-medium text-red-300">Data status is unavailable</p>
+              <p className="text-sm font-medium text-danger">Data status is unavailable</p>
               <p className="mt-1 text-xs text-muted">Guava could not verify freshness. Your uploaded data has not been removed.</p>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>Try again</Button>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4">
             {/* Left: status */}
             <div className="min-w-0 flex-1 basis-64">
-              <div className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium mb-2', pillColor)}>
+              <div className={cn('inline-flex items-center gap-1.5 text-sm font-semibold mb-2', pillColor.split(' ').find(cls => cls.startsWith('text-')))}>
                 <span className="w-1.5 h-1.5 rounded-full bg-current" />
                 {statusLabel}
               </div>
-              <p className="text-[#9E9E9E] text-sm break-words">{statusSubtitle}</p>
+              <p className="text-muted text-sm break-words">{statusSubtitle}</p>
               {statusAction && (
                 <p className="text-text text-sm mt-1">{statusAction}</p>
               )}
@@ -364,7 +364,7 @@ function DataStatusCard({
                       title={dayLabel}
                       className={cn(
                         'w-3 h-6 rounded-sm cursor-default',
-                        hasData ? 'bg-guava-red' : isScheduledClosed(day) ? 'border border-dashed border-border' : 'bg-border'
+                        hasData ? 'bg-guava-green' : isScheduledClosed(day) ? 'border border-dashed border-border' : 'bg-border'
                       )}
                     />
                   )
@@ -377,14 +377,14 @@ function DataStatusCard({
                   title={`Today: ${todayCount} transactions so far`}
                   className={cn(
                     'w-3 h-6 rounded-sm cursor-default ml-1 border border-dashed border-border',
-                    todayCount > 0 ? 'bg-guava-red' : 'bg-transparent'
+                    todayCount > 0 ? 'bg-guava-green' : 'bg-transparent'
                   )}
                 />
               </div>
               {/* The strip carries has-data/no-data in colour alone, which is
                   neither readable by a screen reader nor safe for a colour
                   vision deficiency. This is the text equivalent. */}
-              <p className="text-muted text-xs mt-1.5">
+              <p className="text-muted text-[13px] mt-1.5">
                 {closedWeekdays.size > 0
                   ? emptyDayCount === 0
                     ? 'No missing scheduled trading days in the last 30 completed days. Today is still in progress.'
@@ -396,11 +396,11 @@ function DataStatusCard({
             </div>
 
             {/* Right: action */}
-            <div className="shrink-0">
+            <div className={isActionNeeded ? "shrink-0" : "sr-only"}>
               {isActionNeeded ? (
                 <Button
                   size="sm"
-                  className="bg-guava-green-strong hover:bg-[#35722A] text-white rounded-lg"
+                  className="bg-action hover:opacity-90 text-on-action rounded-lg"
                   onClick={onUploadClick}
                   disabled={uploadDisabled}
                 >
@@ -408,7 +408,7 @@ function DataStatusCard({
                   Upload latest data
                 </Button>
               ) : (
-                <div className="flex items-center gap-1.5 text-guava-green text-sm font-medium">
+                <div className="sr-only">
                   <CheckCircle className="w-4 h-4" />
                   Up to date
                 </div>
@@ -731,13 +731,13 @@ export default function Connect() {
               <CardTitle>Upload Sales Data</CardTitle>
             </div>
             <CardDescription>
-              Upload a POS CSV or XLSX export. Unknown formats can use AI-assisted mapping when permitted;
+              For unfamiliar formats,
               a new AI mapping uses 10 Guava Credits.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {extraFilesNotice && (
-              <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-sm text-amber-200" role="status">
+              <div className="rounded-lg border border-guava-yellow/25 bg-guava-yellow/10 px-3 py-2 text-sm text-guava-yellow" role="status">
                 {extraFilesNotice}
               </div>
             )}
@@ -764,21 +764,20 @@ export default function Connect() {
                 aria-label="Choose a sales CSV or XLSX file to upload"
                 aria-describedby="upload-constraints"
                 className={cn(
-                  'border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors',
+                  'border border-dashed rounded-xl px-3 py-5 sm:p-8 text-center cursor-pointer transition-colors',
                   isDragging
                     ? 'border-guava-red bg-guava-red/5'
-                    : 'border-border hover:border-[#3A3A3A] hover:bg-white/[0.02]'
+                    : 'border-border hover:border-rule hover:bg-surface-2'
                 )}
               >
-                <div className="w-12 h-12 rounded-xl bg-[#111111] border border-border flex items-center justify-center mx-auto mb-4">
-                  <Upload className="w-6 h-6 text-muted" />
+                <div className="w-12 h-12 flex items-center justify-center mx-auto mb-4">
+                  <Upload className="w-8 h-8 text-muted" />
                 </div>
-                <p className="text-text font-medium mb-1">
+                <p className="text-text font-medium mb-3">
                   Drop your sales CSV or XLSX here
                 </p>
                 <p className="text-muted text-sm">
-                  or{' '}
-                  <span className="text-guava-red-text hover:underline">click to browse</span>
+                  <span className="inline-flex min-h-11 items-center rounded-xl bg-action text-on-action px-6 font-semibold">Choose file</span>
                 </p>
                 {/* Every limit stated before the choice. These used to appear
                     only as a rejection after the file had been picked. */}
@@ -802,7 +801,7 @@ export default function Connect() {
                 <div className="flex items-start gap-3">
                   <CheckCircle className="w-5 h-5 text-guava-green shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-text font-medium mb-1">
+                    <p className="text-text font-medium mb-3">
                       {result.errors > 0 ? 'Import completed with rejected rows' : 'Import successful'}
                     </p>
                     <p className="text-muted text-sm mb-4">
@@ -814,21 +813,21 @@ export default function Connect() {
                       </p>
                     )}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                      <div className="bg-[#111111] border border-border rounded-lg p-3 text-center">
+                      <div className="bg-sheet border border-border rounded-lg p-3 text-center">
                         <p className="text-guava-green text-xl font-bold">{result.imported.toLocaleString()}</p>
                         <p className="text-muted text-xs">imported</p>
                       </div>
-                      <div className="bg-[#111111] border border-border rounded-lg p-3 text-center">
+                      <div className="bg-sheet border border-border rounded-lg p-3 text-center">
                         <p className="text-muted text-xl font-bold">{result.skipped.toLocaleString()}</p>
                         <p className="text-muted text-xs">skipped</p>
                       </div>
-                      <div className="bg-[#111111] border border-border rounded-lg p-3 text-center">
-                        <p className={cn('text-xl font-bold', result.errors > 0 ? 'text-amber-300' : 'text-muted')}>
+                      <div className="bg-sheet border border-border rounded-lg p-3 text-center">
+                        <p className={cn('text-xl font-bold', result.errors > 0 ? 'text-guava-yellow' : 'text-muted')}>
                           {result.errors.toLocaleString()}
                         </p>
                         <p className="text-muted text-xs">rejected</p>
                       </div>
-                      <div className="bg-[#111111] border border-border rounded-lg p-3 text-center">
+                      <div className="bg-sheet border border-border rounded-lg p-3 text-center">
                         <p className="text-text text-xl font-bold">{result.total.toLocaleString()}</p>
                         <p className="text-muted text-xs">total rows</p>
                       </div>
@@ -839,8 +838,8 @@ export default function Connect() {
                       </p>
                     )}
                     {result.errors > 0 && (
-                      <div className="mb-4 rounded-lg border border-amber-500/25 bg-amber-500/10 p-3">
-                        <p className="text-sm font-medium text-amber-200">
+                      <div className="mb-4 rounded-lg border border-guava-yellow/25 bg-guava-yellow/10 p-3">
+                        <p className="text-sm font-medium text-guava-yellow">
                           {result.errors.toLocaleString()} row{result.errors === 1 ? '' : 's'} {result.errors === 1 ? 'was' : 'were'} not imported
                         </p>
                         <p className="mt-1 text-xs text-text/80">
@@ -848,7 +847,7 @@ export default function Connect() {
                           — rows already imported are skipped, so nothing is duplicated.
                         </p>
                         {result.rowErrors.length > 0 && (
-                          <ul className="mt-2 space-y-1 text-xs text-amber-100">
+                          <ul className="mt-2 space-y-1 text-xs text-guava-yellow">
                             {result.rowErrors.slice(0, 5).map((rowError, index) => (
                               <li key={`${rowError.rowNumber ?? 'row'}-${index}`}>
                                 {rowError.rowNumber ? `Row ${rowError.rowNumber}: ` : ''}{rowError.reason}
@@ -863,7 +862,7 @@ export default function Connect() {
                     )}
 
                     {/* What this did */}
-                    <div className="bg-[#111111] border border-border rounded-lg p-3 mb-4">
+                    <div className="bg-sheet border border-border rounded-lg p-3 mb-4">
                       <p className="text-muted text-xs font-medium mb-2 uppercase tracking-wide">What this did</p>
                       <ul className="space-y-1.5">
                         <li className="flex items-start gap-2 text-muted text-sm">
@@ -940,7 +939,7 @@ export default function Connect() {
                 <div className="flex items-start gap-3 mb-4">
                   <CheckCircle className="w-5 h-5 text-muted shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-text font-medium mb-1">Already up to date</p>
+                    <p className="text-text font-medium mb-3">Already up to date</p>
                     <p className="text-muted text-sm">
                       Every row in this file was imported previously, so nothing changed.
                       Your existing data is untouched.
@@ -959,7 +958,7 @@ export default function Connect() {
                 <div className="flex items-start gap-3 mb-4">
                   <Clock className="w-5 h-5 text-muted shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-text font-medium mb-1">Still importing</p>
+                    <p className="text-text font-medium mb-3">Still importing</p>
                     <p className="text-muted text-sm">
                       This file is taking longer than usual and the import is still running on our
                       side. Do not upload it again — it will finish on its own and appear in Upload
@@ -975,12 +974,12 @@ export default function Connect() {
 
             {/* Error */}
             {uploadState === 'error' && (
-              <div className="bg-red-900/10 border border-red-900/30 rounded-xl p-6" role="alert">
+              <div className="bg-danger/10 border border-danger/30 rounded-xl p-6" role="alert">
                 <div className="flex items-start gap-3 mb-4">
-                  <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-text font-medium mb-1">Upload failed</p>
-                    <p className="text-red-400 text-sm">{errorMsg}</p>
+                    <p className="text-text font-medium mb-3">Upload failed</p>
+                    <p className="text-danger text-sm">{errorMsg}</p>
                   </div>
                 </div>
                 <Button variant="outline" size="sm" onClick={reset}>

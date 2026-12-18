@@ -1,10 +1,10 @@
-import { AlertCircle, CheckCircle, Clock, X } from 'lucide-react'
+import { AlertCircle, CheckCircle, Clock, X } from '@/components/ui/glyphs'
 import { Link } from 'react-router'
 import type { NoticeState, NoticeTone } from '@/lib/paymentOutcome'
 
 const STYLES: Record<NoticeTone, string> = {
   success: 'bg-guava-green/10 border-guava-green/20 text-guava-green',
-  error: 'bg-red-900/10 border-red-900/30 text-red-400',
+  error: 'bg-danger/10 border-danger/30 text-danger',
   info: 'bg-surface border-border text-text',
 }
 

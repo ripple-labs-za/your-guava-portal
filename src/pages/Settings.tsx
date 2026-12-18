@@ -13,7 +13,7 @@ import {
   SlidersHorizontal,
   Store,
   Users,
-} from 'lucide-react'
+} from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { tradingHourHints, weekdaysWithSales, tradingHoursSalesHint, UNSAVED_TRADING_HOURS_HINT } from '@/lib/tradingHoursHints'
 import { timezoneEditabilityHint, timezoneSaveFailure } from '@/lib/timezones'
@@ -79,7 +79,7 @@ const ensureWeek = (input?: TradingHoursEntry[]): TradingHoursEntry[] => {
 function ReadOnlyField({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <p className="text-muted text-[11px] uppercase tracking-wider font-medium">{label}</p>
+      <p className="text-muted text-xs uppercase tracking-wider font-medium">{label}</p>
       <p className="text-text text-sm font-medium [overflow-wrap:anywhere]">{value || '—'}</p>
     </div>
   )
@@ -102,7 +102,7 @@ function StatusBanner({ state, error }: { state: SaveState; error?: string }) {
 
   if (state === 'error') {
     return (
-      <div className="flex items-center gap-2 bg-red-900/10 border border-red-900/30 rounded-lg px-3.5 py-2.5 text-sm text-red-400" role="alert">
+      <div className="flex items-center gap-2 bg-danger/10 border border-danger/30 rounded-lg px-3.5 py-2.5 text-sm text-danger" role="alert">
         <AlertCircle className="w-4 h-4 shrink-0" />
         <span>{error ?? 'Failed to save. Please try again.'}</span>
       </div>
@@ -593,7 +593,7 @@ export default function Settings() {
     <AppLayout title="Settings">
       <div className="space-y-6 2xl:space-y-0 2xl:pl-[244px]">
         <aside className="h-fit rounded-lg border border-border bg-surface p-2 2xl:fixed 2xl:left-[calc(15rem+2rem)] 2xl:top-20 2xl:z-20 2xl:w-[220px] 2xl:max-h-[calc(100vh-6rem)] 2xl:overflow-y-auto">
-          <nav className="space-y-1" aria-label="Settings sections">
+          <nav className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1" aria-label="Settings sections">
             {visibleSections.map((section) => {
               const Icon = section.icon
               const active = activeSection === section.id
@@ -607,13 +607,13 @@ export default function Settings() {
                   className={
                     active
                       ? 'flex w-full items-start gap-3 rounded-lg border-l-2 border-guava-red bg-guava-red/10 px-3 py-2.5 text-left text-guava-red-text'
-                      : 'flex w-full items-start gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-muted transition-colors hover:bg-white/5 hover:text-text'
+                      : 'flex w-full items-start gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-left text-muted transition-colors hover:bg-surface-2 hover:text-text'
                   }
                 >
                   <Icon className="mt-0.5 h-4 w-4 shrink-0" />
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     <span className="block text-sm font-medium">{section.label}</span>
-                    <span className={active ? 'block text-xs text-guava-red-muted' : 'block text-xs text-[#9E9E9E]'}>
+                    <span className={active ? 'hidden lg:block text-xs text-guava-red-muted' : 'hidden lg:block text-xs text-muted'}>
                       {section.description}
                     </span>
                   </span>
@@ -632,9 +632,9 @@ export default function Settings() {
           </div>
         )}
         {loadState === 'error' && (
-          <div className="xl:col-span-2 flex flex-col gap-3 rounded-lg border border-red-900/30 bg-red-900/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="alert">
+          <div className="xl:col-span-2 flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="alert">
             <div>
-              <p className="text-sm font-medium text-red-300">Cafe settings are unavailable</p>
+              <p className="text-sm font-medium text-danger">Cafe settings are unavailable</p>
               <p className="mt-1 text-xs text-muted">Nothing can be edited until the saved settings load successfully.</p>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={() => loadCafe()}>
@@ -672,8 +672,8 @@ export default function Settings() {
           <CardContent>
             {isEditingHours ? (
               <form onSubmit={handleHoursSave} className="space-y-4">
-                <div className="rounded-lg border border-border bg-[#111111] divide-y divide-border">
-                  <div className="hidden sm:grid sm:grid-cols-[140px_120px_1fr_1fr] gap-3 px-4 py-2.5 text-[11px] uppercase tracking-wider text-muted font-medium">
+                <div className="rounded-lg border border-border bg-sheet divide-y divide-border">
+                  <div className="hidden sm:grid sm:grid-cols-[140px_120px_1fr_1fr] gap-3 px-4 py-2.5 text-xs uppercase tracking-wider text-muted font-medium">
                     <span>Day</span>
                     <span>Status</span>
                     <span>Opens</span>
@@ -698,7 +698,7 @@ export default function Settings() {
                           className={
                             entry.isOpen
                               ? 'h-8 px-3 rounded-full text-xs font-medium bg-guava-green/15 text-guava-green border border-guava-green/30 hover:bg-guava-green/25 transition-colors w-fit'
-                              : 'h-8 px-3 rounded-full text-xs font-medium bg-[#1a1a1a] text-muted border border-border hover:bg-white/5 transition-colors w-fit'
+                              : 'h-8 px-3 rounded-full text-xs font-medium bg-surface-2 text-muted border border-border hover:bg-surface-2 transition-colors w-fit'
                           }
                         >
                           {entry.isOpen ? 'Open' : 'Closed'}
@@ -731,7 +731,7 @@ export default function Settings() {
                         {/* Explained at the row, as it is typed — not saved up
                             for a banner at the bottom after Save is pressed. */}
                         {dayInvalid && (
-                          <p id={hintId} className="col-span-2 sm:col-span-4 text-xs text-red-400">
+                          <p id={hintId} className="col-span-2 sm:col-span-4 text-xs text-danger">
                             {dayLabel}: {OVERNIGHT_UNSUPPORTED_HINT}
                           </p>
                         )}
@@ -757,7 +757,7 @@ export default function Settings() {
               </form>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-lg border border-border bg-[#111111] divide-y divide-border">
+                <div className="rounded-lg border border-border bg-sheet divide-y divide-border">
                   {/* Without this the card rendered an empty bordered rectangle
                       on a load failure, which reads as "no hours configured". */}
                   {tradingHours.length === 0 && (
@@ -844,14 +844,14 @@ export default function Settings() {
                     aria-describedby={cafeNameInvalid ? 'cafe-name-error' : undefined}
                   />
                   {cafeNameInvalid && (
-                    <p id="cafe-name-error" role="alert" className="text-xs text-red-400">
+                    <p id="cafe-name-error" role="alert" className="text-xs text-danger">
                       Cafe name must be between {CAFE_NAME_MIN} and {CAFE_NAME_MAX} characters.
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-3">
-                  <p className="text-[11px] uppercase tracking-wider text-muted font-medium">Address</p>
+                  <p className="text-xs uppercase tracking-wider text-muted font-medium">Address</p>
                   <div className="space-y-3">
                     <div className="space-y-1.5">
                       <Label htmlFor="cafe-address">Street Address</Label>
@@ -874,7 +874,7 @@ export default function Settings() {
                           id="cafe-province"
                           value={cafeProvince}
                           onChange={(e) => setCafeProvince(e.target.value)}
-                          className="flex h-9 w-full rounded-lg border border-border bg-[#111111] px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F0F0F]"
+                          className="flex h-9 w-full rounded-lg border border-border bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                         >
                           <option value="">Select a province</option>
                           {ZA_PROVINCES.map((province) => (
@@ -900,7 +900,7 @@ export default function Settings() {
 
                 <div className="space-y-3">
                   <div>
-                    <p className="text-[11px] uppercase tracking-wider text-muted font-medium">Forecast coordinates (optional)</p>
+                    <p className="text-xs uppercase tracking-wider text-muted font-medium">Forecast coordinates (optional)</p>
                     {/* Since F-2 the weather is looked up by the cafe's city when these are blank,
                         so they are an optional refinement and the city is what matters. */}
                     <p className="mt-1 text-xs text-muted">
@@ -964,7 +964,7 @@ export default function Settings() {
                 <ReadOnlyField label="Cafe Name" value={cafeName} />
 
                 <div className="space-y-1.5">
-                  <p className="text-muted text-[11px] uppercase tracking-wider font-medium">Address</p>
+                  <p className="text-muted text-xs uppercase tracking-wider font-medium">Address</p>
                   <div className="text-text text-sm font-medium leading-relaxed space-y-0.5">
                     {cafeAddress ? <p>{cafeAddress}</p> : <p className="text-muted">—</p>}
                     {cafeAddressLine2 && <p>{cafeAddressLine2}</p>}
@@ -1011,7 +1011,7 @@ export default function Settings() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-lg border border-border bg-[#111111] p-4">
+            <div className="rounded-lg border border-border bg-sheet p-4">
               {sectionSummary.factorsTotal ? (
                 <p className="mb-3 text-sm text-text">
                   <span className="font-semibold">{sectionSummary.factorsUnlocked}</span> of{' '}
@@ -1048,7 +1048,7 @@ export default function Settings() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="rounded-lg border border-border bg-[#111111] p-4">
+                <div className="rounded-lg border border-border bg-sheet p-4">
                   <p className="mb-3 text-sm text-text">
                     <span className="font-semibold">No connections active.</span> Xero, QuickBooks and Sage
                     are planned after the MVP — sales data imports through Data Health meanwhile.
@@ -1082,7 +1082,7 @@ export default function Settings() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="rounded-lg border border-border bg-[#111111] p-4">
+                <div className="rounded-lg border border-border bg-sheet p-4">
                   {sectionSummary.seatsIncluded ? (
                     <p className="mb-3 text-sm text-text">
                       <span className="font-semibold">{sectionSummary.seatsUsed}</span> of{' '}

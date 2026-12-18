@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { History, FileText, ExternalLink, Loader2, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
+import { History, FileText, ExternalLink, Loader2, ChevronLeft, ChevronRight, Trash2 } from '@/components/ui/glyphs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -189,8 +189,8 @@ export function UploadHistoryCard({ refreshKey = 0, canRemove = false }: UploadH
           </div>
         )}
         {!loading && error && (
-          <div className="rounded-lg border border-red-900/30 bg-red-900/10 p-3" role="alert">
-            <p className="text-sm text-red-300">Upload history could not be loaded.</p>
+          <div className="rounded-lg border border-danger/30 bg-danger/10 p-3" role="alert">
+            <p className="text-sm text-danger">Upload history could not be loaded.</p>
             <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setRetryKey((key) => key + 1)}>
               Try again
             </Button>
@@ -208,7 +208,7 @@ export function UploadHistoryCard({ refreshKey = 0, canRemove = false }: UploadH
               <table className="w-full min-w-[960px] text-sm [&_th]:whitespace-nowrap [&_th]:pr-4 [&_td]:pr-4">
                 <caption className="sr-only">Files imported into Your Guava, newest first</caption>
                 <thead>
-                  <tr className="text-left text-[#9E9E9E] text-xs">
+                  <tr className="text-left text-muted text-xs">
                     <th className="py-2">File</th>
                     <th>Mapping</th>
                     <th>Rows imported</th>
@@ -221,7 +221,7 @@ export function UploadHistoryCard({ refreshKey = 0, canRemove = false }: UploadH
                 <tbody>
                   {uploads.map((u) => (
                     <tr key={u._id} className="border-t border-border">
-                      <td className="py-2 flex items-center gap-2"><FileText className="w-3.5 h-3.5 text-[#9E9E9E]" />{u.fileName}</td>
+                      <td className="py-2 flex items-center gap-2"><FileText className="w-3.5 h-3.5 text-muted" />{u.fileName}</td>
                       <td>{uploadSourceLabel(u)}</td>
                       <td>{u.stats.imported}</td>
                       <td className="text-muted">
@@ -314,17 +314,17 @@ export function UploadHistoryCard({ refreshKey = 0, canRemove = false }: UploadH
     </Card>
 
       {pendingDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-dim px-4 py-6">
           <div
             ref={deleteDialogRef}
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="remove-upload-title"
-            className="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-border bg-surface p-5"
           >
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-lg border border-red-900/40 bg-red-900/20 p-2 text-guava-red-text">
+              <div className="mt-0.5 rounded-lg border border-danger/40 bg-danger/20 p-2 text-guava-red-text">
                 <Trash2 className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -335,7 +335,7 @@ export function UploadHistoryCard({ refreshKey = 0, canRemove = false }: UploadH
                   {deleteUploadConsequence(pendingDelete.fileName, pendingDelete.stats.imported)}
                 </p>
                 {deleteError && (
-                  <p role="alert" className="mt-3 rounded-lg border border-red-900/30 bg-red-900/10 px-3 py-2 text-sm text-guava-red-text">
+                  <p role="alert" className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-guava-red-text">
                     {deleteError}
                   </p>
                 )}

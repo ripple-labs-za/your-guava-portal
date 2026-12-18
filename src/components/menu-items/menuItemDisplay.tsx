@@ -26,8 +26,8 @@ export function StatusPill({ item }: { item: SalesItem }) {
   }
   if (item.reviewStatus === 'ignored') return <Badge variant="secondary">Ignored</Badge>
   const mismatch = (item.priceMismatchCount ?? 0) > 0 || Boolean(item.lastPriceMismatchAt)
-  if (mismatch) return <Badge className="border-amber-500/25 bg-amber-500/10 text-amber-300">Price differs</Badge>
-  if (item.reviewStatus === 'needs_review') return <Badge className="border-red-500/25 bg-red-500/10 text-red-300">Needs a match</Badge>
+  if (mismatch) return <Badge className="border-guava-yellow/25 bg-guava-yellow/10 text-guava-yellow">Price differs</Badge>
+  if (item.reviewStatus === 'needs_review') return <Badge className="border-danger/25 bg-danger/10 text-danger">Needs a match</Badge>
   return <Badge variant="success">Ready</Badge>
 }
 
@@ -52,8 +52,8 @@ export function suggestionLabel(item: SalesItem) {
 
 export function ConflictNotice({ itemName, onTakeServer }: { itemName: string; onTakeServer: () => void }) {
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5">
-      <p className="text-xs text-amber-200">
+    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-guava-yellow/25 bg-guava-yellow/10 px-2.5 py-1.5">
+      <p className="text-xs text-guava-yellow">
         Changed on the server since you started editing. Saving replaces the stored value with yours.
       </p>
       <Button

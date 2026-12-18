@@ -1157,7 +1157,7 @@ it('labels the billing badge from what access allows, not from the stored status
   })
   renderWithAuth(<Account />)
   const badge = await screen.findByText('Payment required')
-  expect(badge).toHaveClass('text-red-400')
+  expect(badge).toHaveClass('text-danger')
   expect(badge).not.toHaveClass('text-guava-green')
   expect(screen.queryByText(/^active$/i)).not.toBeInTheDocument()
 })

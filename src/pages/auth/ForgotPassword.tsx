@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { CheckCircle } from 'lucide-react'
+import { CheckCircle } from '@/components/ui/glyphs'
 import api from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -53,8 +53,8 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0808] flex items-center justify-center px-6">
-      <div className="w-full max-w-md rounded-2xl border border-white/8 bg-[#111111] p-8">
+    <div className="min-h-screen bg-canvas flex items-center justify-center px-6">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-sheet p-8">
         <img src={logo} alt="Your Guava" className="mx-auto mb-8 w-36" />
         <h1 className="text-xl font-bold text-text">Reset your password</h1>
         {user && (
@@ -117,7 +117,7 @@ export default function ForgotPassword() {
               />
             </div>
             {error && (
-              <p id="forgot-password-error" className="text-sm text-red-400" role="alert">
+              <p id="forgot-password-error" className="text-sm text-danger" role="alert">
                 {error}
               </p>
             )}
