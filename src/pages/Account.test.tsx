@@ -87,6 +87,7 @@ function accountPayload(role: 'owner' | 'manager' = 'owner') {
         includedLocations: 2,
         overagePerSeat: 120,
         aiCreditPackPrice: 99,
+        creditPackOptions: [{ credits: 500, price: 99 }],
         features: ['CSV imports'],
       },
       {
@@ -100,6 +101,7 @@ function accountPayload(role: 'owner' | 'manager' = 'owner') {
         includedLocations: 3,
         overagePerSeat: 100,
         aiCreditPackPrice: 89,
+        creditPackOptions: [{ credits: 500, price: 89 }],
         features: ['Multi-location forecasting'],
       },
     ],
@@ -687,12 +689,35 @@ describe('Account', () => {
     expect(mockPost).not.toHaveBeenCalledWith('/account/checkout', expect.anything(), expect.anything())
   })
 
+  it.each([{ options: [] }, { options: [{ credits: 500, price: 0 }] }, { options: [{ credits: -1, price: 89 }] }])(
+    'hides checkout when the current plan offers no priced pack %#', async ({ options }) => {
+      const payload = accountPayload()
+      payload.plans[1].creditPackOptions = options
+      mockGet.mockResolvedValue({ data: { account: payload } })
+      renderWithAuth(<Account />)
+      expect(await screen.findByText(/Credit packs are unavailable/i)).toBeInTheDocument()
+      expect(within(screen.getByRole('region', { name: 'Add credits' })).queryByRole('button')).not.toBeInTheDocument()
+      expect(mockPost).not.toHaveBeenCalled()
+    }
+  )
+
+  it('tells a manager only the owner can buy credits, not that packs are unavailable', async () => {
+    // The server sends plans only to the owner, so a manager never has packs to show.
+    mockGet.mockResolvedValue({ data: { account: { ...accountPayload('manager'), plans: [] } } })
+    renderWithAuth(<Account />, { role: 'manager' })
+    const section = await screen.findByRole('region', { name: 'Add credits' })
+    expect(within(section).getByText('Only the account owner can buy credits.')).toBeInTheDocument()
+    expect(within(section).queryByText(/unavailable/i)).not.toBeInTheDocument()
+    expect(within(section).queryByRole('button')).not.toBeInTheDocument()
+  })
+
   it('names the credit pack charge before buying', async () => {
     renderWithAuth(<Account />)
     await userEvent.click(await screen.findByRole('button', { name: /500 credits/i }))
 
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(/500/)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Confirm and pay R89' })).toBeVisible()
     expect(mockPost).not.toHaveBeenCalledWith('/account/ai-credits', expect.anything(), expect.anything())
   })
 
