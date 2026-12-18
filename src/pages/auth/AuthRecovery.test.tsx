@@ -36,7 +36,7 @@ describe('auth recovery pages', () => {
   it('verifies the fragment token with the sign-up password and scrubs it from browser history', async () => {
     window.history.replaceState({}, '', '/verify-email#token=verification-secret')
     mockPost.mockResolvedValueOnce({
-      data: { message: 'Email verified. You can now sign in.' },
+      status: 201, data: { success: true, message: 'Email verified. You can now sign in.' },
     })
     render(<VerifyEmail />)
 

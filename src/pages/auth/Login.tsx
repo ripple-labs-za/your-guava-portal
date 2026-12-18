@@ -20,7 +20,8 @@ export default function Login() {
     ? requestedPath
     : '/today'
 
-  const [email, setEmail] = useState('')
+  const verifiedEmail = (location.state as { verifiedEmail?: unknown } | null)?.verifiedEmail
+  const [email, setEmail] = useState(typeof verifiedEmail === 'string' ? verifiedEmail : '')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   // Success has its own channel. Confirming a resend through `error` rendered
