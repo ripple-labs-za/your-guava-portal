@@ -472,7 +472,7 @@ export default function UploadDetail() {
               ) : rows.length === 0 && statusView.label === 'Already imported' ? (
                 <Button variant="outline" onClick={() => navigate('/data-health#upload-history')}>View upload history</Button>
               ) : (
-                <div role="region" aria-label="Imported transactions table" tabIndex={0} className="overflow-x-auto rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-guava-red">
+                <div role="region" aria-label="Imported transactions table" tabIndex={0} className="overflow-x-auto rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-guava-green">
                   <table className="receipt-list w-full text-sm">
                     <thead>
                       <tr className="text-left text-muted text-xs">

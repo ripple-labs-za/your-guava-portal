@@ -1,3 +1,4 @@
+import { readApiError, waitSeconds } from '@/lib/apiErrors'
 import { createContext, useEffect, useState, type ReactNode } from 'react'
 import api, { API_CONFIG_ERROR, isSessionRejection, refreshAccessToken } from '@/lib/api'
 import { clearInsightChatStorage } from '@/lib/chatStorage'
@@ -17,7 +18,8 @@ interface AuthContextType {
    * decides whether a visitor is signed out or simply offline, and only the
    * protected-route guard knows whether the page they asked for cares.
    */
-  bootstrapError?: 'unreachable' | null
+  bootstrapError?: 'unreachable' | 'rate-limited' | null
+  sessionRetryAt?: number
   /**
    * The user pressed Sign Out in this tab. The protected-route guard then sends
    * them to sign in without the page they left as the place to return to: the
@@ -71,7 +73,8 @@ function StartupNotice({ title, detail, onRetry }: { title: string; detail: stri
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [bootstrapError, setBootstrapError] = useState<'unreachable' | null>(null)
+  const [bootstrapError, setBootstrapError] = useState<'unreachable' | 'rate-limited' | null>(null)
+  const [sessionRetryAt, setSessionRetryAt] = useState(0)
   const [signedOut, setSignedOut] = useState(false)
 
   // The access token lives only in module memory, so a page load starts without
@@ -112,7 +115,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           // out, so they retyped a password that was never the problem -- and
           // burned attempts against the login rate limit doing it.
           setUser(null)
-          setBootstrapError('unreachable')
+          const wait = waitSeconds(readApiError(error))
+          if (wait !== null) {
+            setSessionRetryAt(Date.now() + wait * 1000)
+            setBootstrapError('rate-limited')
+          } else setBootstrapError('unreachable')
         }
       } finally {
         if (active) setIsLoading(false)
@@ -198,7 +205,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, isOwner, bootstrapError, signedOut, login, logout, register, switchCafe, updateCurrentUser }}
+      value={{ user, isLoading, isOwner, bootstrapError, sessionRetryAt, signedOut, login, logout, register, switchCafe, updateCurrentUser }}
     >
       {/* A misconfigured build cannot talk to anything, so it is the one case
           that replaces the whole app. A failed bootstrap is NOT — an anonymous

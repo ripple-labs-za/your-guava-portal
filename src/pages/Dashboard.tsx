@@ -77,7 +77,7 @@ export default function Dashboard() {
                   onClick={() => setSelectedDayIdx(idx)}
                   className={cn(
                     'day-option',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green',
                     selected
                       // Solid rather than /40: the alpha border measured 1.93:1
                       // against the page, well under the 3:1 a state indicator

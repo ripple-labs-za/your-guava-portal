@@ -126,7 +126,7 @@ function NoticeBanner({ notice, onDismiss }: { notice: Notice; onDismiss: () => 
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss message"
-            className="shrink-0 rounded px-1 text-xs underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
+            className="shrink-0 rounded px-1 text-xs underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green"
           >
             Dismiss
           </button>

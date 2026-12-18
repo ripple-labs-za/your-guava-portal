@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Routes, Route, Navigate, Link, useLocation, useNavigationType } from 'react-router'
 import { AppLayout, RouteFocusContext } from '@/components/layout/AppLayout'
+import { SessionWait } from '@/components/SessionWait'
 import { useAuth } from '@/hooks/useAuth'
 import { WORKFORCE_ENABLED } from '@/lib/features'
 import { tabUserId } from '@/lib/tabUser'
@@ -46,7 +47,7 @@ function RouteFallback() {
 }
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { user, isLoading, bootstrapError, signedOut } = useAuth()
+  const { user, isLoading, bootstrapError, sessionRetryAt, signedOut } = useAuth()
   const location = useLocation()
 
   if (isLoading) {
@@ -59,6 +60,8 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
       </div>
     )
   }
+
+  if (!user && bootstrapError === 'rate-limited') return <SessionWait retryAt={sessionRetryAt ?? 0} />
 
   // The session could not be checked because nothing answered — not because the
   // visitor is signed out. Sending them to /login told a signed-in owner on bad

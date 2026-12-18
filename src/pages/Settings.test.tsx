@@ -627,7 +627,7 @@ describe('Settings', () => {
       expect(screen.getByText('Forecast Factors')).toBeInTheDocument()
     })
 
-    expect(screen.getByText(/one dedicated workspace/i)).toBeInTheDocument()
+    expect(screen.getByText(/review the rules in planning/i)).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: /open forecast factors/i })
     ).toHaveAttribute('href', '/planning/factors?view=rules')
@@ -756,6 +756,19 @@ describe('Settings', () => {
       ]) {
         expect(screen.getByText(day)).toBeInTheDocument()
       }
+    })
+
+    it('copies Monday to the other weekdays only and waits for Save', async () => {
+      renderWithAuth(<Settings />)
+      await enterEditMode()
+      const saturday = screen.getByRole('switch', { name: /Saturday/i }).getAttribute('aria-checked')
+      await userEvent.click(screen.getByRole('switch', { name: /Monday open/i }))
+      await userEvent.click(screen.getByRole('button', { name: /Copy Monday/i }))
+      for (const day of ['Tuesday', 'Wednesday', 'Thursday', 'Friday']) {
+        expect(screen.getByRole('switch', { name: day + ' closed' })).toHaveAttribute('aria-checked', 'false')
+      }
+      expect(screen.getByRole('switch', { name: /Saturday/i })).toHaveAttribute('aria-checked', saturday)
+      expect(mockPut).not.toHaveBeenCalled()
     })
 
     it('toggles a day from open to closed after entering edit mode', async () => {

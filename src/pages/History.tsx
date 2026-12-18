@@ -324,7 +324,7 @@ export default function History() {
                   />
                 )}
               </div>
-              <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red focus-visible:ring-inset"
+              <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green focus-visible:ring-inset"
                 role="region" aria-label="Daily prediction history" tabIndex={0}>
                 <table className="history-grid w-full text-sm">
                   <thead className="border-b border-border bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">

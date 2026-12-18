@@ -24,7 +24,7 @@ export function CafeTimezoneField({
             aria-describedby="cafe-timezone-hint"
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            className="flex h-9 w-full rounded-lg border border-border bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+            className="flex h-9 w-full rounded-lg border border-border bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
             {timezoneOptions(value).map((zone) => (
               <option key={zone} value={zone}>

@@ -90,9 +90,9 @@ const FILTERS: { value: 'all' | ImprovementStatus; label: string }[] = [
 ]
 
 const TEXTAREA_CLASS =
-  'flex w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red resize-y'
+  'flex w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green resize-y'
 const SELECT_CLASS =
-  'flex h-9 w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red'
+  'flex h-9 w-full rounded-lg border border-rule bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green'
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -394,7 +394,7 @@ function TicketCard({ ticket, canManage, onStatusChange, onDelete }: TicketCardP
                 value={ticket.status}
                 disabled={busy}
                 onChange={(e) => handleStatus(e.target.value as ImprovementStatus)}
-                className="h-7 rounded-md border border-rule bg-sheet px-2 text-xs text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red disabled:opacity-50"
+                className="h-7 rounded-md border border-rule bg-sheet px-2 text-xs text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green disabled:opacity-50"
                 aria-label={`Status for ticket ${ticket.ticketNumber}`}
               >
                 {STATUS_OPTIONS.map((s) => (
@@ -467,8 +467,6 @@ export default function Improvements() {
   const [filter, setFilter] = useState<'all' | ImprovementStatus>('all')
   const [showForm, setShowForm] = useState(() => Boolean(readImprovementDraft(draftScope)))
   const headerLogRef = useRef<HTMLButtonElement>(null)
-  const emptyLogRef = useRef<HTMLButtonElement>(null)
-  const formOpenerRef = useRef<'header' | 'empty'>('header')
   const restoreFormFocusRef = useRef(false)
   const [toast, setToast] = useState<ToastState>(null)
   const toastTimerRef = useRef<number | null>(null)
@@ -476,8 +474,7 @@ export default function Improvements() {
   useEffect(() => {
     if (showForm || !restoreFormFocusRef.current) return
     restoreFormFocusRef.current = false
-    const opener = formOpenerRef.current === 'empty' ? emptyLogRef.current : headerLogRef.current
-    ;(opener ?? headerLogRef.current)?.focus()
+    headerLogRef.current?.focus()
   }, [showForm])
 
   // Auth bootstrap is asynchronous. Recover only the current identity's draft
@@ -630,11 +627,10 @@ export default function Improvements() {
 
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <p className="max-w-xl text-sm text-muted">
-            Spotted something we could fix or improve? Log it here so the team can pick it up. Be specific —
-            the clearer the ticket, the faster it gets actioned.
+            Report a problem or suggest a change. Follow its progress here.
           </p>
           {!showForm && (
-            <Button ref={headerLogRef} size="sm" variant="success" onClick={() => { formOpenerRef.current = 'header'; setShowForm(true) }}>
+            <Button ref={headerLogRef} size="sm" variant="success" onClick={() => setShowForm(true)}>
               <MessageSquarePlus className="h-4 w-4" />
               Log an improvement
             </Button>
@@ -647,7 +643,7 @@ export default function Improvements() {
           setShowForm(false)
         }} />}
 
-        {/* Status filters */}
+        {(loadError || counts.all > 0 || tickets.length > 0 || filter !== 'all') && (
         <div className="mb-4 flex flex-wrap gap-2">
           {FILTERS.map((f) => {
             const active = filter === f.value
@@ -658,7 +654,7 @@ export default function Improvements() {
                 aria-pressed={active}
                 onClick={() => setFilter(f.value)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors',
+                  'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors',
                   active
                     ? 'border-guava-red/30 bg-guava-red/10 font-semibold text-guava-red-text'
                     : 'border-border font-medium text-muted hover:border-rule hover:text-text'
@@ -671,6 +667,7 @@ export default function Improvements() {
           })}
         </div>
 
+        )}
         {/* List */}
         <div aria-busy={loading}>
           {showSkeleton ? (
@@ -725,7 +722,7 @@ export default function Improvements() {
                 </div>
               )}
             </>
-          ) : (
+          ) : showForm ? null : (
             <div className="flex flex-col items-center justify-center min-h-75 text-center">
               <div className="mb-4 flex h-14 w-14 items-center justify-center">
                 <Lightbulb className="h-7 w-7 text-muted" />
@@ -738,12 +735,6 @@ export default function Improvements() {
                   ? 'Be the first to log something we can fix or improve.'
                   : 'Try a different filter, or log a new improvement.'}
               </p>
-              {!showForm && (
-                <Button ref={emptyLogRef} variant="success" onClick={() => { formOpenerRef.current = 'empty'; setShowForm(true) }}>
-                  <MessageSquarePlus className="h-4 w-4" />
-                  Log an improvement
-                </Button>
-              )}
             </div>
           )}
         </div>

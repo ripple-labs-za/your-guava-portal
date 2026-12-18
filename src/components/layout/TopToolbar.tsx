@@ -258,6 +258,10 @@ export function TopToolbar() {
               <p className="truncate text-xs text-muted">{user?.email}</p>
             </div>
 
+            <button type="button" onClick={() => goTo('/settings?section=account')}
+              className="flex w-full px-4 py-3 text-sm hover:bg-surface-2">
+              Account settings
+            </button>
             <button type="button" onClick={() => goTo('/settings?section=billing')}
               className="flex w-full justify-between px-4 py-3 text-sm hover:bg-surface-2">
               Credits <span>{creditsLoading ? '…' : formatCompactNumber(availableCredits)}</span>

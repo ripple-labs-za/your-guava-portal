@@ -1,3 +1,4 @@
+import { Appearance } from '@/components/ui/Appearance'
 import { useState, useEffect, useCallback, useMemo, useRef, type ComponentType, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
@@ -233,6 +234,7 @@ export default function Settings() {
   const [tradingHours, setTradingHours] = useState<TradingHoursEntry[]>([])
   const [hoursState, setHoursState] = useState<SaveState>('idle')
   const [hoursError, setHoursError] = useState<string | undefined>()
+  const [copiedHours, setCopiedHours] = useState(false)
   const [isEditingHours, setIsEditingHours] = useState(false)
   const requestedSection = searchParams.get('section')
   // Today and Factors send owners here with "Set cafe location". The latitude
@@ -293,6 +295,7 @@ export default function Settings() {
     setLoadState('loading')
     setLoaded(null)
     setIsEditingCafe(false)
+    setCopiedHours(false)
     setIsEditingHours(false)
     try {
       const { data } = await api.get<{ success: boolean; cafe: Cafe }>('/cafe/me', { signal })
@@ -478,6 +481,7 @@ export default function Settings() {
   }
 
   const updateDay = (dayOfWeek: number, patch: Partial<TradingHoursEntry>) => {
+    setCopiedHours(false)
     setTradingHours((current) =>
       current.map((entry) => (entry.dayOfWeek === dayOfWeek ? { ...entry, ...patch } : entry))
     )
@@ -502,6 +506,7 @@ export default function Settings() {
       await api.put('/cafe/me', { tradingHours })
       setLoaded((prev) => (prev ? { ...prev, tradingHours, tradingHoursSaved: true } : prev))
       setHoursState('success')
+      setCopiedHours(false)
       setIsEditingHours(false)
       setTimeout(() => setHoursState('idle'), 3000)
     } catch (err: unknown) {
@@ -519,6 +524,7 @@ export default function Settings() {
     setTradingHours(snapshot.tradingHours.map((entry) => ({ ...entry })))
     setHoursError(undefined)
     setHoursState('idle')
+    setCopiedHours(false)
     setIsEditingHours(false)
   }
 
@@ -533,7 +539,23 @@ export default function Settings() {
     setSearchParams(next, { replace: true })
   }, [openCafeEditor, openHours, loaded, isOwner, searchParams, setSearchParams])
 
+  useEffect(() => {
+    if (!isEditingCafe && !isEditingHours) return
+    const form = document.getElementById(isEditingCafe ? 'cafe-editor' : 'hours-editor')
+    form?.focus({ preventScroll: true })
+    form?.scrollIntoView?.({ block: 'nearest' })
+  }, [isEditingCafe, isEditingHours])
+
   const invalidDays = invalidTradingDays(tradingHours)
+  const monday = tradingHours.find(entry => entry.dayOfWeek === 1)
+  const copyWeekdays = () => {
+    if (!monday) return
+    setTradingHours(current => current.map(entry =>
+      entry.dayOfWeek >= 2 && entry.dayOfWeek <= 5
+        ? { ...entry, openTime: monday.openTime, closeTime: monday.closeTime, isOpen: monday.isOpen }
+        : entry))
+    setCopiedHours(true)
+  }
   // States the contradiction; never resolves it. The owner may have closed a
   // day deliberately and the history may be stale, so this is a note beside
   // the control rather than an automatic change to their settings.
@@ -673,7 +695,15 @@ export default function Settings() {
           </CardHeader>
           <CardContent>
             {isEditingHours ? (
-              <form onSubmit={handleHoursSave} className="space-y-4">
+              <form tabIndex={-1} aria-label="Trading hours" id="hours-editor" onSubmit={handleHoursSave} className="space-y-4">
+                {monday && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button type="button" variant="outline" size="sm" disabled={hoursState === 'saving' || invalidDays.has(1)} onClick={copyWeekdays}>
+                      Copy Monday to Tue–Fri
+                    </Button>
+                    <span role="status" className="text-xs text-muted">{copiedHours ? 'Copied. Review before saving.' : ''}</span>
+                  </div>
+                )}
                 <div className="rounded-lg border border-border bg-sheet divide-y divide-border">
                   <div className="hidden sm:grid sm:grid-cols-[140px_120px_1fr_1fr] gap-3 px-4 py-2.5 text-xs uppercase tracking-wider text-muted font-medium">
                     <span>Day</span>
@@ -699,8 +729,8 @@ export default function Settings() {
                           onClick={() => updateDay(entry.dayOfWeek, { isOpen: !entry.isOpen })}
                           className={
                             entry.isOpen
-                              ? 'h-8 px-3 rounded-full text-xs font-medium bg-guava-green/15 text-guava-green border border-guava-green/30 hover:bg-guava-green/25 transition-colors w-fit'
-                              : 'h-8 px-3 rounded-full text-xs font-medium bg-surface-2 text-muted border border-border hover:bg-surface-2 transition-colors w-fit'
+                              ? 'min-h-10 px-3 rounded-full text-xs font-medium bg-guava-green/15 text-guava-green border border-guava-green/30 hover:bg-guava-green/25 transition-colors w-fit'
+                              : 'min-h-10 px-3 rounded-full text-xs font-medium bg-surface-2 text-muted border border-border hover:bg-surface-2 transition-colors w-fit'
                           }
                         >
                           {entry.isOpen ? 'Open' : 'Closed'}
@@ -742,7 +772,7 @@ export default function Settings() {
                   })}
                 </div>
                 <StatusBanner state={hoursState} error={hoursError} />
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <div className="hours-actions flex flex-wrap items-center justify-end gap-2">
                   <Button
                     type="button"
                     variant="ghost"
@@ -831,7 +861,7 @@ export default function Settings() {
           </CardHeader>
           <CardContent>
             {isEditingCafe ? (
-              <form onSubmit={handleCafeSave} className="space-y-5 pb-4" noValidate>
+              <form tabIndex={-1} aria-label="Cafe details" id="cafe-editor" onSubmit={handleCafeSave} className="space-y-5 pb-4" noValidate>
                 <div className="space-y-1.5">
                   <Label htmlFor="cafe-name">Cafe Name</Label>
                   <Input
@@ -876,7 +906,7 @@ export default function Settings() {
                           id="cafe-province"
                           value={cafeProvince}
                           onChange={(e) => setCafeProvince(e.target.value)}
-                          className="flex h-9 w-full rounded-lg border border-border bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                          className="flex h-9 w-full rounded-lg border border-border bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                         >
                           <option value="">Select a province</option>
                           {ZA_PROVINCES.map((province) => (
@@ -998,7 +1028,12 @@ export default function Settings() {
             </div>
           )}
 
-          {activeSection === 'account' && <AccountSettingsContent section="account" />}
+          {activeSection === 'account' && (
+            <>
+              <div className="rounded-2xl bg-surface p-2"><Appearance /></div>
+              <AccountSettingsContent section="account" />
+            </>
+          )}
           {activeSection === 'billing' && <AccountSettingsContent section="billing" />}
 
           {activeSection === 'prediction' && (
@@ -1009,7 +1044,7 @@ export default function Settings() {
               <CardTitle>Forecast Factors</CardTitle>
             </div>
             <CardDescription>
-              Events, factor weighting, plan unlocks, and model impact now live in one dedicated workspace.
+              Weather, holidays and events can change expected sales.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -1021,7 +1056,7 @@ export default function Settings() {
                   unlocked on your {sectionSummary.plan ?? 'current'} plan.
                 </p>
               ) : null}
-              <p className="text-sm text-muted">Adjust your rules for weather, holidays and local events.</p>
+              <p className="text-sm text-muted">Review the rules in Planning.</p>
             </div>
             <div className="flex justify-end">
               <Button asChild>

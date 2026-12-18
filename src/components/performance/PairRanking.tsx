@@ -18,7 +18,7 @@ export function PairRanking({ combos, period, sample }: Props) {
   const [expanded, setExpanded] = useState(false)
   const [selection, setSelection] = useState<number | null>(null)
   const ranked = [...combos].sort((a,b) => b.count - a.count)
-  const first = ranked.findIndex(isFoodDrinkPair)
+  const first = ranked.slice(0, 6).findIndex(isFoodDrinkPair)
   const index = selection ?? Math.max(first, 0)
   const focus = ranked[index]
   const best = Math.max(1, ranked[0].count)

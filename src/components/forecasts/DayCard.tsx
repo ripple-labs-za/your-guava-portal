@@ -68,7 +68,7 @@ function OpenDetailButton({ label, onClick }: { label: string; onClick: () => vo
         onClick()
       }}
       aria-label={`Open forecast details for ${label}`}
-      className="inline-flex items-center gap-1 rounded-md border border-border bg-sheet px-2 py-1 text-xs font-medium text-muted transition-colors hover:border-rule hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red"
+      className="inline-flex items-center gap-1 rounded-md border border-border bg-sheet px-2 py-1 text-xs font-medium text-muted transition-colors hover:border-rule hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green"
     >
       View detail
       <ChevronRight className="h-3 w-3" />

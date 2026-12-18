@@ -5,7 +5,7 @@ import { CafeSetupPrompt } from './CafeSetupPrompt'
 
 it('keeps the location and hours next steps until each is configured', () => {
   const view = render(<MemoryRouter><CafeSetupPrompt locationSet={false} hoursSet={false} /></MemoryRouter>)
-  expect(screen.getByRole('link', { name: 'Set cafe location' })).toHaveAttribute('href', '/settings?section=general&edit=hours')
+  expect(screen.getByRole('link', { name: 'Set cafe location' })).toHaveAttribute('href', '/settings?section=general&edit=cafe')
   expect(screen.getByRole('link', { name: 'Set trading hours' })).toHaveAttribute('href', '/settings?section=general&edit=hours')
   view.rerender(<MemoryRouter><CafeSetupPrompt locationSet={true} hoursSet={false} /></MemoryRouter>)
   expect(screen.queryByRole('link', { name: 'Set cafe location' })).not.toBeInTheDocument()

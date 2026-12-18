@@ -273,7 +273,7 @@ function CafeAccessPicker({
               type="checkbox"
               checked={checked}
               onChange={() => onToggle(cafe._id)}
-              className="h-4 w-4 rounded border-rule bg-sheet text-guava-red-text focus:ring-guava-red focus:ring-offset-0"
+              className="h-4 w-4 rounded border-rule bg-sheet text-guava-red-text focus:ring-guava-green focus:ring-offset-0"
             />
             <span className="truncate text-sm">{cafe.name}</span>
           </label>
@@ -742,6 +742,11 @@ export default function Team() {
         )}
 
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {(locationLimitReached || seatLimitReached) && (
+            <Link className="mr-auto py-2 text-sm text-guava-green" to="/settings?section=billing">
+              {locationLimitReached && seatLimitReached ? 'Team and locations full' : locationLimitReached ? 'All locations in use' : 'All seats in use'} · View plans
+            </Link>
+          )}
           <Button
             variant="outline"
             size="sm"

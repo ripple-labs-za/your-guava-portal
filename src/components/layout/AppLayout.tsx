@@ -83,7 +83,7 @@ export function AppLayout({ children, title }: AppLayoutProps) {
       <a
         href={`#${MAIN_CONTENT_ID}`}
         onClick={focusMain}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-60 focus:rounded-lg focus:border focus:border-guava-red/50 focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-text focus:outline-none focus:ring-2 focus:ring-guava-red"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-60 focus:rounded-lg focus:border focus:border-guava-green/50 focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-text focus:outline-none focus:ring-2 focus:ring-guava-green"
       >
         Skip to content
       </a>
