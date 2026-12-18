@@ -1,10 +1,10 @@
-import { Clock, Pencil, Save } from '@/components/ui/glyphs'
+import { Pencil, Save } from '@/components/ui/glyphs'
 import { tradingHoursSalesHint, UNSAVED_TRADING_HOURS_HINT } from '@/lib/tradingHoursHints'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { type useSettingsEditor } from '@/pages/settings/useSettingsEditor'
-import { DAY_LABELS, OVERNIGHT_UNSUPPORTED_HINT, formatTimeRange, StatusBanner } from '@/pages/settings/cafeSettings'
+import { DAY_LABELS, tradingWeekday, OVERNIGHT_UNSUPPORTED_HINT, formatTimeRange, StatusBanner } from '@/pages/settings/cafeSettings'
 
 export function TradingHours({ model }: { model: ReturnType<typeof useSettingsEditor> }) {
   const {
@@ -12,20 +12,14 @@ export function TradingHours({ model }: { model: ReturnType<typeof useSettingsEd
     setIsEditingHours, updateDay, handleHoursSave, handleHoursCancel, invalidDays, monday,
     copyWeekdays, hintByDay,
   } = model
+  const week = [...tradingHours].sort((a, b) => (a.dayOfWeek + 6) % 7 - (b.dayOfWeek + 6) % 7)
+  const today = tradingWeekday(loaded?.cafeTimezone)
   return (
     <>
-      <Card className="xl:col-span-2">
+      <Card className="settings-panel settings-hours">
         <CardHeader>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-guava-red-text" />
-                <CardTitle>Trading Hours</CardTitle>
-              </div>
-              <CardDescription className="mt-1">
-                Guava measures sales and forecast accuracy during open hours.
-              </CardDescription>
-            </div>
+          <div className="settings-heading">
+            <CardTitle>Trading Hours</CardTitle>
             {isOwner && !isEditingHours && (
               <Button
                 type="button"
@@ -52,36 +46,35 @@ export function TradingHours({ model }: { model: ReturnType<typeof useSettingsEd
                   <span role="status" className="text-xs text-muted">{copiedHours ? 'Copied. Review before saving.' : ''}</span>
                 </div>
               )}
-              <div className="rounded-lg border border-border bg-sheet divide-y divide-border">
-                <div className="hidden sm:grid sm:grid-cols-[140px_120px_1fr_1fr] gap-3 px-4 py-2.5 text-xs uppercase tracking-wider text-muted font-medium">
+              <div className="settings-week">
+                <div className="settings-time-labels">
                   <span>Day</span>
                   <span>Status</span>
                   <span>Opens</span>
                   <span>Closes</span>
                 </div>
-                {tradingHours.map((entry) => {
+                {week.map((entry) => {
                   const dayLabel = DAY_LABELS[entry.dayOfWeek]
                   const dayInvalid = invalidDays.has(entry.dayOfWeek)
                   const hintId = `hours-error-${entry.dayOfWeek}`
                   return (
                     <div
                       key={entry.dayOfWeek}
-                      className="grid grid-cols-2 sm:grid-cols-[140px_120px_1fr_1fr] gap-3 px-4 py-3 items-center"
+                      className="settings-time-row"
                     >
-                      <span className="text-sm font-medium text-text">{dayLabel}</span>
+                      <span className="settings-weekday">
+                        <span>{dayLabel}</span>
+                        <abbr title={dayLabel} aria-hidden="true">{dayLabel.slice(0, 3)}</abbr>
+                      </span>
                       <button
                         type="button"
                         role="switch"
                         aria-checked={entry.isOpen}
                         aria-label={`${dayLabel} ${entry.isOpen ? 'open' : 'closed'}`}
                         onClick={() => updateDay(entry.dayOfWeek, { isOpen: !entry.isOpen })}
-                        className={
-                          entry.isOpen
-                            ? 'min-h-10 px-3 rounded-full text-xs font-medium bg-guava-green/15 text-guava-green border border-guava-green/30 hover:bg-guava-green/25 transition-colors w-fit'
-                            : 'min-h-10 px-3 rounded-full text-xs font-medium bg-surface-2 text-muted border border-border hover:bg-surface-2 transition-colors w-fit'
-                        }
+                        className="settings-switch"
                       >
-                        {entry.isOpen ? 'Open' : 'Closed'}
+                        <span aria-hidden="true" />
                       </button>
                       <Input
                         type="time"
@@ -104,14 +97,14 @@ export function TradingHours({ model }: { model: ReturnType<typeof useSettingsEd
                       {/* The cafe's own sales disagreeing with this switch,
                           said where the switch is. */}
                       {hintByDay.has(entry.dayOfWeek) && (
-                        <p className="col-span-2 sm:col-span-4 text-xs text-guava-yellow">
+                        <p className="col-span-full text-xs text-guava-yellow">
                           {tradingHoursSalesHint(hintByDay.get(entry.dayOfWeek)!, loaded?.tradingHoursSaved !== false)}
                         </p>
                       )}
                       {/* Explained at the row, as it is typed — not saved up
                           for a banner at the bottom after Save is pressed. */}
                       {dayInvalid && (
-                        <p id={hintId} className="col-span-2 sm:col-span-4 text-xs text-danger">
+                        <p id={hintId} className="col-span-full text-xs text-danger">
                           {dayLabel}: {OVERNIGHT_UNSUPPORTED_HINT}
                         </p>
                       )}
@@ -137,10 +130,10 @@ export function TradingHours({ model }: { model: ReturnType<typeof useSettingsEd
             </form>
           ) : (
             <div className="space-y-4">
-              <div className="rounded-lg border border-border bg-sheet divide-y divide-border">
+              <div className="settings-week">
                 {/* Without this the card rendered an empty bordered rectangle
                     on a load failure, which reads as "no hours configured". */}
-                {tradingHours.length === 0 && (
+                {model.loadState === 'error' && tradingHours.length === 0 && (
                   <p className="px-4 py-6 text-center text-sm text-muted">
                     Trading hours could not be loaded.
                   </p>
@@ -148,14 +141,15 @@ export function TradingHours({ model }: { model: ReturnType<typeof useSettingsEd
                 {loaded?.tradingHoursSaved === false && (
                   <p className="px-4 py-3 text-xs text-muted">{UNSAVED_TRADING_HOURS_HINT}</p>
                 )}
-                {tradingHours.map((entry) => {
+                {week.map((entry) => {
                   const dayLabel = DAY_LABELS[entry.dayOfWeek]
                   return (
                     <div
                       key={entry.dayOfWeek}
-                      className="grid grid-cols-[1fr_auto] gap-3 px-4 py-3 items-center"
+                      className="settings-day"
+                      aria-current={dayLabel === today ? 'date' : undefined}
                     >
-                      <span className="text-sm font-medium text-text">{dayLabel}</span>
+                      <span className="settings-day-name">{dayLabel}</span>
                       <span
                         className={
                           entry.isOpen
@@ -174,6 +168,7 @@ export function TradingHours({ model }: { model: ReturnType<typeof useSettingsEd
                   )
                 })}
               </div>
+              <p className="settings-hint">Guava measures sales and forecast accuracy during open hours.</p>
               <StatusBanner state={hoursState} error={hoursError} />
             </div>
           )}

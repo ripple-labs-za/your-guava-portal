@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router'
 import { AuthContext } from '@/contexts/AuthContext'
 import userEvent from '@testing-library/user-event'
 import Settings from './Settings'
+import { tradingWeekday } from './settings/cafeSettings'
 import type { ReactNode } from 'react'
 
 // Mock assets
@@ -1242,5 +1243,18 @@ describe('Settings', () => {
         screen.queryByText(/your sales show trading on this day/i)
       ).toBeNull()
     })
+  })
+})
+
+describe('Café-local trading day', () => {
+  it('marks the local weekday when UTC is still on the previous day', () => {
+    const date = new Date('2026-12-17T23:00:00Z')
+    expect(tradingWeekday('Africa/Johannesburg', date)).toBe('Friday')
+    expect(tradingWeekday('America/New_York', date)).toBe('Thursday')
+  })
+
+  it('keeps hours accessible without guessing a day for an invalid or absent timezone', () => {
+    expect(tradingWeekday('Invalid/Zone')).toBeNull()
+    expect(tradingWeekday(undefined)).toBeNull()
   })
 })

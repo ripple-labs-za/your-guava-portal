@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 156" fill="none">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#ffeed3"/><stop offset="1" stop-color="#d49a74"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0.3" y2="1">
+      <stop stop-color="#193237"/><stop offset="1" stop-color="#39605d"/>
+    </linearGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#ff8b80"/><stop offset="1" stop-color="#ce4242"/>
+    </linearGradient>
+    <pattern id="stripes" width="36" height="52" patternUnits="userSpaceOnUse" x="10">
+      <path fill="url(#red)" d="M0 24h18v27H0z"/>
+      <path fill="#ffe7c4" d="M18 24h18v27H18z"/>
+    </pattern>
+    <g id="scallop">
+      <path fill="#ab393a" d="M0 49h18v4a9 9 0 0 1-18 0z"/>
+      <path fill="#edc8a2" d="M18 49h18v4a9 9 0 0 1-18 0z"/>
+    </g>
+    <g id="plant">
+      <path fill="#578a65" d="M17 36C-3 28 0 13 1 12q15 1 16 24"/>
+      <path fill="#a2c179" d="M17 35Q4 8 19 0q8 12-2 35"/>
+      <path fill="#6bb388" d="M17 36q0-22 16-23 1 16-16 23"/>
+      <path fill="#c7664c" d="M6 33h24l-4 19H10z"/>
+      <path fill="#f09b72" d="M5 33h26v5H5z"/>
+    </g>
+  </defs>
+  <ellipse fill="#080c0d" opacity=".18" cx="100" cy="142" rx="96" ry="6"/>
+  <path fill="url(#wall)" d="M25 17h150v120H25z"/>
+  <path fill="#ac674f" d="M22 16h156v8H22z"/>
+  <rect x="20" y="11" width="160" height="8" rx="3" fill="#efb28d"/>
+  <rect x="28" y="6" width="144" height="6" rx="2" fill="#995a46"/>
+  <path fill="#744736" d="M25 121h150v17H25z"/>
+  <path fill="#ffddad" d="M21 136h158v5H21z"/>
+  <path fill="#1b3434" d="M35 59h82v53H35zm90 0h40v77h-40z"/>
+  <path fill="url(#glass)" d="M39 63h74v45H39zm90 0h32v64h-32z"/>
+  <path d="M38 99h76v9H38z" fill="#b77452"/>
+  <path fill="#ffe6b2" d="M33 109h86v5H33z"/>
+  <path d="M51 62v13m49-13v13" stroke="#172f2e" stroke-width="2"/>
+  <path d="M44 77a7 7 0 0 1 14 0zm49 0a7 7 0 0 1 14 0z" fill="#ffc370"/>
+  <path d="M49 77h4m45 0h4" stroke="#fff1bc" stroke-width="3" stroke-linecap="round"/>
+  <path d="M65 83h19q0 13-10 13t-9-13" fill="#fff2d2"/>
+  <path d="M84 85q9-1 4 5l-6 2m-18 5h22M72 79c-4-4 3-5 0-9m6 9c-4-4 3-5 0-9" stroke="#fff2d2" stroke-width="2" stroke-linecap="round"/>
+  <path d="M145 61v66m-16-24h32" stroke="#1f3c39" stroke-width="3"/>
+  <circle cx="135" cy="96" r="2.4" fill="#ffbf77"/>
+  <path d="M25 25h150l15 25H10z" fill="url(#stripes)"/>
+  <use href="#scallop" x="10"/><use href="#scallop" x="46"/><use href="#scallop" x="82"/><use href="#scallop" x="118"/><use href="#scallop" x="154"/>
+  <use href="#plant" transform="translate(2 91)"/><use href="#plant" transform="translate(167 102) scale(.78)"/>
+</svg>

@@ -4,6 +4,7 @@
 @import "./styles/reports.css";
 @import "./styles/lists.css";
 @import "./styles/today.css";
+@import "./styles/settings.css";
 
 @font-face {
   font-family: Inter;
