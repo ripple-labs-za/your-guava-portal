@@ -44,7 +44,7 @@ export default function History() {
 
         {!loading && !error && history.length > 0 && meta && (
           <>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
+            <div className="accuracy-summary">
               {meta.liveAccuracy || meta.backtestAccuracy ? (
                 <>
                   {/* Lead with the average of each day's accuracy, not the
@@ -55,11 +55,13 @@ export default function History() {
                       actually experiences when ordering stock. */}
                   <StatPanel
                     label="Live revenue match"
+                    score={meta.liveAccuracy?.avgDailyRevenueAccuracy}
                     value={formatPercent(meta.liveAccuracy?.avgDailyRevenueAccuracy)}
                     detail={historyAccuracyDetail(meta.liveAccuracy, 'live')}
                   />
                   <StatPanel
                     label="Backtest revenue match"
+                    score={meta.backtestAccuracy?.avgDailyRevenueAccuracy}
                     value={formatPercent(meta.backtestAccuracy?.avgDailyRevenueAccuracy)}
                     detail={historyAccuracyDetail(meta.backtestAccuracy, 'backtest')}
                   />
@@ -67,17 +69,20 @@ export default function History() {
               ) : (
                 <StatPanel
                   label="Combined revenue match"
+                  score={meta.avgDailyRevenueAccuracy ?? meta.avgRevenueAccuracy}
                   value={formatPercent(meta.avgDailyRevenueAccuracy ?? meta.avgRevenueAccuracy)}
                   detail={`Typical day · ${formatPercent(meta.overallRevenueAccuracy ?? meta.avgRevenueAccuracy)} on period totals`}
                 />
               )}
-              <StatPanel label="Combined predicted" value={formatCurrency(meta.totalPredictedRevenue)} />
-              <StatPanel label="Combined actual" value={formatCurrency(meta.totalActualRevenue)} />
-              <StatPanel
-                label="Combined variance"
-                value={`${formatCurrency(meta.variance)} (${formatPercent(meta.variancePct, true)})`}
-                tone={varianceTone}
-              />
+              <div className="accuracy-totals">
+                <StatPanel label="Combined predicted" value={formatCurrency(meta.totalPredictedRevenue)} />
+                <StatPanel label="Combined actual" value={formatCurrency(meta.totalActualRevenue)} />
+                <StatPanel
+                  label="Combined variance"
+                  value={`${formatCurrency(meta.variance)} (${formatPercent(meta.variancePct, true)})`}
+                  tone={varianceTone}
+                />
+              </div>
             </div>
 
             {meta.backtestAccuracy?.note && <p className="text-xs text-muted">{meta.backtestAccuracy.note}</p>}
@@ -92,7 +97,7 @@ export default function History() {
               />
             )}
 
-            <div className="overflow-hidden rounded-lg border border-border bg-surface">
+            <div className="daily-history overflow-hidden rounded-lg border border-border bg-surface">
               <div className="flex flex-col gap-3 border-b border-border px-4 py-3 md:flex-row md:items-center md:justify-between">
                 <div>
                   <h2 className="text-sm font-semibold text-text">Daily prediction history</h2>

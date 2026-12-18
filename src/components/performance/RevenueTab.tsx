@@ -72,11 +72,14 @@ export function RevenueTab({ period, onWindow }: { period: PeriodId; onWindow: (
             <KpiCard
               label="Trend"
               value={data.trend === null ? <span role="img" aria-label="Trend unavailable">—</span> : formatTrend(data.trend)}
-              sub={trendCaption || undefined}
             />
           </>
         ) : null}
       </div>
+
+      {!loading && data && trendCaption && (
+        <div className="trend-period">Trend · {trendCaption}</div>
+      )}
 
       {/* Area Chart */}
       <Card>
