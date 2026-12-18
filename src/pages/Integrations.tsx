@@ -277,15 +277,8 @@ function ProviderCard({
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <div
-                className={cn(
-                  'w-7 h-7 rounded-lg flex items-center justify-center shrink-0',
-                  cfg.accentBg
-                )}
-              >
-                <Plug className={cn('w-3.5 h-3.5', cfg.accentColor)} />
-              </div>
-              <h3 className={cn('text-base font-semibold', cfg.accentColor)}>{cfg.name}</h3>
+              <Plug className="w-5 h-5 shrink-0 text-muted" />
+              <h3 className="text-base font-semibold text-text">{cfg.name}</h3>
             </div>
             <p className="text-muted text-sm leading-relaxed">{cfg.description}</p>
           </div>

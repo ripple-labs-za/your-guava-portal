@@ -14,7 +14,7 @@ import { accuracyBadgeVariant } from '@/components/forecasts/accuracyBand'
 import { useToday } from '@/components/today/useToday'
 import { ForecastSummary, formatDate, getDayLabel } from '@/components/today/Summary'
 import { PredictedOutput } from '@/components/today/Prep'
-import { ImpactFactorsCard, ForecastStatusCard, WeatherCard } from '@/components/today/ContextCards'
+import { ImpactFactorsCard, ForecastStatusCard } from '@/components/today/ContextCards'
 
 export default function Dashboard() {
   const { kpis, setupItems, activeForecast, weekForecasts, isClosedDay, isAwaitingHistory,
@@ -246,10 +246,7 @@ export default function Dashboard() {
       <div className="space-y-5 min-w-0">
         {setupPrompt}
         {activeForecast && !isLoading && (
-          <>
-            <ImpactFactorsCard forecast={activeForecast} />
-            <WeatherCard signals={activeForecast.signals} locationLabel={locationLabel} />
-          </>
+          <ImpactFactorsCard forecast={activeForecast} locationLabel={locationLabel} />
         )}
       </div>
       </div>

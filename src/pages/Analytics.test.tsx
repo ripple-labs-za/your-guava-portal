@@ -388,7 +388,7 @@ describe('Analytics', () => {
     expect(screen.getAllByText('Long White').length).toBeGreaterThan(0)
   })
 
-  it('uses dark-theme hover styling on the item bar chart', async () => {
+  it('uses the active theme for hover styling on the item bar chart', async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes('/analytics/items')) {
         return Promise.resolve({
@@ -429,11 +429,11 @@ describe('Analytics', () => {
 
     expect(screen.getByTestId('tooltip')).toHaveAttribute(
       'data-cursor-fill',
-      'rgba(77, 166, 59, 0.08)'
+      'var(--color-selected)'
     )
     expect(screen.getByTestId('bar')).toHaveAttribute(
       'data-active-fill',
-      '#62B84D'
+      'var(--color-brand)'
     )
   })
 

@@ -43,6 +43,7 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children, title }: AppLayoutProps) {
+  const [cafeName, setCafeName] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const mainRef = useRef<HTMLElement | null>(null)
   const headingRef = useRef<HTMLHeadingElement | null>(null)
@@ -87,12 +88,13 @@ export function AppLayout({ children, title }: AppLayoutProps) {
         Skip to content
       </a>
 
-      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
+      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} onCafeName={setCafeName} />
 
       <div className="xl:ml-[236px] flex flex-col min-h-screen">
         {/* Top Bar */}
         <header className="shell-header flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="min-w-0">
+            {cafeName && <p className="xl:hidden text-xs truncate text-muted font-medium mb-1">{cafeName}</p>}
             {title && (
               <h1
                 ref={headingRef}

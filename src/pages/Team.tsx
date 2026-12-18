@@ -101,20 +101,20 @@ function StatTile({
   tone?: 'neutral' | 'good' | 'warn'
 }) {
   const toneClass = {
-    neutral: 'bg-surface-2 text-muted',
-    good: 'bg-guava-green/10 text-guava-green',
-    warn: 'bg-guava-red/10 text-guava-red-text',
+    neutral: 'text-muted',
+    good: 'text-muted',
+    warn: 'text-guava-yellow',
   }[tone]
 
   return (
-    <div className="rounded-lg border border-border bg-sheet p-4">
+    <div className="rounded-2xl bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
           <p className="mt-2 text-2xl font-semibold tabular-nums text-text">{value}</p>
           {sub && <p className="mt-1 truncate text-xs text-muted">{sub}</p>}
         </div>
-        <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', toneClass)}>
+        <div className={cn('hidden sm:flex h-7 w-7 shrink-0 items-center justify-center', toneClass)}>
           <Icon className="h-4 w-4" />
         </div>
       </div>
@@ -758,7 +758,7 @@ export default function Team() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="team-summary">
           <StatTile
             label="Seats"
             value={loadError ? '-' : seatValue}

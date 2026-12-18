@@ -26,3 +26,15 @@
   border:1px solid var(--color-border) !important;
   border-radius:.75rem;
 }
+
+.team-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  background:var(--color-surface);
+  border-radius:1.25rem;
+}
+@media (width < 40rem) {
+  .team-summary > * { padding-inline:.75rem; }
+  .team-summary .truncate { white-space:normal; overflow-wrap:anywhere; }
+  .team-summary .uppercase { text-transform:none; letter-spacing:normal; }
+}

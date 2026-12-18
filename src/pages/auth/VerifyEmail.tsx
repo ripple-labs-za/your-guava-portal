@@ -99,13 +99,7 @@ export default function VerifyEmail() {
         )}
         {(state === 'verified' || state === 'error') && (
           <div className="text-center">
-            <div
-              className={
-                state === 'error'
-                  ? 'mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-danger/20'
-                  : 'mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-guava-green/10'
-              }
-            >
+            <div className="mx-auto mb-5 flex justify-center">
               {state === 'verified'
                 ? <CheckCircle className="h-6 w-6 text-guava-green" />
                 : <AlertCircle className="h-6 w-6 text-danger" />}

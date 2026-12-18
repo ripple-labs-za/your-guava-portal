@@ -114,7 +114,7 @@ export function ModelLearningPanel({
     <div className="rounded-lg border border-border bg-surface p-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-guava-red/10 p-2 text-guava-red-text">
+          <div className="pt-0.5 text-muted">
             <Sparkles className="h-4 w-4" />
           </div>
           <div>

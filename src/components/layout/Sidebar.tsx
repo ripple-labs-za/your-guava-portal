@@ -17,6 +17,7 @@ export const SIDEBAR_ID = 'app-sidebar'
 interface SidebarProps {
   isOpen?: boolean
   onClose?: () => void
+  onCafeName?: (name: string) => void
 }
 
 interface CafeOption {
@@ -24,11 +25,12 @@ interface CafeOption {
   name: string
 }
 
-export function Sidebar({ isOpen, onClose }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, onCafeName }: SidebarProps) {
   const { user, logout, switchCafe, isOwner } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [cafeName, setCafeName] = useState('')
+  useEffect(() => { onCafeName?.(cafeName) }, [cafeName, onCafeName])
   const [cafeList, setCafeList] = useState<CafeOption[]>([])
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const switcherButtonRef = useRef<HTMLButtonElement | null>(null)
