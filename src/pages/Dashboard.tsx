@@ -30,15 +30,26 @@ export default function Dashboard() {
   if (!isLoading && !hasData) {
     return (
       <AppLayout title="Today">
-        {setupPrompt}
-        <div className="flex flex-col items-center justify-center min-h-100 text-center">
+        <section className="mx-auto flex max-w-xl flex-col items-center px-2 py-6 text-center sm:py-14">
           <img className="first-sales" width="720" height="720" src="/art/studio/sales.webp" alt="" />
-          <h2 className="text-text text-lg font-semibold mb-2">No data yet</h2>
-          <p className="text-muted text-sm mb-6 max-w-xs">Upload your transaction data as a CSV or XLSX with dates, items and totals.</p>
-          <Button asChild>
-            <Link to="/data-health"><Upload className="w-4 h-4" />Upload Sales Data</Link>
+          <h2 className="text-balance text-3xl font-semibold tracking-tight">See what to prep tomorrow</h2>
+          <p className="mt-3 max-w-sm text-balance leading-relaxed text-muted">
+            Start with three weeks or more of sales from your till. Guava will show you what to make and how much.
+          </p>
+          <Button asChild variant="success" className="mt-6 min-h-12 px-8">
+            <Link to="/data-health"><Upload className="size-4" />Import sales</Link>
           </Button>
-        </div>
+          <p className="mt-3 text-sm text-muted">CSV or Excel · You can add more history later</p>
+          {cafeSetup && (!cafeSetup.locationSet || !cafeSetup.hoursSet) && (
+            <details className="mt-7 w-full max-w-md border-t border-border pt-3 text-sm">
+              <summary className="cursor-pointer py-3 font-medium">Optional café settings</summary>
+              <div className="flex flex-wrap justify-center gap-x-5 text-brand">
+                {!cafeSetup.locationSet && <Link className="py-3" to="/settings?section=general&edit=cafe&from=first-import">Set cafe location</Link>}
+                {!cafeSetup.hoursSet && <Link className="py-3" to="/settings?section=general&edit=hours&from=first-import">Set trading hours</Link>}
+              </div>
+            </details>
+          )}
+        </section>
       </AppLayout>
     )
   }

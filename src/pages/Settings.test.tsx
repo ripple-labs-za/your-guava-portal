@@ -1000,6 +1000,14 @@ describe('Settings', () => {
       expect(screen.getByLabelText('City (used for weather)')).toBeInTheDocument()
     })
   })
+  it('keeps the first import location step focused and links back to the file', async () => {
+    window.history.pushState({}, '', '/settings?section=general&edit=cafe&from=first-import')
+    renderWithAuth(<Settings />)
+    expect(await screen.findByLabelText(/City \(used for weather\)/i)).toBeVisible()
+    expect(screen.queryByLabelText(/Street Address/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to import' })).toHaveAttribute('href', '/data-health')
+  })
+
   it('opens the cafe editor when sent here to set the location', async () => {
     // Today and Factors say "Set cafe location". Landing on the read-only
     // summary makes that a lie: latitude and longitude only exist once the

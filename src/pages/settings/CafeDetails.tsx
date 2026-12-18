@@ -42,114 +42,124 @@ export function CafeDetails({ model }: { model: ReturnType<typeof useSettingsEdi
         <CardContent>
           {isEditingCafe ? (
             <form tabIndex={-1} aria-label="Cafe details" id="cafe-editor" onSubmit={handleCafeSave} className="space-y-5 pb-4" noValidate>
-              <div className="space-y-1.5">
-                <Label htmlFor="cafe-name">Cafe Name</Label>
-                <Input
-                  id="cafe-name"
-                  value={cafeName}
-                  onChange={(e) => {
-                    setCafeName(e.target.value)
-                    if (cafeNameInvalid) setCafeNameInvalid(false)
-                  }}
-                  placeholder="The Good Bean"
-                  aria-invalid={cafeNameInvalid || undefined}
-                  aria-describedby={cafeNameInvalid ? 'cafe-name-error' : undefined}
-                />
-                {cafeNameInvalid && (
-                  <p id="cafe-name-error" role="alert" className="text-xs text-danger">
-                    Cafe name must be between {CAFE_NAME_MIN} and {CAFE_NAME_MAX} characters.
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs uppercase tracking-wider text-muted font-medium">Address</p>
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cafe-address">Street Address</Label>
-                    <Input id="cafe-address" value={cafeAddress} onChange={(e) => setCafeAddress(e.target.value)} placeholder="123 Long Street" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cafe-address-line2">
-                      Apartment, suite, floor <span className="text-muted font-normal">(optional)</span>
-                    </Label>
-                    <Input id="cafe-address-line2" value={cafeAddressLine2} onChange={(e) => setCafeAddressLine2(e.target.value)} placeholder="Shop 4, Ground Floor" />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="cafe-city">City (used for weather)</Label>
-                      <Input id="cafe-city" value={cafeCity} onChange={(e) => setCafeCity(e.target.value)} placeholder="Cape Town" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="cafe-province">Province</Label>
-                      <select
-                        id="cafe-province"
-                        value={cafeProvince}
-                        onChange={(e) => setCafeProvince(e.target.value)}
-                        className="flex h-9 w-full rounded-lg border border-border bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                      >
-                        <option value="">Select a province</option>
-                        {ZA_PROVINCES.map((province) => (
-                          <option key={province} value={province}>{province}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="cafe-suburb">Suburb</Label>
-                      <Input id="cafe-suburb" value={cafeSuburb} onChange={(e) => setCafeSuburb(e.target.value)} placeholder="Sea Point" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="cafe-postal-code">Postal Code</Label>
-                      <Input id="cafe-postal-code" value={cafePostalCode} onChange={(e) => setCafePostalCode(e.target.value)} placeholder="8005" inputMode="numeric" />
-                    </div>
-                    <div className="space-y-1.5 sm:col-span-2">
-                      <Label htmlFor="cafe-country">Country</Label>
-                      <Input id="cafe-country" value={cafeCountry} onChange={(e) => setCafeCountry(e.target.value)} placeholder="South Africa" />
-                    </div>
-                  </div>
+              {model.searchParams.get('from') === 'first-import' && !cafeNameInvalid ? (
+                <div className="space-y-1.5">
+                  <Label htmlFor="cafe-city">City (used for weather)</Label>
+                  <Input id="cafe-city" autoComplete="address-level2" value={cafeCity}
+                    onChange={(e) => setCafeCity(e.target.value)} placeholder="Cape Town" />
                 </div>
-              </div>
-
-              <div className="space-y-3">
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-muted font-medium">Forecast coordinates (optional)</p>
-                  {/* Since F-2 the weather is looked up by the cafe's city when these are blank,
-                      so they are an optional refinement and the city is what matters. */}
-                  <p className="mt-1 text-xs text-muted">
-                    Weather uses your city when coordinates are blank. Enter both to pinpoint your café.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              ) : (
+                <>
                   <div className="space-y-1.5">
-                    <Label htmlFor="cafe-latitude">Latitude</Label>
+                    <Label htmlFor="cafe-name">Cafe Name</Label>
                     <Input
-                      id="cafe-latitude"
-                      type="number"
-                      inputMode="decimal"
-                      min="-90"
-                      max="90"
-                      step="any"
-                      value={cafeLatitude}
-                      onChange={(e) => setCafeLatitude(e.target.value)}
-                      placeholder="-33.9249"
+                      id="cafe-name"
+                      value={cafeName}
+                      onChange={(e) => {
+                        setCafeName(e.target.value)
+                        if (cafeNameInvalid) setCafeNameInvalid(false)
+                      }}
+                      placeholder="The Good Bean"
+                      aria-invalid={cafeNameInvalid || undefined}
+                      aria-describedby={cafeNameInvalid ? 'cafe-name-error' : undefined}
                     />
+                    {cafeNameInvalid && (
+                      <p id="cafe-name-error" role="alert" className="text-xs text-danger">
+                        Cafe name must be between {CAFE_NAME_MIN} and {CAFE_NAME_MAX} characters.
+                      </p>
+                    )}
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cafe-longitude">Longitude</Label>
-                    <Input
-                      id="cafe-longitude"
-                      type="number"
-                      inputMode="decimal"
-                      min="-180"
-                      max="180"
-                      step="any"
-                      value={cafeLongitude}
-                      onChange={(e) => setCafeLongitude(e.target.value)}
-                      placeholder="18.4241"
-                    />
+
+                  <div className="space-y-3">
+                    <p className="text-xs uppercase tracking-wider text-muted font-medium">Address</p>
+                    <div className="space-y-3">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="cafe-address">Street Address</Label>
+                        <Input id="cafe-address" value={cafeAddress} onChange={(e) => setCafeAddress(e.target.value)} placeholder="123 Long Street" />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="cafe-address-line2">
+                          Apartment, suite, floor <span className="text-muted font-normal">(optional)</span>
+                        </Label>
+                        <Input id="cafe-address-line2" value={cafeAddressLine2} onChange={(e) => setCafeAddressLine2(e.target.value)} placeholder="Shop 4, Ground Floor" />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="cafe-city">City (used for weather)</Label>
+                          <Input id="cafe-city" value={cafeCity} onChange={(e) => setCafeCity(e.target.value)} placeholder="Cape Town" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="cafe-province">Province</Label>
+                          <select
+                            id="cafe-province"
+                            value={cafeProvince}
+                            onChange={(e) => setCafeProvince(e.target.value)}
+                            className="flex h-9 w-full rounded-lg border border-border bg-sheet px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                          >
+                            <option value="">Select a province</option>
+                            {ZA_PROVINCES.map((province) => (
+                              <option key={province} value={province}>{province}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="cafe-suburb">Suburb</Label>
+                          <Input id="cafe-suburb" value={cafeSuburb} onChange={(e) => setCafeSuburb(e.target.value)} placeholder="Sea Point" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="cafe-postal-code">Postal Code</Label>
+                          <Input id="cafe-postal-code" value={cafePostalCode} onChange={(e) => setCafePostalCode(e.target.value)} placeholder="8005" inputMode="numeric" />
+                        </div>
+                        <div className="space-y-1.5 sm:col-span-2">
+                          <Label htmlFor="cafe-country">Country</Label>
+                          <Input id="cafe-country" value={cafeCountry} onChange={(e) => setCafeCountry(e.target.value)} placeholder="South Africa" />
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-xs uppercase tracking-wider text-muted font-medium">Forecast coordinates (optional)</p>
+                      {/* Since F-2 the weather is looked up by the cafe's city when these are blank,
+                          so they are an optional refinement and the city is what matters. */}
+                      <p className="mt-1 text-xs text-muted">
+                        Weather uses your city when coordinates are blank. Enter both to pinpoint your café.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="cafe-latitude">Latitude</Label>
+                        <Input
+                          id="cafe-latitude"
+                          type="number"
+                          inputMode="decimal"
+                          min="-90"
+                          max="90"
+                          step="any"
+                          value={cafeLatitude}
+                          onChange={(e) => setCafeLatitude(e.target.value)}
+                          placeholder="-33.9249"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="cafe-longitude">Longitude</Label>
+                        <Input
+                          id="cafe-longitude"
+                          type="number"
+                          inputMode="decimal"
+                          min="-180"
+                          max="180"
+                          step="any"
+                          value={cafeLongitude}
+                          onChange={(e) => setCafeLongitude(e.target.value)}
+                          placeholder="18.4241"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
 
               <CafeTimezoneField value={cafeTimezone} editable={loaded?.timezoneEditable === true} onChange={setCafeTimezone} />
 

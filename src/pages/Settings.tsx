@@ -25,6 +25,9 @@ export default function Settings() {
 
   return (
     <AppLayout title="Settings">
+      {model.searchParams.get('from') === 'first-import' && (
+        <Link to="/data-health" className="mb-3 inline-flex min-h-11 items-center font-medium text-brand">Back to import</Link>
+      )}
       <div className="settings-page">
         <nav className="settings-nav" aria-label="Settings sections">
           {visibleSections.map(({ icon: Icon, id, label }) => (

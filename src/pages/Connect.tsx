@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { reviewMessage } from '@/lib/uploads'
 import { useAuth } from '@/hooks/useAuth'
 import { ColumnMappingWizard } from '@/components/upload/ColumnMappingWizard'
@@ -25,6 +26,7 @@ export default function Connect() {
     finishConfirmation, fetchDataStatus, cancelUpload, onFileChange, openFilePicker,
   } = model
 
+  const firstImport = dataStatus?.totalTransactions === 0 && uploadState !== 'success'
   return (
     <AppLayout title="Data Health">
       {model.decision.panel}
@@ -39,23 +41,22 @@ export default function Connect() {
         />
 
         <div className="import-pair">
-          <DataStatusCard
-            status={dataStatus}
-            tradingHours={tradingHours}
-            loading={dataStatusLoading}
-            error={dataStatusError}
-            uploadDisabled={wizardOpen}
-            onRetry={() => fetchDataStatus()}
-            onUploadClick={openFilePicker}
-          />
-
           <Card className="import-box">
             <CardHeader>
               <div className="flex items-center gap-2">
-                <CardTitle>Upload Sales Data</CardTitle>
+                <CardTitle>{firstImport ? 'Import your first sales' : 'Upload Sales Data'}</CardTitle>
               </div>
               {uploadState === 'idle' && !wizardOpen && (
                 <>
+                  {firstImport && model.timezone && (
+                    <div className="text-sm text-muted">
+                      Sales use {model.timezone}. {isOwner && (
+                        <Link className="font-medium text-brand" to="/settings?section=general&edit=cafe&from=first-import">
+                          Change before importing
+                        </Link>
+                      )}
+                    </div>
+                  )}
                   <CardDescription>Standard and manual matching are free.</CardDescription>
                   {(isOwner || user?.permissions?.canSpendCredits) && (
                     <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
@@ -71,6 +72,32 @@ export default function Connect() {
               <ImportProgress model={model} />
             </CardContent>
           </Card>
+          {firstImport ? (
+            <Card>
+              <CardHeader><CardTitle>Export from your till</CardTitle></CardHeader>
+              <CardContent className="space-y-5 text-sm">
+                <div>
+                  <h3 className="font-semibold">Yoco</h3>
+                  <p className="mt-1 leading-relaxed text-muted">Export your transaction history as a CSV. Include receipts and item names so Guava can recognise the file.</p>
+                </div>
+                <div>
+                  <h3 className="font-semibold">Other tills</h3>
+                  <p className="mt-1 leading-relaxed text-muted">Export itemised sales with a date, items and total for each receipt. Include the time and receipt ID if available.</p>
+                </div>
+                <p className="border-t border-border pt-4">Start with the last three weeks. Split larger exports by month.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <DataStatusCard
+            status={dataStatus}
+            tradingHours={tradingHours}
+            loading={dataStatusLoading}
+            error={dataStatusError}
+            uploadDisabled={wizardOpen}
+            onRetry={() => fetchDataStatus()}
+            onUploadClick={openFilePicker}
+          />
+          )}
         </div>
 
         <UploadHistoryCard refreshKey={historyRefreshKey} canRemove={isOwner} />

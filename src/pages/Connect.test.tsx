@@ -107,6 +107,13 @@ describe('Connect', () => {
     })
   })
 
+  it('starts with the file instead of an empty coverage chart', async () => {
+    render(<Connect />)
+    expect(await screen.findByText('Import your first sales')).toBeVisible()
+    expect(screen.getByText(/Yoco/i)).toBeVisible()
+    expect(screen.queryByText('Last 30 days')).not.toBeInTheDocument()
+  })
+
   it('renders upload dropzone', async () => {
     render(<Connect />)
 

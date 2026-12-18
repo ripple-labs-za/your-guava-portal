@@ -13,6 +13,7 @@ export function useSalesStatus() {
   const decision = useDecision()
   const { isOwner } = useAuth()
   // ── Data status state ────────────────────────────────────────────
+  const [timezone, setTimezone] = useState<string>()
   const [dataStatus, setDataStatus] = useState<DataStatus | null>(null)
   const [tradingHours, setTradingHours] = useState<TradingHoursEntry[]>([])
   const [dataStatusLoading, setDataStatusLoading] = useState(true)
@@ -119,6 +120,7 @@ export function useSalesStatus() {
         api.get<{ cafe: Cafe }>('/cafe/me', { signal }).catch(() => null),
       ])
       const cafe = cafeResponse?.data?.cafe
+      setTimezone(cafe?.timezone)
       setTradingHours(cafe?.tradingHoursSaved === false ? [] : cafe?.tradingHours || [])
       setDataStatus(data.data)
     } catch {
@@ -141,7 +143,7 @@ export function useSalesStatus() {
 
   return {
     decision,
-    isOwner, dataStatus, tradingHours, dataStatusLoading, dataStatusError, isDragging,
+    isOwner, timezone, dataStatus, tradingHours, dataStatusLoading, dataStatusError, isDragging,
     setIsDragging, historyRefreshKey, setHistoryRefreshKey, uploadState, setUploadState,
     uploadPhase, setUploadPhase, progress, setProgress, result, setResult, itemsNeedingMatch,
     errorMsg, setErrorMsg, extraFilesNotice, setExtraFilesNotice, lastUpload, stageResponse,

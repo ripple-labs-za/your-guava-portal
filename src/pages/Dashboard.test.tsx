@@ -133,10 +133,11 @@ describe('Dashboard', () => {
     render(<Dashboard />)
 
     await waitFor(() => {
-      expect(screen.getByText('No data yet')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'See what to prep tomorrow' })).toBeInTheDocument()
     })
 
-    expect(screen.getByText(/upload your transaction data/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Import sales' })).toHaveAttribute('href', '/data-health')
+    expect(screen.getByText(/three weeks/i)).toBeInTheDocument()
   })
 
   it('renders day selector with correct days', async () => {
