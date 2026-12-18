@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/shell.css";
+@import "./styles/guidance.css";
 @import "./styles/planning.css";
 @import "./styles/reports.css";
 @import "./styles/lists.css";
