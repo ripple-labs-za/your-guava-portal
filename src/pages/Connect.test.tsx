@@ -770,6 +770,17 @@ describe('Connect mapping wizard lifecycle', () => {
     mockPost.mockImplementation(stageOnly(true))
   })
 
+  it.each([true, false])('only authorises ten credits when selected for this file (%s)', async (allow) => {
+    render(<Connect />)
+    const optIn = await screen.findByRole('checkbox', { name: /10 credits/i })
+    expect(optIn).not.toBeChecked()
+    if (allow) fireEvent.click(optIn)
+    pickFile(new File(['a,b'], 'data.csv', { type: 'text/csv' }))
+    await screen.findByTestId('column-mapping-wizard')
+    const form = mockPost.mock.calls.find(([path]) => path === '/transactions/upload')![1] as FormData
+    expect(form.get('mappingCreditLimit')).toBe(allow ? '10' : null)
+  })
+
   it('takes the drop zone away while the wizard is open', async () => {
     render(<Connect />)
     await screen.findByText(/drop your sales csv/i)

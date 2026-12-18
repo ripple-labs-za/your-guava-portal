@@ -1,3 +1,4 @@
+import { useAuth } from '@/hooks/useAuth'
 import { ColumnMappingWizard } from '@/components/upload/ColumnMappingWizard'
 import { UploadHistoryCard } from '@/components/upload/UploadHistoryCard'
 import { SavedMappingCard } from '@/components/upload/SavedMappingCard'
@@ -14,6 +15,7 @@ import { ImportProgress } from '@/pages/sales/ImportProgress'
 
 export default function Connect() {
   const model = useSalesImport()
+  const { user } = useAuth()
   const {
     isOwner, dataStatus, tradingHours, dataStatusLoading, dataStatusError, historyRefreshKey,
     setHistoryRefreshKey, uploadState, setUploadState, uploadPhase, setUploadPhase, progress,
@@ -51,10 +53,18 @@ export default function Connect() {
               <div className="flex items-center gap-2">
                 <CardTitle>Upload Sales Data</CardTitle>
               </div>
-              <CardDescription>
-                For unfamiliar formats,
-                a new AI mapping uses 10 Guava Credits.
-              </CardDescription>
+              {uploadState === 'idle' && !wizardOpen && (
+                <>
+                  <CardDescription>Standard and manual matching are free.</CardDescription>
+                  {(isOwner || user?.permissions?.canSpendCredits) && (
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                      <input type="checkbox" className="size-5 shrink-0 accent-guava-green"
+                        checked={model.allowMapping} onChange={(e) => model.setAllowMapping(e.target.checked)} />
+                      Use AI if needed for this file (10 credits)
+                    </label>
+                  )}
+                </>
+              )}
             </CardHeader>
             <CardContent className="space-y-4">
               <ImportProgress model={model} />

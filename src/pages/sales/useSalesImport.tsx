@@ -1,4 +1,4 @@
-import { type DragEvent, type ChangeEvent } from 'react'
+import { useState, type DragEvent, type ChangeEvent } from 'react'
 import type { StageUploadResponse } from '@/types/upload'
 import api from '@/lib/api'
 import { XLS_GUIDANCE, INVALID_TYPE } from '@/lib/uploadMessages'
@@ -8,6 +8,7 @@ import { useSalesStatus } from '@/pages/sales/useSalesStatus'
 
 export function useSalesImport() {
   const state = useSalesStatus()
+  const [allowMapping, setAllowMapping] = useState(false)
   const {
     setIsDragging, setUploadState, setUploadPhase, setProgress, result, setResult, setErrorMsg,
     setExtraFilesNotice, setStageResponse, setStageErrorMsg, fileInputRef, uploadAbortRef,
@@ -15,6 +16,7 @@ export function useSalesImport() {
     handleUploadFailure,
   } = state
   const handleFile = async (file: File) => {
+    setAllowMapping(false)
     const validTypes = [
       'text/csv',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -51,6 +53,7 @@ export function useSalesImport() {
 
     const formData = new FormData()
     formData.append('file', file)
+    if (allowMapping) formData.append('mappingCreditLimit', '10')
 
     try {
       const { data } = await api.post<StageUploadResponse>('/transactions/upload', formData, {
@@ -162,7 +165,7 @@ export function useSalesImport() {
       : null
 
   return {
-    ...state, cancelUpload, onDrop, onFileChange, reset, openFilePicker, actualsWereFilled,
+    ...state, allowMapping, setAllowMapping, cancelUpload, onDrop, onFileChange, reset, openFilePicker, actualsWereFilled,
     forwardTarget, importedDaysCount,
   } as const
 }
