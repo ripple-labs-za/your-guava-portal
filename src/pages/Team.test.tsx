@@ -778,7 +778,6 @@ describe('Team', () => {
   })
 
   it('confirms before discarding a part-filled invite', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
     mockGet.mockImplementation((url: string) => {
       if (url.includes('/team')) return Promise.resolve({ data: { success: true, members: [] } })
       if (url.includes('/cafe/list')) {
@@ -793,10 +792,11 @@ describe('Team', () => {
     await userEvent.type(screen.getByPlaceholderText('Team member name'), 'Half typed')
     await userEvent.click(screen.getByRole('button', { name: /close add team member/i }))
 
-    expect(confirmSpy).toHaveBeenCalled()
+    expect(await screen.findByRole('alertdialog', { name: 'Discard changes?' })).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
     // Declined: the work must still be there.
     expect(screen.getByDisplayValue('Half typed')).toBeInTheDocument()
-    confirmSpy.mockRestore()
+
   })
 
   // ── Ownership transfer ──────────────────────────────────────────────────────
