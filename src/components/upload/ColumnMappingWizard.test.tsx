@@ -12,6 +12,12 @@ const preview = [
 const baseMapping: ColumnMapping = { date: 'When', items: 'Description', total: 'Amount' }
 
 describe('ColumnMappingWizard', () => {
+  it('uses the same sales terminology for Excel and CSV previews', () => {
+    render(<ColumnMappingWizard open headers={headers} preview={preview}
+      onConfirm={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByRole('heading', { name: 'Match your sales columns' })).toBeVisible()
+  })
+
   it('keeps unused extras tucked away and exposes a reused column for correction', async () => {
     const user = userEvent.setup()
     render(<ColumnMappingWizard open headers={headers} preview={preview} initialMapping={baseMapping}

@@ -11,7 +11,7 @@ vi.mock('@/components/upload/ColumnMappingWizard', () => ({
   ColumnMappingWizard: ({ open, onCancel, assistiveNotice, errorMessage }: { open: boolean; onCancel: () => void; assistiveNotice?: string | null; errorMessage?: string | null }) =>
     open ? (
       <div data-testid="column-mapping-wizard">
-        Map your CSV columns
+        Match your sales columns
         <p>{assistiveNotice}</p>
         <p>{errorMessage}</p>
         <button onClick={onCancel}>Cancel mapping</button>
@@ -372,7 +372,7 @@ describe('Connect', () => {
       expect(screen.getByTestId('column-mapping-wizard')).toBeInTheDocument()
     })
 
-    expect(screen.getByText('Map your CSV columns')).toBeInTheDocument()
+    expect(screen.getByText('Match your sales columns')).toBeInTheDocument()
     expect(screen.getByText(/AI column matching is paused for up to a minute/i)).toBeInTheDocument()
   })
 
