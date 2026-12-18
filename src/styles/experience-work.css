@@ -59,3 +59,15 @@
   .plan-jump { padding: .9rem; gap: .7rem; }
   .daily-grid [aria-label="Show products"] button { min-height: 2.75rem; }
 }
+
+.team-overview > img { display: none; }
+.team-overview > div + div { border-left: 1px solid var(--color-border); border-radius: 0; }
+.team-overview > div { min-width: 0; overflow-wrap: anywhere; }
+.team-overview > div .truncate { white-space: normal; overflow-wrap: anywhere; }
+.team-overview > div:last-child { border-radius: 0 1.25rem 1.25rem 0; }
+@media (width >= 56rem) {
+  .team-overview { grid-template-columns: 10rem repeat(3,minmax(0,1fr)); align-items: center; padding: .9rem; }
+  .team-overview > img { display: block; margin: auto; width: 8rem; }
+  .team-overview > div { padding-inline: 1.6rem; }
+  .team-overview .uppercase { text-transform: none; letter-spacing: 0; font-size: .875rem; }
+}
