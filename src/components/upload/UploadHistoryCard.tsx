@@ -5,8 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import api from '@/lib/api'
-import { deleteUploadConsequence } from '@/lib/uploadMessages'
-import type { Upload, UploadListItem, UploadStatus } from '@/types/upload'
+import { deleteUploadConsequence, rowsAddedLine, uploadStatusView } from '@/lib/uploadMessages'
+import type { Upload, UploadListItem } from '@/types/upload'
 
 const PAGE_SIZE = 20
 
@@ -17,49 +17,9 @@ interface UploadsPagination {
   pages: number
 }
 
-const statusColor: Record<string, 'success' | 'secondary' | 'destructive'> = {
-  completed: 'success',
-  pending_mapping: 'secondary',
-  parsing: 'secondary',
-  failed: 'destructive',
-  deleted: 'secondary',
-}
-
-// The raw enum leaked straight into the table, so an owner saw "pending_mapping"
-// where they needed a sentence. Every status maps to copy; there is no
-// fallthrough that can print an internal name again.
-// Shared with UploadDetail so an owner never sees a raw enum on either surface.
-export const statusLabel: Record<UploadStatus, string> = {
-  completed: 'Imported',
-  pending_mapping: 'Needs mapping',
-  parsing: 'Importing…',
-  failed: 'Failed',
-  deleted: 'Removed',
-}
-
-/**
- * Whether a rejected upload was in fact a benign re-upload of rows already
- * stored. The API sends no machine-readable code on this path — the duplicate
- * guard in uploads.controller.js throws a 409 whose only distinguishing feature
- * is its prose, and 409 alone is shared with four unrelated conflicts — so this
- * has to match on the message. Both surfaces that care (this card's badge and
- * the Data Health upload panel) call this one function, so when the API grows a
- * code there is a single place to change.
- */
-export function isDuplicateUploadMessage(message?: string | null): boolean {
-  return /already exist/i.test(message || '')
-}
-
-// Two cases deserve softer treatment than the raw status:
-//   - completed with nothing imported is not a success worth a green tick
-//   - the API rejects a re-upload of an already-imported file as `failed`, but
-//     re-uploading last week's export is routine housekeeping, not an error
-const statusBadge = (status: UploadStatus, imported: number, errorMessage?: string) => {
-  if (isDuplicateUploadMessage(errorMessage) || (status === 'completed' && !imported)) {
-    return { tone: 'secondary' as const, label: 'no new rows' };
-  }
-  return { tone: statusColor[status] || ('secondary' as const), label: statusLabel[status] || 'Unknown' };
-};
+// The status words and the duplicate rule live in uploadMessages so this card and UploadDetail say the same
+// thing about the same file (Q-14); re-exported for the callers that import them from here.
+export { isDuplicateUploadMessage, statusLabel } from '@/lib/uploadMessages'
 
 const MAPPING_SOURCE_LABEL: Record<NonNullable<Upload['mappingSource']>, string> = {
   yoco: 'POS preset',
@@ -271,15 +231,11 @@ export function UploadHistoryCard({ refreshKey = 0, canRemove = false }: UploadH
                       </td>
                       <td>
                         {(() => {
-                          const badge = statusBadge(u.status, u.stats.imported, u.errorMessage)
-                          // The reason was fetched and thrown away, so a failed import
-                          // read as the word 'Failed' and nothing else. A duplicate
-                          // already reads as 'no new rows', which says it better than
-                          // the raw server string would.
-                          const reason =
-                            u.errorMessage && !isDuplicateUploadMessage(u.errorMessage)
-                              ? u.errorMessage
-                              : null
+                          const badge = uploadStatusView(u)
+                          // A real failure shows its reason; anything else gets the same one-line
+                          // count the upload's page shows ("2 of 5 rows added; 3 already imported.").
+                          const reason = badge.tone === 'destructive' ? u.errorMessage : null
+                          const line = reason ? null : rowsAddedLine(u)
                           return (
                             <>
                               <Badge variant={badge.tone}>{badge.label}</Badge>
@@ -289,6 +245,11 @@ export function UploadHistoryCard({ refreshKey = 0, canRemove = false }: UploadH
                                   title={reason}
                                 >
                                   {reason}
+                                </span>
+                              )}
+                              {line && (
+                                <span className="mt-1 block max-w-60 truncate text-xs text-muted" title={line}>
+                                  {line}
                                 </span>
                               )}
                             </>

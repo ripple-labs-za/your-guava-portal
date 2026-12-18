@@ -1,4 +1,4 @@
-import type { StageUploadResponse, DeleteUploadResponse, SavedMappingStatus, UploadOverlap, UploadOverlapStats } from '@/types/upload'
+import type { StageUploadResponse, DeleteUploadResponse, SavedMappingStatus, Upload, UploadOverlap, UploadOverlapStats, UploadStatus } from '@/types/upload'
 
 type MappingNoticeInput = Pick<StageUploadResponse, 'mappingAssistedByAi' | 'mappingCreditsUsed' | 'mappingAiUnavailableReason'>
 
@@ -123,6 +123,77 @@ export const skippedRowSentences = (
     .map((key) => SKIP_REASON_COPY[key]?.(counts[key])
       ?? `${rowCount(counts[key])} ${counts[key] === 1 ? 'was' : 'were'} skipped (${key.replace(/_/g, ' ')}).`)
   return overlapMessage ? [overlapMessage, ...sentences] : sentences
+}
+
+// The raw enum leaked straight into the table, so an owner saw "pending_mapping" where they needed a sentence.
+// Every status maps to copy; Data Health's history and the upload's own page both read it from here.
+export const statusLabel: Record<UploadStatus, string> = {
+  completed: 'Imported',
+  pending_mapping: 'Needs mapping',
+  parsing: 'Importing…',
+  failed: 'Failed',
+  deleted: 'Removed',
+}
+
+const STATUS_TONE: Record<UploadStatus, UploadStatusView['tone']> = {
+  completed: 'success',
+  pending_mapping: 'secondary',
+  parsing: 'secondary',
+  failed: 'destructive',
+  deleted: 'secondary',
+}
+
+/**
+ * Whether an upload was refused because every row was already stored. The stored upload carries only the message
+ * (the UPLOAD_NO_NEW_ROWS code is on the 409 response alone), so this matches on its wording; every surface that
+ * cares calls this one function.
+ */
+export function isDuplicateUploadMessage(message?: string | null): boolean {
+  return /already exist/i.test(message || '')
+}
+
+type UploadSummary = Pick<Upload, 'status' | 'stats' | 'errorMessage'>
+export interface UploadStatusView { tone: 'success' | 'secondary' | 'destructive'; label: string }
+
+/**
+ * The status an owner sees for one upload, the same on Data Health and on the upload's page (Q-14). Re-uploading an
+ * export already imported is routine housekeeping, so it reads "Already imported" in a neutral tone, never Failed;
+ * an upload that holds rows keeps its own status even if a later remap was refused as a duplicate.
+ */
+export function uploadStatusView({ status, stats, errorMessage }: UploadSummary): UploadStatusView {
+  const imported = stats?.imported ?? 0
+  if (imported === 0 && isDuplicateUploadMessage(errorMessage)) return { tone: 'secondary', label: 'Already imported' }
+  if (status === 'completed' && imported === 0) return { tone: 'secondary', label: 'No new rows' }
+  return { tone: STATUS_TONE[status] ?? 'secondary', label: statusLabel[status] ?? 'Unknown' }
+}
+
+const ADDED_REASON_COPY: Record<string, (n: string) => string> = {
+  duplicate: (n) => `${n} already imported`,
+  in_file_duplicate: (n) => `${n} repeated in the file`,
+  status_not_approved: (n) => `${n} not a completed sale`,
+  refund_netted: (n) => `${n} refunds netted into their sales`,
+}
+
+/**
+ * "2 of 5 rows added; 3 already imported." One line saying what an import added and why the rest was not, or null
+ * while the upload has not finished. The sentences under it on the upload's page give the detail.
+ */
+export function rowsAddedLine({ status, stats, errorMessage }: UploadSummary): string | null {
+  const imported = stats?.imported ?? 0
+  if (imported === 0 && isDuplicateUploadMessage(errorMessage)) return 'No rows added: every sale in this file was already imported.'
+  if (status !== 'completed' || !stats?.totalRows) return null
+  const fmt = (n: number) => n.toLocaleString('en-ZA')
+  if (imported >= stats.totalRows) return `All ${fmt(stats.totalRows)} rows added.`
+  const reasons = stats.skippedByReason ?? {}
+  const known = [...SKIP_REASON_ORDER, ...Object.keys(reasons).filter((key) => !SKIP_REASON_ORDER.includes(key)).sort()]
+  const parts = known
+    .filter((key) => (reasons[key] ?? 0) > 0)
+    .map((key) => ADDED_REASON_COPY[key]?.(fmt(reasons[key])) ?? `${fmt(reasons[key])} skipped (${key.replace(/_/g, ' ')})`)
+  const explained = Object.values(reasons).reduce((sum, n) => sum + (n > 0 ? n : 0), 0)
+  if ((stats.skipped ?? 0) > explained) parts.push(`${fmt(stats.skipped - explained)} skipped`)
+  if ((stats.errors ?? 0) > 0) parts.push(`${fmt(stats.errors)} could not be read`)
+  const head = `${fmt(imported)} of ${fmt(stats.totalRows)} rows added`
+  return parts.length ? `${head}; ${parts.join(', ')}.` : `${head}.`
 }
 
 /** Why the wizard is asking although the cafe has a saved mapping; null when there is nothing to explain. */

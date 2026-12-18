@@ -7,8 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ColumnMappingWizard } from '@/components/upload/ColumnMappingWizard'
-import { statusLabel, uploadSourceLabel } from '@/components/upload/UploadHistoryCard'
-import { deleteUploadConsequence, overlapNotice, readmissionOutcome, skippedRowSentences } from '@/lib/uploadMessages'
+import { uploadSourceLabel } from '@/components/upload/UploadHistoryCard'
+import {
+  deleteUploadConsequence, isDuplicateUploadMessage, overlapNotice, readmissionOutcome, rowsAddedLine, skippedRowSentences,
+  uploadStatusView,
+} from '@/lib/uploadMessages'
 import api from '@/lib/api'
 import { formatZARCents } from '@/lib/money'
 import { API_ERROR_COPY, readApiError } from '@/lib/apiErrors'
@@ -336,6 +339,8 @@ export default function UploadDetail() {
   const rowErrors = upload.rowErrors || []
   const rowErrorTotal = Math.max(upload.stats.errors || 0, rowErrors.length)
   const hiddenRowErrorCount = Math.max(rowErrorTotal - rowErrors.length, 0)
+  const statusView = uploadStatusView(upload)
+  const addedLine = rowsAddedLine(upload)
 
   return (
     <AppLayout title={upload.fileName}>
@@ -352,9 +357,7 @@ export default function UploadDetail() {
                 Uploaded {new Date(upload.createdAt).toLocaleString('en-ZA')} • {uploadSourceLabel(upload)}
               </p>
             </div>
-            <Badge variant={upload.status === 'completed' ? 'success' : 'secondary'}>
-              {statusLabel[upload.status] || upload.status}
-            </Badge>
+            <Badge variant={statusView.tone}>{statusView.label}</Badge>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-4 gap-3">
@@ -363,12 +366,17 @@ export default function UploadDetail() {
               <Stat label="Errors" value={upload.stats.errors} />
               <Stat label="Total rows" value={upload.stats.totalRows} />
             </div>
+            {addedLine && <p className="mt-3 text-sm text-text">{addedLine}</p>}
             {/* errorMessage was fetched and discarded, so a failed import showed the
-                word 'Failed' and nothing an owner could act on. */}
-            {upload.errorMessage && (
+                word 'Failed' and nothing an owner could act on. A duplicate is not a
+                failure (Q-14): the line above already says it, or a refused remap is a note. */}
+            {upload.errorMessage && !isDuplicateUploadMessage(upload.errorMessage) && (
               <p role="alert" className="mt-3 rounded-lg border border-guava-red/40 bg-guava-red-surface p-3 text-sm text-guava-red-text">
                 {upload.errorMessage}
               </p>
+            )}
+            {upload.errorMessage && isDuplicateUploadMessage(upload.errorMessage) && upload.stats.imported > 0 && (
+              <p className="mt-3 text-sm text-muted">{upload.errorMessage}</p>
             )}
             {skippedRowSentences(upload.stats.skippedByReason, upload.overlap).map((sentence) => (
               <p key={sentence} className="mt-3 text-sm text-muted">{sentence}</p>
