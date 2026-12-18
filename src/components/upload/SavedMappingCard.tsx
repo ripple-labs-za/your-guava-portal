@@ -89,7 +89,7 @@ export function SavedMappingCard({ canClear, refreshKey = 0 }: SavedMappingCardP
       </CardHeader>
       <CardContent>
         {loading && (
-          <div className="flex items-center gap-2 text-sm text-muted">
+          <div className="loading-feedback flex items-center gap-2 text-sm text-muted">
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Loading...
           </div>
         )}

@@ -59,7 +59,7 @@ export default function Integrations() {
         )}
 
         {loading ? (
-          <p role="status" className="text-muted">Checking connections…</p>
+          <p role="status" className="loading-feedback text-muted">Checking connections…</p>
         ) : Object.values(PROVIDER_CONFIG).every(config => config.comingSoon) ? (
           <details className="max-w-2xl rounded-2xl bg-surface px-6">
             <summary className="cursor-pointer py-4 text-sm font-medium">Planned connections</summary>
