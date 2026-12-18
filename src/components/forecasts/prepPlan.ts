@@ -62,14 +62,26 @@ export function loadDraft(key: string): Line[] {
   } catch { return [] }
 }
 
+export const DRAFT_PREFIX = 'guava:prep:v1:'
+
+// Plans are kept through sign-out (a shared shop tablet mustn't lose the day's plan), so past days are pruned here
+// instead: every user's and café's plan dated before yesterday, counted on the café's calendar from its today key.
+export function pruneDrafts(todayKey: string) {
+  const today = /^\d{4}-\d{2}-\d{2}$/.test(todayKey) ? new Date(todayKey + 'T00:00:00Z') : null
+  if (!today || Number.isNaN(today.getTime())) return
+  const yesterday = new Date(today.getTime() - 86400000).toISOString().slice(0, 10)
+  try {
+    for (const stored of Object.keys(localStorage)) {
+      if (!stored.startsWith(DRAFT_PREFIX)) continue
+      const date = stored.slice(stored.lastIndexOf(':') + 1)
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date < yesterday) localStorage.removeItem(stored)
+    }
+  } catch { /* storage unavailable: nothing to prune */ }
+}
+
 export function saveDraft(key: string, lines: Line[]) {
   if (!key) return false
   try {
-    const prefix = key.slice(0, key.lastIndexOf(':') + 1)
-    const expired = Date.now() - 14 * 86400000
-    for (const stored of Object.keys(localStorage)) {
-      if (stored.startsWith(prefix) && Date.parse(stored.slice(prefix.length)) < expired) localStorage.removeItem(stored)
-    }
     if (lines.length) localStorage.setItem(key, JSON.stringify(lines))
     else localStorage.removeItem(key)
     return true

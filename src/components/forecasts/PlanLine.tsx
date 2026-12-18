@@ -33,8 +33,10 @@ export function PlanLine({ line, current, change, remove }: {
         <div className="flex-1 min-w-0 break-words">
           <h4 className="font-semibold text-sm">{line.name}</h4>
           <p className="text-xs text-muted">
-            {current == null ? 'Manual quantity' : 'Forecast ' + current}
-            {line.demand != null && current !== line.demand && <span className="text-brand"> · Check updated forecast</span>}
+            {current != null ? 'Forecast ' + current
+              : line.demand != null ? 'From forecast ' + line.demand + ' when added' : 'Manual quantity'}
+            {current != null && line.demand != null && current !== line.demand
+              && <span className="text-brand"> · Check updated forecast</span>}
           </p>
         </div>
         <button type="button" className="min-h-11 text-brand text-sm px-1"

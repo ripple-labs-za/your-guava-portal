@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/hooks/useAuth'
 import { forecastDateKey, parseDateOnly } from '@/lib/date'
 import { isOccasionalSeller } from '@/lib/forecastItems'
@@ -9,7 +9,7 @@ import { ProductArt } from '@/components/ui/ProductArt'
 import { Check, Plus } from '@/components/ui/glyphs'
 import { dayAvailability, formatTrainingDate } from './PlanStates'
 import { PlanLine } from './PlanLine'
-import { loadDraft, saveDraft, newLine, quantity, handoff, type Line } from './prepPlan'
+import { loadDraft, saveDraft, pruneDrafts, newLine, quantity, handoff, type Line } from './prepPlan'
 
 type Props = { days: Forecast[], selected: Forecast, select: (id: string) => void }
 
@@ -17,6 +17,9 @@ export function DayPlanner({ days, selected, select }: Props) {
   const { user } = useAuth()
   const key = user?.activeCafeId && user.id && user.orgId
     ? ['guava:prep:v1', user.orgId, user.activeCafeId, user.id, forecastDateKey(selected).slice(0, 10)].join(':') : ''
+  // The week starts at the café's own today, which the device clock may not match.
+  const todayKey = days[0] ? forecastDateKey(days[0]).slice(0, 10) : ''
+  useEffect(() => { pruneDrafts(todayKey) }, [todayKey])
   return (
     <section className="space-y-4" aria-label="Daily work plan">
       <div className="flex rounded-2xl p-1 bg-surface" role="group" aria-label="Choose a planning day">

@@ -69,6 +69,27 @@ describe('daily planning', () => {
     expect(screen.queryByRole('searchbox')).toBeNull()
   })
 
+  it('prunes every saved plan dated before yesterday, for any user or café, and keeps the rest', () => {
+    const prep = (cafe: string, who: string, date: string) => ['guava:prep:v1', 'org', cafe, who, date].join(':')
+    const draft = JSON.stringify([newLine('Croissant')])
+    const keep = [prep('first', 'owner', '2030-04-30'), prep('other', 'manager', '2030-05-03'), 'your-guava:improvement-draft:v1:owner']
+    const drop = [prep('first', 'owner', '2030-04-29'), prep('other', 'manager', '2030-03-01')]
+    for (const key of [...keep, ...drop]) localStorage.setItem(key, draft)
+    render(<DayPlanner {...props} />)
+    expect(keep.filter(key => localStorage.getItem(key) === null)).toEqual([])
+    expect(drop.filter(key => localStorage.getItem(key) !== null)).toEqual([])
+  })
+
+  it('says where a forecast line started once the day no longer suggests it', () => {
+    const { rerender } = render(<DayPlanner {...props} />)
+    fireEvent.click(screen.getByText('Add food (1)'))
+    expect(screen.getByText('Forecast 20')).toBeVisible()
+    rerender(<DayPlanner {...props} selected={{ ...first, trainingData: { weeksWithSales: 8, staleDays: 31, transactionCount: 100 } }} />)
+    expect(screen.getByText('From forecast 20 when added')).toBeVisible()
+    expect(screen.queryByText(/Manual quantity/)).toBeNull()
+    expect(screen.queryByText(/Check updated forecast/)).toBeNull()
+  })
+
   it('suppresses stale suggestions and preserves manual use', () => {
     render(<DayPlanner {...props} selected={{ ...first, trainingData: { weeksWithSales: 8, staleDays: 31, transactionCount: 100 } }} />)
     expect(screen.queryByText('Croissant')).toBeNull()
