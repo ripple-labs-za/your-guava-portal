@@ -28,7 +28,7 @@ export default function Login() {
   // user the thing they asked for went wrong.
   const [notice, setNotice] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [needsVerification, setNeedsVerification] = useState(false)
+  const [needsVerification, setNeedsVerification] = useState(() => new URLSearchParams(location.search).get('resend') === '1')
   const [resending, setResending] = useState(false)
 
   const handleSubmit = async (e: FormEvent) => {
@@ -170,7 +170,7 @@ export default function Login() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <Link to="/forgot-password" className="text-xs text-brand hover:underline">
+            <Link to="/forgot-password" className="inline-flex min-h-10 items-center text-sm text-brand hover:underline">
               Forgot password?
             </Link>
           </div>

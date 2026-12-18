@@ -185,6 +185,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setAccessToken(data.accessToken)
     // This tab now shows the new cafe; other tabs keep theirs (BE-02-T04).
     setTabCafeId(data.activeCafeId)
+    // Upload IDs belong to one location. Never replay the old receipt in a different café.
+    if (window.location.pathname.startsWith('/uploads/')) {
+      window.location.replace('/data-health')
+      return
+    }
     window.location.reload()
   }
 

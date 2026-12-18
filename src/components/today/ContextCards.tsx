@@ -82,7 +82,7 @@ export function ImpactFactorsCard({ forecast, locationLabel }: { forecast: Forec
           <div key={f.key} className="flex justify-between items-center gap-4 py-3 text-sm">
             <div>
               <span className="font-medium">{f.label}</span>
-              {f.detail && <p className="text-xs text-muted mt-1">{f.detail}</p>}
+              {f.detail && f.detail !== compactImpact(f.adjustmentPct, f.effect) && <p className="text-xs text-muted mt-1">{f.detail}</p>}
             </div>
             <span className="text-brand font-semibold">{compactImpact(f.adjustmentPct, f.effect)}</span>
           </div>

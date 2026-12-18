@@ -253,8 +253,20 @@ describe('Analytics', () => {
     }
   })
   beforeEach(() => {
+    window.history.replaceState({}, '', '/performance')
     vi.clearAllMocks()
     localStorage.clear()
+  })
+
+  it('restores a bookmarked report with the right period after reload', async () => {
+    window.history.replaceState({}, '', '/performance?view=combos&period=90d')
+    mockGet.mockResolvedValue({ data: { data: [{ pair: ['Flat White', 'Brownie'], count: 21 }] } })
+    render(<Analytics />)
+    expect(screen.getByRole('tab', { name: 'Combos' })).toHaveAttribute('aria-selected','true')
+    expect(screen.getByRole('button', { name: 'Last 90 days' })).toHaveAttribute('aria-pressed','true')
+    expect(await screen.findByText('Flat White + Brownie')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Last 7 days' }))
+    expect(window.location.search).toBe('?view=combos&period=7d')
   })
 
   it('renders revenue tab by default', () => {

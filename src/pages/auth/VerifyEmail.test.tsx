@@ -90,6 +90,6 @@ describe('VerifyEmail', () => {
     await submitPassword()
     await waitFor(() => expect(screen.getByText('Verification failed')).toBeInTheDocument())
     expect(screen.getByText('This verification link is invalid or has expired')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /sign up again/i })).toHaveAttribute('href', '/signup')
+    expect(screen.getByRole('link', { name: /resend verification email/i })).toHaveAttribute('href', '/login?resend=1')
   })
 })

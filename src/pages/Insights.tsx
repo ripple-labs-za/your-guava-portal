@@ -1106,6 +1106,7 @@ export default function Insights() {
   // every render, so passing it directly re-rendered the composer — and the
   // textarea the user is trying to type into — on every streamed frame.
   const submitPrompt = useCallback((prompt: string) => sendPromptRef.current(prompt), [])
+  const unavailable = cacheStatus === 'unconfigured'
   const shownContextStats = liveStats ?? (liveStatsFailed ? null : contextStats)
 
   return (
@@ -1134,7 +1135,18 @@ export default function Insights() {
               <p role="status" aria-label="Chat status" aria-live="polite" aria-atomic="true" className="sr-only">
                 {chatStatus}
               </p>
-              {!hasConversation ? (
+              {unavailable && !hasConversation ? (
+                <div className="m-auto max-w-md px-5 py-8 text-center">
+                  <img className="mx-auto mb-6 w-40" src="/art/morning.webp" alt="" />
+                  <h2 className="text-xl font-semibold">Ask Guava is unavailable right now</h2>
+                  <p className="my-4 text-sm text-muted">You can still check sales, compare busy hours and plan tomorrow’s prep.</p>
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <Button asChild><Link to="/performance">View performance</Link></Button>
+                    <Button asChild variant="outline"><Link to="/planning">Plan the week</Link></Button>
+                  </div>
+                  {input && <p className="mt-4 whitespace-pre-wrap break-words text-sm">{input}</p>}
+                </div>
+              ) : !hasConversation ? (
                 <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-10">
                   <div className="mb-8 text-center">
                     <div className="mb-4 flex items-center justify-center gap-3">
@@ -1197,7 +1209,7 @@ export default function Insights() {
                       ))}
                     <div className="pb-10 pt-4">
                       <div className="flex flex-wrap gap-2">
-                        {QUICK_PROMPTS.map((prompt) => (
+                        {!unavailable && QUICK_PROMPTS.map((prompt) => (
                           <button
                             key={prompt}
                             type="button"
@@ -1216,6 +1228,11 @@ export default function Insights() {
                     )}
                     <div ref={messagesEndRef} className="h-52" />
                   </div>
+                  {unavailable ? (
+                    <div className="border-t border-border p-4 text-sm">
+                      Ask Guava is unavailable. <Link className="text-guava-green" to="/performance">View performance</Link>
+                    </div>
+                  ) : (
                   <ChatComposer
                     input={input}
                     setInput={setInput}
@@ -1226,6 +1243,7 @@ export default function Insights() {
                     creditsRemaining={creditsRemaining}
                     floating
                   />
+                  )}
                 </>
               )}
             </CardContent>
@@ -1248,6 +1266,7 @@ export default function Insights() {
               onDeleteChat={requestDeleteChat}
             />
 
+            {!unavailable && (
             <Card className="flex max-h-180 min-h-90 flex-col overflow-hidden 2xl:min-h-0 2xl:flex-1 2xl:max-h-none">
               <CardHeader className="shrink-0 pb-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -1272,7 +1291,7 @@ export default function Insights() {
                       variant="secondary"
                       size="sm"
                       onClick={refreshInsights}
-                      disabled={isLoading || isRefreshing || (cacheStatus === 'unconfigured' || cacheStatus === 'insufficient_data')}
+                      disabled={isLoading || isRefreshing || (cacheStatus === 'insufficient_data')}
                     >
                       <RefreshCw className={cn('w-3.5 h-3.5', isRefreshing && 'animate-spin')} />
                       {isRefreshing ? 'Refreshing...' : 'Refresh (10 credits)'}
@@ -1310,7 +1329,7 @@ export default function Insights() {
                       {insufficientNotice || resolveRefreshOutcome({ cacheStatus }).body}
                     </p>
                     {cacheStatus === 'insufficient_data' && <Link to="/data-health">Upload Sales Data</Link>}
-                    {cacheStatus !== 'unconfigured' && cacheStatus !== 'insufficient_data' && (
+                    {cacheStatus !== 'insufficient_data' && (
                       <div className="flex flex-wrap justify-center gap-2">
                         <Button type="button" onClick={refreshInsights} disabled={isRefreshing}>
                           <RefreshCw className={cn('w-4 h-4', isRefreshing && 'animate-spin')} />
@@ -1338,6 +1357,7 @@ export default function Insights() {
                 )}
               </CardContent>
             </Card>
+            )}
           </div>
         </div>
       </AppLayout>

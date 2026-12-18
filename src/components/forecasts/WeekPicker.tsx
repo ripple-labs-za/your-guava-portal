@@ -3,7 +3,7 @@ import type { Forecast } from '@/types'
 import { forecastDateKey, parseDateOnly } from '@/lib/date'
 import { formatZAR } from '@/lib/money'
 import { isOccasionalSeller } from '@/lib/forecastItems'
-import { ProductArt } from '@/components/today/Prep'
+import { ProductArt } from '@/components/ui/ProductArt'
 import { ChevronRight } from '@/components/ui/glyphs'
 
 type Props = {
@@ -38,7 +38,7 @@ export function WeekPicker({ days, peak, open }: Props) {
             : d.availability?.status === 'closed' ? 'Closed' : 'Pending'
           return (
             <button type="button" key={d._id} aria-pressed={active}
-              aria-label={date(d) + ' · ' + value} onClick={() => setChoice(d._id)}>
+              title={value} aria-label={date(d) + ' · ' + value} onClick={() => setChoice(d._id)}>
               <span className="hidden sm:inline">{value}</span>
               <i style={{height: available(d) ? Math.max(2, 112 * d.totalPredictedRevenue / Math.max(1, peak.totalPredictedRevenue)) : 0}} />
               <span>{date(d, true)}</span>

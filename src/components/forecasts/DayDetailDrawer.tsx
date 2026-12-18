@@ -375,7 +375,7 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
             {isPast ? (
               // Review mode: Item · Predicted · Actual · Δ%
               <div className="overflow-x-auto" role="region" aria-label="Predicted versus actual by item, scrollable" tabIndex={0}>
-                <table className="w-full text-xs">
+                <table className="forecast-receipt w-full text-xs">
                   <thead>
                     <tr className="border-b border-border">
                       <th scope="col" className="text-muted text-xs uppercase tracking-wider text-left font-medium pb-2">Item</th>
@@ -423,7 +423,7 @@ export function DayDetailDrawer({ forecast, weekAvg, onClose }: Props) {
               // Plan mode: Item · Predicted · Suggested stock (+ confidence)
               <div className="space-y-4">
                 <div className="overflow-x-auto" role="region" aria-label="Predicted quantity and suggested stock by item, scrollable" tabIndex={0}>
-                  <table className="w-full text-xs">
+                  <table className="forecast-receipt w-full text-xs">
                     <caption className="sr-only">
                       Predicted demand and suggested stock for each item you plan to sell
                     </caption>

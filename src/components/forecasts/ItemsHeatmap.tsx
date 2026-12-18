@@ -83,7 +83,7 @@ export function ItemsHeatmap({ forecasts }: Props) {
         aria-label="Predicted quantity by item and day, scrollable"
         tabIndex={0}
       >
-        <table className="w-full text-xs border-collapse">
+        <table className="forecast-matrix w-full text-xs border-collapse">
           <caption className="sr-only">
             Predicted quantity for the top 12 items across each day of the week
             {hasClosedDay ? ', with closed days marked' : ''}

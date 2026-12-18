@@ -650,6 +650,16 @@ describe('Insights', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, body: null }))
   })
 
+  it('offers working reports instead of metered actions when the provider is unavailable', async () => {
+    mockGet.mockImplementation((url: string) => Promise.resolve({
+      data: url.includes('/forecasts/insights') ? { insights: [], cacheStatus: 'unconfigured' } : {},
+    }))
+    render(<Insights />)
+    expect(await screen.findByRole('link', { name: 'View performance' })).toHaveAttribute('href', '/performance')
+    expect(screen.getByRole('link', { name: 'Plan the week' })).toHaveAttribute('href', '/planning')
+    expect(screen.queryByText(/credits per answer|manual refresh uses/i)).not.toBeInTheDocument()
+  })
+
   it('renders insight cards from the API', async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes('/forecasts/insights')) {

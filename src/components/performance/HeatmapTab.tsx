@@ -1,7 +1,7 @@
 import { closedCellLabels, CLOSED_CELL_BORDER } from '@/lib/analyticsMovers'
 import { type AnalyticsFailure } from '@/lib/analyticsErrors'
 import { queriedWindowFrom, type RangeMeta, type QueriedWindow } from '@/lib/analyticsWindow'
-import { useState, useEffect, useMemo } from 'react'
+import { type CSSProperties, useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,9 @@ export function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (
   const [cells, setCells] = useState<HeatmapCell[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<AnalyticsFailure | null>(null)
-  const [hoveredCell, setHoveredCell] = useState<HeatmapCell | null>(null)
+  const [cursor, setCursor] = useState(0)
+  const [chosen, setChosen] = useState<HeatmapCell | null>(null)
+  const [hover, setHoveredCell] = useState<HeatmapCell | null>(null)
   // Sales from exports with dates but no times: the server leaves them out of every cell and says how many.
   const [withoutTime, setWithoutTime] = useState(0)
 
@@ -65,6 +67,8 @@ export function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (
     return 'var(--color-guava-green)'
   }
 
+  const peak = cells.filter(c => c.revenue > 0 && c.isOpen !== false).sort((a,b) => b.revenue - a.revenue)[0]
+  const hoveredCell = hover ?? chosen
   if (error) return <TabError error={error} onRetry={() => setReloadKey((key) => key + 1)} />
 
   return (
@@ -81,7 +85,7 @@ export function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (
               {/* Tooltip. pointer-events-none so it cannot steal the hover from
                   the cell underneath it and flicker. */}
               {hoveredCell && (
-                <div className="pointer-events-none absolute top-0 right-0 bg-sheet border border-border rounded-lg px-3 py-2 z-10 text-xs">
+                <div className="heat-readout" aria-live="polite">
                   <p className="text-text font-medium">
                     {DAY_LABELS_BY_INDEX[hoveredCell.dayOfWeek]} {String(hoveredCell.hour).padStart(2, '0')}:00
                   </p>
@@ -93,13 +97,17 @@ export function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (
                   )}
                 </div>
               )}
-              <div className="overflow-x-auto" role="region" aria-label="Hourly revenue heatmap" tabIndex={0}>
+              {!hoveredCell && <div className="heat-readout">
+                {peak && <p className="font-semibold">Peak · {DAY_LABELS_BY_INDEX[peak.dayOfWeek]} {String(peak.hour).padStart(2,'0')}:00 · {formatZAR(peak.revenue,2)}</p>}
+                <p className="text-muted">Select an hour to see the averages.</p>
+              </div>}
+              <div className="hour-grid" role="region" aria-label="Hourly revenue heatmap" tabIndex={0}>
                 {/* A real table with real headers, and a focusable cell carrying
                     the figure in its accessible name. As a grid of empty divs
                     the whole tab was unreachable by keyboard and carried no
                     text at all, so its numbers did not exist for a screen
                     reader. */}
-                <table className="table-fixed min-w-150 w-full border-separate border-spacing-0.5">
+                <table style={{ "--hours": HOURS.length } as CSSProperties} className="table-fixed w-full border-separate border-spacing-0.5">
                   <caption className="sr-only">
                     Average revenue by day of week and hour
                   </caption>
@@ -108,18 +116,19 @@ export function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (
                       <th className="w-10" />
                       {HOURS.map((h) => (
                         <th key={h} scope="col" className="text-center text-xs font-normal text-muted">
-                          {String(h).padStart(2, '0')}:00
+                          {String(h).padStart(2, '0')}<span className="max-sm:sr-only">:00</span>
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {DAY_ROWS.map((row) => (
+                    {DAY_ROWS.map((row, y) => (
                       <tr key={row.value}>
                         <th scope="row" className="w-10 text-left text-xs font-normal text-muted">
                           {row.label}
                         </th>
-                        {HOURS.map((hour) => {
+                        {HOURS.map((hour, x) => {
+                          const pos = y * HOURS.length + x
                           const cell = cellMap.get(`${row.value}-${hour}`)
                           const revenue = cell?.revenue ?? 0
                           const transactions = cell?.transactions ?? 0
@@ -129,9 +138,30 @@ export function HeatmapTab({ period, onWindow }: { period: PeriodId; onWindow: (
                             <td key={hour} className="p-0">
                               <button
                                 type="button"
-                                className={cn('relative block h-7 w-full rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green', !isClosed && 'hover:opacity-80')}
+                                className={cn('relative block h-11 w-full rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green', !isClosed && 'hover:opacity-80')}
                                 style={isClosed ? CLOSED_CELL_BORDER : undefined}
                                 title={labels.title}
+                                tabIndex={pos === cursor ? 0 : -1}
+                                aria-pressed={chosen?.dayOfWeek === row.value && chosen.hour === hour}
+                                onClick={() => {
+                                  setCursor(pos)
+                                  setChosen(cell ?? { dayOfWeek: row.value, hour, revenue: 0, transactions: 0 })
+                                }}
+                                onKeyDown={e => {
+                                  const directions: Record<string,number> = {
+                                    ArrowLeft: x ? -1 : 0, ArrowRight: x < HOURS.length - 1 ? 1 : 0,
+                                    ArrowDown: HOURS.length, ArrowUp: -HOURS.length,
+                                    Home: -x, End: HOURS.length - 1 - x,
+                                  }
+                                  if (!Object.prototype.hasOwnProperty.call(directions, e.key)) return
+                                  e.preventDefault()
+                                  const next = pos + directions[e.key]
+                                  const target = e.currentTarget.closest('table')?.querySelectorAll('button')[next]
+                                  if (target) {
+                                    setCursor(next)
+                                    target.focus()
+                                  }
+                                }}
                                 data-closed={isClosed ? 'true' : undefined}
                                 aria-label={labels.label}
                                 onMouseEnter={() =>

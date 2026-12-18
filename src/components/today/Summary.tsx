@@ -31,7 +31,8 @@ export function ForecastSummary({ metrics, showArt }: { metrics: Metric[]; showA
           </> : revenue.sub}</p>}
         <div className="flex items-baseline gap-1 text-sm mt-3">
           <span className="sr-only">{total.label}</span>
-          <span className="font-semibold">{total.value}</span> items
+          <span className="text-muted">{showArt && 'About'}</span>
+          <span className="font-semibold">{total.value}</span>{total.value !== '-' && ' items'}
           <span className="sr-only">{total.sub}</span>
         </div>
         <span className="sr-only">{top.label}</span>

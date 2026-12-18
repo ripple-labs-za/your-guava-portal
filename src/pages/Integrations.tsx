@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useState, useEffect, useCallback } from 'react'
 import { CheckCircle, AlertCircle, RefreshCw, Unplug, Plug } from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
@@ -457,19 +458,14 @@ export default function Integrations() {
   return (
     <AppLayout title="Integrations">
       <div className="space-y-6">
-        {/* Page intro */}
-        <div className="space-y-3">
-          <p className="text-muted text-sm mt-1">
-            Connect your accounting software to push sales summaries automatically.
-          </p>
-          {/* Stated once for the page rather than repeated identically inside
-              every provider card, which read as three separate warnings. */}
-          <div className="rounded-lg border border-guava-yellow/15 bg-guava-yellow/5 px-3 py-2 text-xs leading-relaxed text-guava-yellow/90">
-            Accounting integrations are planned after the MVP — none of these connections are live yet.
-            Your sales data continues to import through Data Health in the meantime.
+        <section className="max-w-2xl space-y-4 rounded-3xl bg-surface p-6">
+          <h2 className="text-xl font-semibold">Import sales from your till</h2>
+          <p className="text-sm text-muted">Upload a sales file to update your forecast. Automatic accounting connections are still in development.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Button asChild><Link to="/data-health">Upload sales</Link></Button>
+            <Link className="py-3 text-sm text-guava-green" to="/settings?section=integrations">Back to Settings</Link>
           </div>
-        </div>
-
+        </section>
         {loadError && (
           <div
             role="alert"
@@ -480,16 +476,19 @@ export default function Integrations() {
           </div>
         )}
 
-        {/* Provider cards grid */}
         {loading ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {(['xero', 'quickbooks', 'sage'] as Provider[]).map((p) => (
-              <div
-                key={p}
-                className="rounded-xl border border-border bg-sheet p-5 h-48 animate-[skeleton-shimmer_1.5s_ease-in-out_infinite]"
-              />
-            ))}
-          </div>
+          <p role="status" className="text-muted">Checking connections…</p>
+        ) : Object.values(PROVIDER_CONFIG).every(config => config.comingSoon) ? (
+          <details className="max-w-2xl rounded-2xl bg-surface px-6">
+            <summary className="cursor-pointer py-4 text-sm font-medium">Planned connections</summary>
+            <ul className="divide-y divide-border pb-2">
+              {Object.values(PROVIDER_CONFIG).map(config => (
+                <li key={config.name} className="flex justify-between py-3 text-sm">
+                  <span>{config.name}</span><span className="text-muted">Coming soon</span>
+                </li>
+              ))}
+            </ul>
+          </details>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {(['xero', 'quickbooks', 'sage'] as Provider[]).map((p) => (

@@ -240,6 +240,7 @@ export default function Settings() {
   // on the read-only summary reads as the wrong page. Open the editor for
   // them; the instruction is spent once carried out, so the parameter is
   // dropped from the URL and a reload does not reopen it.
+  const openHours = searchParams.get('edit') === 'hours'
   const openCafeEditor = searchParams.get('edit') === 'cafe'
   const requestedSectionId = isSettingsSectionId(requestedSection) ? requestedSection : 'general'
   const visibleSections = SETTINGS_SECTIONS.filter((section) => !section.ownerOnly || isOwner)
@@ -524,12 +525,13 @@ export default function Settings() {
   useEffect(() => {
     // Waits for the snapshot: loadCafe closes both editors when it resolves,
     // so opening one before that would be undone.
-    if (!openCafeEditor || !loaded) return
-    if (isOwner) setIsEditingCafe(true)
+    if ((!openCafeEditor && !openHours) || !loaded) return
+    if (isOwner && openCafeEditor) setIsEditingCafe(true)
+    if (isOwner && openHours) setIsEditingHours(true)
     const next = new URLSearchParams(searchParams)
     next.delete('edit')
     setSearchParams(next, { replace: true })
-  }, [openCafeEditor, loaded, isOwner, searchParams, setSearchParams])
+  }, [openCafeEditor, openHours, loaded, isOwner, searchParams, setSearchParams])
 
   const invalidDays = invalidTradingDays(tradingHours)
   // States the contradiction; never resolves it. The owner may have closed a
@@ -1019,14 +1021,11 @@ export default function Settings() {
                   unlocked on your {sectionSummary.plan ?? 'current'} plan.
                 </p>
               ) : null}
-              <p className="text-sm font-medium text-text">Configure the prediction algorithm in Planning.</p>
-              <p className="mt-1 text-sm text-muted">
-                This keeps weather, holidays, events, payday rules, and learning correction together instead of splitting them across Settings.
-              </p>
+              <p className="text-sm text-muted">Adjust your rules for weather, holidays and local events.</p>
             </div>
             <div className="flex justify-end">
               <Button asChild>
-                <Link to="/planning/factors">
+                <Link to="/planning/factors?view=rules">
                   Open Forecast Factors
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
@@ -1043,29 +1042,11 @@ export default function Settings() {
                   <Cable className="w-4 h-4 text-guava-green" />
                   <CardTitle>Integrations</CardTitle>
                 </div>
-                <CardDescription>
-                  POS, accounting, and operations connections are grouped here as they become available.
-                </CardDescription>
+                <CardDescription>Export a sales file from your point of sale and upload it to Guava.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="rounded-lg border border-border bg-sheet p-4">
-                  <p className="mb-3 text-sm text-text">
-                    <span className="font-semibold">No connections active.</span> Xero, QuickBooks and Sage
-                    are planned after the MVP — sales data imports through Data Health meanwhile.
-                  </p>
-                  <p className="text-sm font-medium text-text">Connection workspace</p>
-                  <p className="mt-1 text-sm text-muted">
-                    Integrations remain a dedicated page for connection status and provider setup.
-                  </p>
-                </div>
-                <div className="flex justify-end">
-                  <Button asChild>
-                    <Link to="/integrations">
-                      Open Integrations
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </Button>
-                </div>
+              <CardContent className="flex flex-wrap items-center gap-3">
+                <Button asChild><Link to="/data-health">Upload sales <ArrowRight className="size-4" /></Link></Button>
+                <Link to="/integrations" className="py-3 text-sm text-guava-green">Open Integrations</Link>
               </CardContent>
             </Card>
           )}

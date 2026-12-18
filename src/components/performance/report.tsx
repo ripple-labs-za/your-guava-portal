@@ -115,18 +115,14 @@ export function tradingHoursFrom(cells: HeatmapCell[]): number[] {
 // the page was unattributed for a screen-reader user.
 export function PeriodSelector({ period, onChange }: { period: PeriodId; onChange: (p: PeriodId) => void }) {
   return (
-    <div className="flex items-center gap-2" role="group" aria-label="Date range">
+    <div className="guava-range" role="group" aria-label="Date range">
       {(['7d', '30d', '90d'] as PeriodId[]).map((p) => (
-        <Button
-          key={p}
-          variant={period === p ? 'default' : 'outline'}
-          size="sm"
+        <button key={p} type="button"
           aria-pressed={period === p}
           aria-label={`Last ${daysForPeriod(p)} days`}
-          onClick={() => onChange(p)}
-        >
-          {p}
-        </Button>
+          onClick={() => onChange(p)}>
+          {daysForPeriod(p)} days
+        </button>
       ))}
     </div>
   )

@@ -8,10 +8,8 @@ import { AlertCircle, ArrowRight, CheckCircle, Mail } from '@/components/ui/glyp
 import api from '@/lib/api'
 import { AuthFrame } from '@/components/AuthFrame'
 import { MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, PASSWORD_HELP_ID, ERROR_ID, SUPPORT_EMAIL, passwordBytes, registrationErrorPayload } from '@/components/auth/registration'
-
 export default function Signup() {
   const { register, user } = useAuth()
-
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -25,7 +23,6 @@ export default function Signup() {
   const [deliveryMode, setDeliveryMode] = useState<string | undefined>()
   const [resending, setResending] = useState(false)
   const [resent, setResent] = useState(false)
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
@@ -43,7 +40,6 @@ export default function Signup() {
     }
     setIsLoading(true)
     const submittedEmail = email.trim().toLowerCase()
-
     try {
       const result = await register(submittedEmail, password, name, cafeName, orgName.trim() || undefined)
       setVerificationMessage(result.message)

@@ -199,6 +199,7 @@ export default function Dashboard() {
           ) : isAwaitingHistory ? (
             <ForecastStatusCard
               title="No item figures yet"
+              action={<Link to="/data-health" className="text-brand inline-flex items-center min-h-11">Import sales</Link>}
               message="Item quantities appear once this weekday has enough comparable trading days of sales."
             />
           ) : activeForecastHasItems ? (
@@ -245,7 +246,7 @@ export default function Dashboard() {
       </div>
       <div className="space-y-5 min-w-0">
         {setupPrompt}
-        {activeForecast && !isLoading && (
+        {activeForecast && !isLoading && !isAwaitingHistory && !isClosedDay && (
           <ImpactFactorsCard forecast={activeForecast} locationLabel={locationLabel} />
         )}
       </div>

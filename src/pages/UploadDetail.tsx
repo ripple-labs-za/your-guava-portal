@@ -249,7 +249,10 @@ export default function UploadDetail() {
       if (cancelled) return
       if (detailResult.status === 'fulfilled') {
         setUpload(detailResult.value.data.upload)
-        setDownloadUrl(detailResult.value.data.downloadUrl)
+        const url = detailResult.value.data.downloadUrl
+        // A local API may be behind the Vite proxy. Keep the signed path and query unchanged.
+        setDownloadUrl(import.meta.env.DEV && import.meta.env.VITE_API_URL === '/api' && url && /^http:\/\/localhost:\d+\/api\/uploads\/local-download\?/.test(url)
+          ? url.slice(url.indexOf('/api/')) : url)
       } else {
         setUpload(null)
         setDownloadUrl('')
@@ -360,12 +363,12 @@ export default function UploadDetail() {
             <Badge variant={statusView.tone}>{statusView.label}</Badge>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-4 gap-3">
+            {statusView.label !== 'Already imported' && <div className="grid grid-cols-4 gap-3">
               <Stat label="Imported" value={upload.stats.imported} />
               <Stat label="Skipped" value={upload.stats.skipped} />
               <Stat label="Errors" value={upload.stats.errors} />
               <Stat label="Total rows" value={upload.stats.totalRows} />
-            </div>
+            </div>}
             {addedLine && <p className="mt-3 text-sm text-text">{addedLine}</p>}
             {/* errorMessage was fetched and discarded, so a failed import showed the
                 word 'Failed' and nothing an owner could act on. A duplicate is not a
@@ -388,7 +391,7 @@ export default function UploadDetail() {
                 {new Date(upload.dateRange.lastDate!).toLocaleDateString('en-ZA')}
               </p>
             )}
-            {downloadUrl && (
+            {downloadUrl && tab !== 'file' && (
               <div className="mt-3">
                 <Button asChild variant="outline" size="sm">
                   <a href={downloadUrl} target="_blank" rel="noreferrer">
@@ -466,9 +469,11 @@ export default function UploadDetail() {
                     Try again
                   </Button>
                 </div>
+              ) : rows.length === 0 && statusView.label === 'Already imported' ? (
+                <Button variant="outline" onClick={() => navigate('/data-health#upload-history')}>View upload history</Button>
               ) : (
                 <div role="region" aria-label="Imported transactions table" tabIndex={0} className="overflow-x-auto rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-guava-red">
-                  <table className="w-full min-w-[40rem] text-sm">
+                  <table className="receipt-list w-full text-sm">
                     <thead>
                       <tr className="text-left text-muted text-xs">
                         <th className="py-2 pr-4">Date</th>

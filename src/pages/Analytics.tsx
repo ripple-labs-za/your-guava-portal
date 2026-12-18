@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router'
 import { formatDayKey, type QueriedWindow } from '@/lib/analyticsWindow'
 import { useState, useRef, type KeyboardEvent } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
@@ -10,22 +11,21 @@ import { CustomersTab } from '@/components/performance/CustomersTab'
 import { CombosTab } from '@/components/performance/CombosTab'
 
 export default function Analytics() {
-  const [activeTab, setActiveTab] = useState<TabId>('revenue')
+  const [params, setParams] = useSearchParams()
+  const activeTab = TABS.find(tab => tab.id === params.get('view'))?.id ?? 'revenue'
+  const range = params.get('period')
+  const period: PeriodId = range === '7d' || range === '90d' ? range : '30d'
   const [queried, setQueried] = useState<QueriedWindow | null>(null)
-  const selectTab = (id: TabId) => {
-    if (id === activeTab) return
+  function update(view: TabId, window: PeriodId) {
+    if (view === activeTab && period === window) return
+    const next = new URLSearchParams(params)
+    next.set('view', view)
+    next.set('period', window)
     setQueried(null)
-    setActiveTab(id)
+    setParams(next, { replace: true, preventScrollReset: true })
   }
-  const changePeriod = (value: PeriodId) => {
-    if (value === period) return
-    setQueried(null)
-    setPeriod(value)
-  }
-  // One range for the page. Per-tab state reset the selector on every switch,
-  // so a user comparing one window across tabs ended up reading 7-day revenue
-  // against 90-day items without being told the window had changed.
-  const [period, setPeriod] = useState<PeriodId>('30d')
+  const selectTab = (id: TabId) => update(id, period)
+  const changePeriod = (id: PeriodId) => update(activeTab, id)
   const tabRefs = useRef(new Map<TabId, HTMLButtonElement>())
 
   const focusTab = (id: TabId) => {
@@ -34,6 +34,11 @@ export default function Analytics() {
   }
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault()
+      focusTab(TABS[event.key === 'Home' ? 0 : TABS.length - 1].id)
+      return
+    }
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (step === 0) return
     event.preventDefault()
@@ -81,7 +86,7 @@ export default function Analytics() {
         ))}
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
         <PeriodSelector period={period} onChange={changePeriod} />
         <p role="status" className="text-muted text-xs">
           {queried && (<>
@@ -95,6 +100,7 @@ export default function Analytics() {
 
       {/* Tab Content */}
       <div
+        key={activeTab + period}
         role="tabpanel"
         id={`analytics-panel-${activeTab}`}
         aria-labelledby={`analytics-tab-${activeTab}`}

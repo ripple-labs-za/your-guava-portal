@@ -1,7 +1,7 @@
 import { weatherTempLabel } from '@/lib/forecastSignals'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { ClosedDayNotice } from '@/components/forecasts/ClosedDayNotice'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import {
   AlertCircle,
   CalendarClock,
@@ -372,7 +372,13 @@ function FactorsAwaitingHistory({ reason }: { reason: string }) {
 export default function Factors() {
   // Factor rules are model configuration: the server refuses a manager's PUT (BE-02-T05), so the page says so up front.
   const { isOwner } = useAuth()
-  const [tab, setTab] = useState<FactorTab>('live')
+  const [params, setParams] = useSearchParams()
+  const tab = FACTOR_TABS.find(({ key }) => key === params.get('view'))?.key ?? 'live'
+  const setTab = (view: FactorTab) => {
+    const next = new URLSearchParams(params)
+    next.set('view', view)
+    setParams(next, { replace: true })
+  }
   const onTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const next = nextFactorTab(tab, event.key)
     if (!next) return
@@ -754,43 +760,12 @@ export default function Factors() {
           </div>
         )}
 
-        <HowForecastWorks className="mb-4" />
-        {entitlements && (
-          <details className="rounded-2xl bg-surface px-5">
-            <summary className="py-4 cursor-pointer text-sm font-medium">
-              <span>{planLabel}</span> · <span>{unlockedCount} factors unlocked</span>
-            </summary>
-            <p className="text-sm text-muted pb-3">Only unlocked factors affect your forecast.</p>
-            {lockedCount > 0 && (
-              <div className="pb-3 divide-y divide-border">
-                {entitlements.factors.filter(f => !f.unlocked).map(f => (
-                  <p key={f.key} className="flex justify-between py-2 text-sm">
-                    {f.label}: {f.requiredPlan}
-                  </p>
-                ))}
-              </div>
-            )}
-          </details>
-        )}
-
-        {!loading && (
-          <ModelLearningPanel
-            sources={forecasts}
-            entitlements={entitlements}
-            settings={settings}
-            // An empty `sources` is what a failed /forecasts/week looks like
-            // here, and the panel then stated "Waiting for history" as fact —
-            // directly under this page's own banner saying the opposite.
-            unavailable={weekRequestFailed}
-          />
-        )}
-
         <Card>
           <CardHeader>
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <CardTitle>Forecast Factors</CardTitle>
-                <CardDescription>Weather, holidays, payday, load shedding, local events, and stock buffers.</CardDescription>
+                <CardDescription>{tab === 'rules' ? 'Choose how each factor affects your forecast.' : tab === 'events' ? 'Adjust for a busy or quiet day near your café.' : 'See what affects each day this week.'}</CardDescription>
               </div>
               {/* Selection was conveyed by button colour alone. The tabs keyboard
                   pattern (FB-021): one tab in the Tab order, arrows, Home and End
@@ -1303,6 +1278,37 @@ export default function Factors() {
             )}
           </CardContent>
         </Card>
+
+        <HowForecastWorks className="mb-4" />
+        {entitlements && (
+          <details className="rounded-2xl bg-surface px-5">
+            <summary className="py-4 cursor-pointer text-sm font-medium">
+              <span>{planLabel}</span> · <span>{unlockedCount} factors unlocked</span>
+            </summary>
+            <p className="text-sm text-muted pb-3">Only unlocked factors affect your forecast.</p>
+            {lockedCount > 0 && (
+              <div className="pb-3 divide-y divide-border">
+                {entitlements.factors.filter(f => !f.unlocked).map(f => (
+                  <p key={f.key} className="flex justify-between py-2 text-sm">
+                    {f.label}: {f.requiredPlan}
+                  </p>
+                ))}
+              </div>
+            )}
+          </details>
+        )}
+
+        {!loading && (
+          <ModelLearningPanel
+            sources={forecasts}
+            entitlements={entitlements}
+            settings={settings}
+            // An empty `sources` is what a failed /forecasts/week looks like
+            // here, and the panel then stated "Waiting for history" as fact —
+            // directly under this page's own banner saying the opposite.
+            unavailable={weekRequestFailed}
+          />
+        )}
       </div>
     </AppLayout>
   )

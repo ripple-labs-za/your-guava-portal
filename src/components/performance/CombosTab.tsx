@@ -1,3 +1,4 @@
+import { PairRanking } from './PairRanking'
 import { comboSampleCaption, type AnalyticsFailure, type ComboSampleMeta } from '@/lib/analyticsErrors'
 import { queriedWindowFrom, type RangeMeta, type QueriedWindow } from '@/lib/analyticsWindow'
 import { useState, useEffect } from 'react'
@@ -32,55 +33,24 @@ export function CombosTab({ period, onWindow }: { period: PeriodId; onWindow: (w
 
   if (error) return <TabError error={error} onRetry={() => setReloadKey((key) => key + 1)} />
 
+  if (!loading && combos.length) return <PairRanking combos={combos} sample={sample} period={period} />
+
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Frequently Bought Together</CardTitle>
-          <p className="text-muted text-xs mt-1">
-            Use these to design bundle deals or stock paired items together.
-          </p>
-          {sample && !loading && (
-            <p className='text-muted text-xs mt-1'>
-              {sample}
-            </p>
-          )}
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 rounded-lg" />
-              ))}
-            </div>
-          ) : combos.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left py-2 pr-4 text-muted font-medium">Pair</th>
-                    <th className="text-right py-2 pl-4 text-muted font-medium">Times sold together</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {combos.map((combo, idx) => (
-                    <tr key={idx} className="border-b border-border last:border-0">
-                      <td className="py-2.5 pr-4 text-text">
-                        {combo.pair[0]} + {combo.pair[1]}
-                      </td>
-                      <td className="py-2.5 pl-4 text-right text-text tabular-nums font-medium">
-                        {combo.count}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <EmptyAnalyticsPrompt message="Need more transactions with 2+ items to surface combos." />
-          )}
-        </CardContent>
-      </Card>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Frequently Bought Together</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12" />)}
+          </div>
+        ) : (
+          <EmptyAnalyticsPrompt message={period === '90d'
+            ? 'No pairs yet. Pairs need two different items on the same receipt.'
+            : 'No pairs in this period. Try a longer range or add receipts with two different items.'} />
+        )}
+      </CardContent>
+    </Card>
   )
 }

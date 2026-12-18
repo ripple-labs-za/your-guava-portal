@@ -113,7 +113,8 @@ describe('ResetPassword', () => {
     renderPage()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/invalid or incomplete/i)
-    expect(screen.getByRole('button', { name: /reset password/i })).toBeDisabled()
+    expect(screen.queryByLabelText(/new password/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /request a new link/i })).toHaveAttribute('href', '/forgot-password')
   })
 
   it('shows the server message when the token is rejected', async () => {

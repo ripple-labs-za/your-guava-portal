@@ -227,17 +227,16 @@ export default function History() {
             <HistoryIcon className="h-4 w-4 text-guava-red-text" />
             Live forecasts and backtests
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="guava-range" role="group" aria-label="History period">
             {PERIODS.map((period) => (
-              <Button
+              <button
+                type="button"
                 key={period.days}
                 aria-pressed={days === period.days}
-                variant={days === period.days ? 'default' : 'outline'}
-                size="sm"
                 onClick={() => selectPeriod(period.days)}
               >
                 {period.label}
-              </Button>
+              </button>
             ))}
           </div>
         </div>
@@ -327,7 +326,7 @@ export default function History() {
               </div>
               <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red focus-visible:ring-inset"
                 role="region" aria-label="Daily prediction history" tabIndex={0}>
-                <table className="min-w-full text-sm">
+                <table className="history-grid w-full text-sm">
                   <thead className="border-b border-border bg-surface-2 text-left text-xs uppercase tracking-wide text-muted">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Date</th>

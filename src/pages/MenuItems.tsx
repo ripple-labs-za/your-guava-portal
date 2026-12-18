@@ -1,3 +1,4 @@
+import { ProductArt } from '@/components/ui/ProductArt'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight, Coffee, Plus, Save, Search, Tags } from '@/components/ui/glyphs'
@@ -590,7 +591,7 @@ export default function MenuItems() {
                 <CardTitle>Menu Items</CardTitle>
                 <CardDescription>POS names, menu prices, and aliases.</CardDescription>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="menu-tabs flex flex-wrap gap-2">
                 <Button aria-pressed={tab === 'review'} variant={tab === 'review' ? 'success' : 'outline'} size="sm" onClick={() => setTab('review')}>
                   <Coffee className="w-3.5 h-3.5" />
                   Fix Imports
@@ -640,7 +641,7 @@ export default function MenuItems() {
                 ) : (
                   reviewItems.map((item) => isFirstImport && needsReviewTotal <= 2000 ? (
                     <div key={item._id} className="flex flex-wrap justify-between gap-2 rounded-lg border border-border p-3 text-sm">
-                      <span className="font-medium text-text">{item.name}</span>
+                      <span className="flex items-center gap-2 font-medium text-text"><ProductArt name={item.name} size={32} />{item.name}</span>
                       <span className="text-muted">Sold {item.totalSold ?? 0} · POS average {formatZar(item.avgPrice)}</span>
                       <Button variant="outline" size="sm" aria-label={`Keep as new item: ${item.name}`}
                         onClick={() => resolveItem(item, 'confirm')} disabled={savingId === item._id}>
@@ -686,10 +687,14 @@ export default function MenuItems() {
               <div className="space-y-3">
                 {hiddenLoading ? <p className="text-sm text-muted">Loading hidden items...</p>
                   : hiddenError ? <p role="alert" className="text-sm text-guava-red-text">{hiddenError}</p>
-                    : hiddenItems.length === 0 ? <p className="text-sm text-muted">No hidden items.</p>
+                    : hiddenItems.length === 0 ? <div className="py-6">
+                      <p className="font-medium">No hidden items.</p>
+                      <p className="my-3 text-sm text-muted">Items you hide while reviewing import names will appear here.</p>
+                      <Button variant="outline" onClick={() => setTab('review')}>Review imports</Button>
+                    </div>
                       : hiddenItems.map((item) => (
                         <div key={item._id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm">
-                          <span className="font-medium text-text">{item.name}</span>
+                          <span className="flex items-center gap-2 font-medium text-text"><ProductArt name={item.name} size={32} />{item.name}</span>
                           <StatusPill item={item} />
                           <span className="text-muted">Sold {item.totalSold ?? 0}</span>
                         </div>
@@ -702,6 +707,8 @@ export default function MenuItems() {
               </div>
             ) : (
               <div className="space-y-4">
+                <details className="rounded-2xl bg-sheet px-4">
+                  <summary className="cursor-pointer py-3 text-sm font-semibold text-guava-green">Add menu item</summary>
                 <form onSubmit={createItem} className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-sheet p-4 md:grid-cols-[1fr_170px_150px_130px_auto] md:items-end">
                   <div className="space-y-1.5">
                     <Label htmlFor="new-item-name">Item name</Label>
@@ -726,6 +733,7 @@ export default function MenuItems() {
                     {creating ? 'Adding…' : 'Add'}
                   </Button>
                 </form>
+                </details>
 
                 <div className="flex items-center gap-2">
                   <Search className="w-4 h-4 text-muted" />
@@ -768,7 +776,7 @@ export default function MenuItems() {
                 </div>
 
                 <div className="overflow-auto rounded-lg border border-border">
-                  <table className="w-full min-w-[980px] text-sm">
+                  <table className="menu-editor w-full text-sm">
                     <caption className="sr-only">Menu items with their category, menu price, price alert threshold and POS aliases</caption>
                     <thead className="bg-sheet text-left text-xs uppercase tracking-wide text-muted">
                       <tr>
@@ -788,7 +796,7 @@ export default function MenuItems() {
                         return (
                           <tr key={item._id} className="border-t border-border">
                             <td className="px-3 py-3">
-                              <div className="font-medium text-text">{item.name}</div>
+                              <div className="flex gap-2 items-center font-medium text-text"><ProductArt name={item.name} category={item.category} size={32} />{item.name}</div>
                               <div className="mt-1"><StatusPill item={item} /></div>
                             </td>
                             <td className="px-3 py-3">

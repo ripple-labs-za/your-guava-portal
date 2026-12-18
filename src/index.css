@@ -2,6 +2,7 @@
 @import "./styles/shell.css";
 @import "./styles/planning.css";
 @import "./styles/reports.css";
+@import "./styles/lists.css";
 @import "./styles/today.css";
 
 @font-face {
@@ -83,7 +84,7 @@
   }
   html { scroll-padding-block: 6rem; }
   button:enabled, select:enabled { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--color-guava-green); outline-offset: 3px; }
   h1, h2, h3 { letter-spacing: -.035em; }
   th { text-align: start; font-size: .8125rem; font-weight: 560; }
   td { font-variant-numeric: tabular-nums; }

@@ -5,7 +5,7 @@ import api from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import logo from '@/assets/logo.png'
+import { AuthFrame } from '@/components/AuthFrame'
 
 const INCOMPLETE_LINK_MESSAGE = 'This reset link is invalid or incomplete.'
 const REJECTED_LINK_MESSAGE = 'This reset link is invalid or has expired.'
@@ -80,74 +80,84 @@ export default function ResetPassword() {
       setComplete(true)
     } catch (requestError: unknown) {
       setError(resetErrorMessage(requestError))
+      const status = (requestError as RequestFailure | null)?.response?.status
+      if (status === 404 || status === 410) setToken(null)
     } finally {
       setSubmitting(false)
     }
   }
 
-  return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center px-6">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-sheet p-8">
-        <img src={logo} alt="Your Guava" className="mx-auto mb-8 w-36" />
-        <h1 className="text-xl font-bold text-text">Choose a new password</h1>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Use at least 8 characters. Resetting your password signs out existing sessions.
-        </p>
+  if (token === null) {
+    return (
+      <AuthFrame>
+        <h1 className="text-2xl font-semibold tracking-tight">Get a new reset link</h1>
+        <p className="my-4 text-sm text-muted" role="alert">{error}</p>
+        <Button asChild className="w-full"><Link to="/forgot-password">Request a new link</Link></Button>
+        <Link className="mt-5 block text-center text-sm text-guava-green" to="/login">Back to sign in</Link>
+      </AuthFrame>
+    )
+  }
 
-        {complete ? (
-          <div className="mt-6">
-            <div className="flex items-start gap-3 rounded-lg border border-guava-green/20 bg-guava-green/10 p-4 text-sm text-guava-green" role="status">
-              <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              Your password has been reset. You can now sign in.
-            </div>
-            <Link className="mt-6 block text-center text-sm text-guava-green hover:underline" to="/login">
-              Continue to sign in
-            </Link>
+  return (
+    <AuthFrame>
+      <h1 className="text-xl font-bold text-text">Choose a new password</h1>
+      <p className="mt-2 text-sm leading-6 text-muted">
+        Use at least 8 characters. Resetting your password signs out existing sessions.
+      </p>
+
+      {complete ? (
+        <div className="mt-6">
+          <div className="flex items-start gap-3 rounded-lg border border-guava-green/20 bg-guava-green/10 p-4 text-sm text-guava-green" role="status">
+            <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            Your password has been reset. You can now sign in.
           </div>
-        ) : (
-          <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-2">
-              <Label htmlFor="new-password">New password</Label>
-              <Input
-                id="new-password"
-                name="new-password"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                minLength={8}
-                required
-                autoComplete="new-password"
-                aria-describedby={error ? 'reset-password-error' : undefined}
-                autoFocus
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirm-new-password">Confirm new password</Label>
-              <Input
-                id="confirm-new-password"
-                name="confirm-new-password"
-                type="password"
-                value={confirmation}
-                onChange={(event) => setConfirmation(event.target.value)}
-                minLength={8}
-                required
-                autoComplete="new-password"
-              />
-            </div>
-            {error && (
-              <p id="reset-password-error" className="text-sm text-danger" role="alert">
-                {error}
-              </p>
-            )}
-            <Button type="submit" className="w-full" disabled={submitting || !token}>
-              {submitting ? 'Resetting...' : 'Reset password'}
-            </Button>
-            <Link className="block text-center text-sm text-guava-green hover:underline" to="/login">
-              Back to sign in
-            </Link>
-          </form>
-        )}
-      </div>
-    </div>
+          <Link className="mt-6 block text-center text-sm text-guava-green hover:underline" to="/login">
+            Continue to sign in
+          </Link>
+        </div>
+      ) : (
+        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+          <div className="space-y-2">
+            <Label htmlFor="new-password">New password</Label>
+            <Input
+              id="new-password"
+              name="new-password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              minLength={8}
+              required
+              autoComplete="new-password"
+              aria-describedby={error ? 'reset-password-error' : undefined}
+              autoFocus
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="confirm-new-password">Confirm new password</Label>
+            <Input
+              id="confirm-new-password"
+              name="confirm-new-password"
+              type="password"
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+              minLength={8}
+              required
+              autoComplete="new-password"
+            />
+          </div>
+          {error && (
+            <p id="reset-password-error" className="text-sm text-danger" role="alert">
+              {error}
+            </p>
+          )}
+          <Button type="submit" className="w-full" disabled={submitting || !token}>
+            {submitting ? 'Resetting...' : 'Reset password'}
+          </Button>
+          <Link className="block text-center text-sm text-guava-green hover:underline" to="/login">
+            Back to sign in
+          </Link>
+        </form>
+      )}
+    </AuthFrame>
   )
 }

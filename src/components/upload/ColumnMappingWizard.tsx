@@ -293,19 +293,19 @@ export function ColumnMappingWizard({
           {preview.length > 0 && (
             <div className="text-xs text-muted">
               <p className="mb-2">Preview (first {preview.length} rows):</p>
-              <div className="overflow-auto max-h-48 border border-border rounded-lg">
-                <table className="text-xs w-full">
-                  <thead className="bg-sheet">
-                    <tr>{headers.map((h, index) => <th key={`${h}-${index}`} className="px-2 py-1 text-left">{h}</th>)}</tr>
-                  </thead>
-                  <tbody>
-                    {preview.map((row, i) => (
-                      <tr key={i} className="border-t border-border">
-                        {headers.map((h, index) => <td key={`${h}-${index}`} className="px-2 py-1">{row[h]}</td>)}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="divide-y border rounded-xl px-3">
+                {preview.map((row, i) => (
+                  <details key={i}>
+                    <summary className="cursor-pointer py-3 font-medium text-text">Sample row {i + 1}</summary>
+                    <dl className="space-y-2 pb-3">
+                      {headers.map((h, index) => (
+                        <div key={index} className="grid grid-cols-2 gap-3 [overflow-wrap:anywhere]">
+                          <dt>{h}</dt><dd className="text-text">{row[h] || '—'}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
+                ))}
               </div>
             </div>
           )}

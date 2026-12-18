@@ -70,6 +70,7 @@ export function CustomersTab({ period, onWindow }: { period: PeriodId; onWindow:
 
   return (
     <div className="space-y-6">
+      <h2 className="text-lg font-semibold">Customer orders</h2>
       <div className="metric-strip">
         {loading ? (
           Array.from({ length: 5 }).map((_, i) => (
@@ -119,9 +120,10 @@ export function CustomersTab({ period, onWindow }: { period: PeriodId; onWindow:
                 {emptyPaymentMessage}
               </p>
             ) : (
-              <div className="flex items-center justify-center gap-8">
+              <div className="flex items-center gap-7 flex-wrap">
                 <div
-                  style={{ height: DONUT_SIZE, width: DONUT_SIZE }}
+                  className={paymentSplit.card === 100 || paymentSplit.cash === 100 ? 'sr-only' : ''}
+                  style={paymentSplit.card === 100 || paymentSplit.cash === 100 ? undefined : { height: DONUT_SIZE, width: DONUT_SIZE }}
                   role="img"
                   aria-label={donutLabel}
                 >
@@ -153,6 +155,9 @@ export function CustomersTab({ period, onWindow }: { period: PeriodId; onWindow:
                   </ResponsiveContainer>
                 </div>
                 <div className="space-y-3">
+                  {(paymentSplit.card === 100 || paymentSplit.cash === 100) && (
+                    <p className="text-lg font-semibold">All recorded payments were {paymentSplit.card === 100 ? 'by card' : 'in cash'}.</p>
+                  )}
                   <div className="flex items-center gap-2">
                     <CreditCard className="w-4 h-4 text-guava-green" />
                     <span className="text-text text-sm">Card: {paymentSplit.card.toFixed(1)}%</span>

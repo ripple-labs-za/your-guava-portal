@@ -5,7 +5,7 @@ import api from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import logo from '@/assets/logo.png'
+import { AuthFrame } from '@/components/AuthFrame'
 
 type VerifyState = 'reading' | 'form' | 'verifying' | 'verified' | 'error'
 type VerifyFailure = { response?: { status?: number; data?: { message?: unknown } } }
@@ -62,61 +62,60 @@ export default function VerifyEmail() {
   const showForm = state === 'form' || state === 'verifying'
 
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center px-6">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-sheet p-8">
-        <img src={logo} alt="Your Guava" className="mx-auto mb-8 w-36" />
-        {state === 'reading' && (
-          <p className="text-center text-sm text-muted" role="status">Opening your link...</p>
-        )}
-        {showForm && (
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <h1 className="text-xl font-bold text-text">Finish creating your account</h1>
-            <p className="text-sm leading-6 text-muted">
-              Enter the password you chose when you signed up. It proves this sign-up is yours.
-            </p>
-            <div className="space-y-1.5">
-              <Label htmlFor="verify-password">Password</Label>
-              <Input
-                id="verify-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-                aria-invalid={formError ? true : undefined}
-                aria-describedby={formError ? ERROR_ID : undefined}
-                autoFocus
-              />
-            </div>
-            {formError && (
-              <p id={ERROR_ID} className="text-sm text-danger" role="alert">{formError}</p>
-            )}
-            <Button type="submit" className="w-full" disabled={state === 'verifying' || password.length === 0}>
-              {state === 'verifying' ? 'Verifying...' : 'Verify and finish'}
-            </Button>
-          </form>
-        )}
-        {(state === 'verified' || state === 'error') && (
-          <div className="text-center">
-            <div className="mx-auto mb-5 flex justify-center">
-              {state === 'verified'
-                ? <CheckCircle className="h-6 w-6 text-guava-green" />
-                : <AlertCircle className="h-6 w-6 text-danger" />}
-            </div>
-            <h1 className="text-xl font-bold text-text">{state === 'verified' ? 'Email verified' : 'Verification failed'}</h1>
-            <p className="mt-3 text-sm leading-6 text-muted" role={state === 'error' ? 'alert' : 'status'}>{message}</p>
-            <div className="mt-6 flex justify-center gap-4 text-sm">
-              <Link className="text-guava-green hover:underline" to="/login">
-                {state === 'verified' ? 'Continue to sign in' : 'Back to sign in'}
-              </Link>
-              {state === 'error' && (
-                <Link className="text-guava-green hover:underline" to="/signup">Sign up again</Link>
-              )}
-            </div>
+    <AuthFrame>
+      {state === 'reading' && (
+        <p className="text-center text-sm text-muted" role="status">Opening your link...</p>
+      )}
+      {showForm && (
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <h1 className="text-xl font-bold text-text">Finish creating your account</h1>
+          <p className="text-sm leading-6 text-muted">
+            Enter the password you chose when you signed up. It proves this sign-up is yours.
+          </p>
+          <div className="space-y-1.5">
+            <Label htmlFor="verify-password">Password</Label>
+            <Input
+              id="verify-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              aria-invalid={formError ? true : undefined}
+              aria-describedby={formError ? ERROR_ID : undefined}
+              autoFocus
+            />
           </div>
-        )}
-      </div>
-    </div>
+          {formError && (
+            <p id={ERROR_ID} className="text-sm text-danger" role="alert">{formError}</p>
+          )}
+          <Button type="submit" className="w-full" disabled={state === 'verifying' || password.length === 0}>
+            {state === 'verifying' ? 'Verifying...' : 'Verify and finish'}
+          </Button>
+        </form>
+      )}
+      {(state === 'verified' || state === 'error') && (
+        <div className="text-center">
+          <div className="mx-auto mb-5 flex justify-center">
+            {state === 'verified'
+              ? <CheckCircle className="h-6 w-6 text-guava-green" />
+              : <AlertCircle className="h-6 w-6 text-danger" />}
+          </div>
+          <h1 className="text-xl font-bold text-text">{state === 'verified' ? 'Email verified' : 'Verification failed'}</h1>
+          <p className="mt-3 text-sm leading-6 text-muted" role={state === 'error' ? 'alert' : 'status'}>{message}</p>
+          {state === 'error' && (
+            <Button asChild className="mt-6 w-full">
+              <Link to="/login?resend=1">Resend verification email</Link>
+            </Button>
+          )}
+          <div className="mt-6 flex justify-center gap-4 text-sm">
+            <Link className="text-guava-green hover:underline" to="/login">
+              {state === 'verified' ? 'Continue to sign in' : 'Back to sign in'}
+            </Link>
+          </div>
+        </div>
+      )}
+    </AuthFrame>
   )
 }

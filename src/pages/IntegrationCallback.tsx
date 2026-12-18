@@ -116,6 +116,7 @@ export default function IntegrationCallback() {
             {errorMsg && (
               <p className="text-danger text-sm mt-2 break-words">{errorMsg}</p>
             )}
+            <Link to="/data-health" className="mt-5 block py-2 text-sm text-guava-green">Upload sales instead</Link>
             <Link
               to="/integrations"
               className="inline-block mt-5 text-sm text-guava-red-text hover:underline"

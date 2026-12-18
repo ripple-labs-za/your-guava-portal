@@ -191,7 +191,7 @@ export function useToday() {
     },
     {
       label: 'Total Items',
-      value: activeForecast ? Math.round(totalItems).toLocaleString() : '-',
+      value: activeForecast && !isAwaitingHistory ? Math.round(totalItems).toLocaleString() : '-',
       sub: coverage?.itemCount
         ? `across ${coverage.itemCount} forecast ${coverage.itemCount === 1 ? 'line' : 'lines'}`
         : stats

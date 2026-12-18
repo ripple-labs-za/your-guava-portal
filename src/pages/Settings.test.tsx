@@ -630,7 +630,7 @@ describe('Settings', () => {
     expect(screen.getByText(/one dedicated workspace/i)).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: /open forecast factors/i })
-    ).toHaveAttribute('href', '/planning/factors')
+    ).toHaveAttribute('href', '/planning/factors?view=rules')
   })
 
   it('handles cafe name update', async () => {
