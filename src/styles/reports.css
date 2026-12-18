@@ -27,6 +27,12 @@
   .metric-strip .text-2xl { font-size:1.28rem; }
   .recharts-cartesian-axis-tick-value { font-size:.65rem; }
 }
+/* Recharts starts at 600px until the first ResizeObserver measurement.
+   Contain that frame on phones without cropping the keyboard focus ring. */
+.shell-content .recharts-responsive-container {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
 .recharts-cartesian-grid line { stroke:var(--color-border); }
 .recharts-cartesian-axis text { fill:var(--color-muted); }
 .recharts-default-tooltip {
