@@ -65,7 +65,7 @@ export default function Settings() {
             <div>
               <SlidersHorizontal />
               <h2>Forecast Factors</h2>
-              <p>Adjust how weather, holidays and local events affect sales forecasts. Review the rules in Planning.</p>
+              <p>Weather, holidays and events can change expected sales. Review the rules in Planning.</p>
               <Link to="/planning/factors?view=rules">Open Forecast Factors <ArrowRight /></Link>
             </div>
             <Capacity label={summary.plan ? `Factors on ${summary.plan}` : 'Available factors'}
@@ -77,8 +77,8 @@ export default function Settings() {
           <section className="settings-destination">
             <div>
               <Cable />
-              <h2>Sales connections</h2>
-              <p>See which point of sale systems Guava supports and manage your connections.</p>
+              <h2>Integrations</h2>
+              <p>Accounting connections (Xero, QuickBooks, Sage) are coming soon. Sales come in from your till's export file.</p>
               <Link to="/integrations">Open Integrations <ArrowRight /></Link>
             </div>
             <div>

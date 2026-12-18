@@ -239,6 +239,8 @@
   .settings-general:not(:has(form)) .settings-profile { display: flex; flex-direction: column; }
   .settings-general:not(:has(form)) .settings-panel > div:last-child,
   .settings-profile, .settings-identity { flex: 1; }
+  /* Café Details keeps its own height beside the taller hours card: stretching it left a hollow band. */
+  .settings-general .settings-cafe { align-self: start; }
 }
 .settings-profile .settings-hint { margin-top: 15px; }
 .settings-profile dl > div { grid-template-columns: 38% minmax(0,1fr); }

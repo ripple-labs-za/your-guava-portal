@@ -634,6 +634,29 @@ describe('Settings', () => {
     ).toHaveAttribute('href', '/planning/factors?view=rules')
   })
 
+  it('says Prediction factors change expected sales, without promising every role can adjust them', async () => {
+    mockGet.mockImplementation((url: string) => url.includes('/cafe/me')
+      ? Promise.resolve({ data: { success: true, cafe: { name: 'Test Cafe', location: { address: '', city: 'Cape Town' } } } })
+      : Promise.resolve({ data: {} }))
+    renderWithAuth(<Settings />, { role: 'manager' })
+    await userEvent.click(await screen.findByRole('button', { name: /prediction/i }))
+    expect(await screen.findByText(/Weather, holidays and events can change expected sales\./)).toBeInTheDocument()
+    expect(screen.queryByText(/adjust how/i)).not.toBeInTheDocument()
+  })
+
+  it('describes Integrations as coming-soon accounting connections and points sales to the file import', async () => {
+    mockGet.mockImplementation((url: string) => url.includes('/cafe/me')
+      ? Promise.resolve({ data: { success: true, cafe: { name: 'Test Cafe', location: { address: '', city: 'Cape Town' } } } })
+      : Promise.resolve({ data: {} }))
+    renderWithAuth(<Settings />)
+    await userEvent.click(await screen.findByRole('button', { name: /integrations/i }))
+    expect(await screen.findByRole('heading', { name: 'Integrations' })).toBeInTheDocument()
+    expect(screen.getByText("Accounting connections (Xero, QuickBooks, Sage) are coming soon. Sales come in from your till's export file.")).toBeInTheDocument()
+    expect(screen.queryByText(/point of sale systems|manage your connections/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /open integrations/i })).toHaveAttribute('href', '/integrations')
+    expect(screen.getByRole('link', { name: /upload sales/i })).toHaveAttribute('href', '/data-health')
+  })
+
   it('handles cafe name update', async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes('/cafe/me')) {

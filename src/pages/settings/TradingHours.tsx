@@ -139,7 +139,7 @@ export function TradingHours({ model }: { model: ReturnType<typeof useSettingsEd
                   </p>
                 )}
                 {loaded?.tradingHoursSaved === false && (
-                  <p className="px-4 py-3 text-xs text-muted">{UNSAVED_TRADING_HOURS_HINT}</p>
+                  <p className="py-3 text-xs text-muted">{UNSAVED_TRADING_HOURS_HINT}</p>
                 )}
                 {week.map((entry) => {
                   const dayLabel = DAY_LABELS[entry.dayOfWeek]
