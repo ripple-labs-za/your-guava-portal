@@ -35,7 +35,7 @@ export function Conversation({ model }: { model: ReturnType<typeof useAskGuava> 
         <CardContent className="flex min-h-0 flex-1 flex-col p-0">
           {/* Lifecycle only. Announcing every typewriter frame would flood
               the buffer; announcing nothing left a blind user unable to
-              tell whether their three credits had produced anything. */}
+              tell whether their credits had produced anything. */}
           <p role="status" aria-label="Chat status" aria-live="polite" aria-atomic="true" className="sr-only">
             {chatStatus}
           </p>

@@ -67,7 +67,7 @@ export const ChatComposer = memo(function ChatComposer({
         />
         <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
           <span className="text-xs text-muted">
-            {CHAT_CREDIT_COST} credits per answer
+            {CHAT_CREDIT_COST} credits per AI answer
             {creditsRemaining != null ? ` · ${creditsRemaining} remaining` : ''}
           </span>
           {isChatLoading ? (

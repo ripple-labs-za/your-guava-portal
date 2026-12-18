@@ -1,7 +1,7 @@
 import { readApiError, type ApiErrorInfo } from './apiErrors'
 import { billingReadOnlyMessage } from './billingAccess'
 
-export const CHAT_CREDIT_COST = 3
+export const CHAT_CREDIT_COST = 5
 export const DEFAULT_RATE_LIMIT_SECONDS = 60
 
 const retryAfterSecondsValue = (raw: unknown): number | undefined => {
@@ -231,7 +231,7 @@ export function chatFailureCopy(failure: ChatFailure) {
     case 'not-permitted':
       return {
         title: 'This login cannot spend Guava Credits',
-        detail: `Ask Guava costs ${CHAT_CREDIT_COST} credits per answer and the account owner has not enabled credit spending for your login. Ask them to turn it on under Team. Nothing was charged.`,
+        detail: `The account owner has not enabled credit spending for your login. Ask them to turn it on under Team. Each AI answer costs ${CHAT_CREDIT_COST} credits. Nothing was charged.`,
         action: null,
       }
     case 'rate-limited': {

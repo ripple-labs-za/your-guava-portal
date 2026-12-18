@@ -445,7 +445,7 @@ describe('Insights', () => {
     await askQuestion('Anything today?')
     await screen.findAllByText(/not accepting our credentials/i)
     expect(chatFallbackCalls()).toHaveLength(0)
-    expect(screen.queryByRole('button', { name: /try again \(3 credits\)/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /try again \(5 credits\)/i })).not.toBeInTheDocument()
   })
 
   // Q-20 (walk 6 O-1): a server with no AI provider refuses as AI_UNAVAILABLE. The owner reads the server's words, is
@@ -584,7 +584,7 @@ describe('Insights', () => {
     await userEvent.click(await screen.findByRole('button', { name: /stop/i }))
 
     await waitFor(() =>
-      expect(within(answerBubble()).getByText(/it was charged \(3 credits\)/i)).toBeInTheDocument()
+      expect(within(answerBubble()).getByText(/it was charged \(5 credits\)/i)).toBeInTheDocument()
     )
     expect(chatFallbackCalls()).toHaveLength(0)
     // Typing the question again would send a different conversation (it now contains the stopped turn), so the
@@ -617,6 +617,12 @@ describe('Insights', () => {
     )
   })
 
+  it('displays the new five credit price before the first question', async () => {
+    mockBaseRequests()
+    render(<Insights />)
+    expect(await screen.findByText(/5 credits per AI answer/i)).toBeVisible()
+  })
+
   it('reports a charged provider interruption without a paid fallback and asks with a new key next time', async () => {
     mockBaseRequests()
     const body = deltaEvent('Partial answer') + 'event: error\ndata: ' + JSON.stringify({
@@ -638,7 +644,7 @@ describe('Insights', () => {
     await screen.findAllByText(/stopped this answer part-way/i)
     expect(chatFallbackCalls()).toHaveLength(0)
     const firstKey = ((vi.mocked(fetch).mock.calls[0][1] as RequestInit).headers as Record<string, string>)['Idempotency-Key']
-    await userEvent.click(await screen.findByRole('button', { name: /ask again \(3 credits\)/i }))
+    await userEvent.click(await screen.findByRole('button', { name: /ask again \(5 credits\)/i }))
     await waitFor(() => expect(vi.mocked(fetch).mock.calls.length).toBeGreaterThan(1))
     const secondKey = ((vi.mocked(fetch).mock.calls[1][1] as RequestInit).headers as Record<string, string>)['Idempotency-Key']
     expect(secondKey).not.toBe(firstKey)
@@ -657,7 +663,7 @@ describe('Insights', () => {
     render(<Insights />)
     expect(await screen.findByRole('link', { name: 'View performance' })).toHaveAttribute('href', '/performance')
     expect(screen.getByRole('link', { name: 'Plan the week' })).toHaveAttribute('href', '/planning')
-    expect(screen.queryByText(/credits per answer|manual refresh uses/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/credits per AI answer|manual refresh uses/i)).not.toBeInTheDocument()
   })
 
   it('renders insight cards from the API', async () => {
@@ -806,6 +812,20 @@ describe('Insights', () => {
     expect(mockPost.mock.calls[0][0]).toBe('/forecasts/insights/refresh')
     expect(mockPost.mock.calls[0][1]).toEqual({})
     expect(mockPost.mock.calls[1][2].headers['Idempotency-Key']).toBe(firstKey)
+  })
+
+  it('recovers the paid completion on same-device reload without sending another question', async () => {
+    const saved = chat()
+    storeActiveChat(saved)
+    const complete = chat()
+    complete.messages[1].content += ' with remaining details.'
+    mockGet.mockImplementation((url: string) => Promise.resolve({
+      data: url === '/insight-chats/chat-1' ? { chat: complete } : { chats: [complete] },
+    }))
+    render(<Insights />)
+    expect(await screen.findByText(/with remaining details/i)).toBeVisible()
+    expect(mockPost).not.toHaveBeenCalled()
+    expect(chatFallbackCalls()).toHaveLength(0)
   })
 
   it('restores saved chat messages', async () => {
@@ -1709,7 +1729,7 @@ it('caps the composer at the four thousand characters the model reads', async ()
     await screen.findAllByText(/the ai service is unavailable right now/i)
     expect(within(answerBubble()).getByText(/nothing was charged/i)).toBeInTheDocument()
     expect(chatFallbackCalls()).toHaveLength(0)
-    expect(within(answerBubble()).getByRole('button', { name: /try again \(3 credits\)/i })).toBeInTheDocument()
+    expect(within(answerBubble()).getByRole('button', { name: /try again \(5 credits\)/i })).toBeInTheDocument()
   })
 
   it('stops before chat creation finishes without starting a paid request', async () => {
@@ -1753,7 +1773,7 @@ it('caps the composer at the four thousand characters the model reads', async ()
       await askQuestionNow('Long answer please')
       await act(async () => { await vi.advanceTimersByTimeAsync(46_000) })
       expect(within(answerBubble()).getByText(/stopped arriving/i)).toBeInTheDocument()
-      expect(within(answerBubble()).getByText(/it was charged \(3 credits\)/i)).toBeInTheDocument()
+      expect(within(answerBubble()).getByText(/it was charged \(5 credits\)/i)).toBeInTheDocument()
       expect(within(answerBubble()).getByText(/the first half of the answer/i)).toBeInTheDocument()
       expect(chatFallbackCalls()).toHaveLength(0)
     } finally {
