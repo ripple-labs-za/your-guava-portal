@@ -795,6 +795,19 @@ describe('Connect mapping wizard lifecycle', () => {
     expect(screen.queryByText('Upload failed')).not.toBeInTheDocument()
   })
 
+  it('opens the picker from an empty-file error without staging the file again', async () => {
+    mockPost.mockRejectedValueOnce({ response: { status: 400, data: { message: 'No transaction rows found.' } } })
+    render(<Connect />)
+    await screen.findByText(/drop your sales csv/i)
+    const picker = vi.spyOn(HTMLInputElement.prototype, 'click')
+    try {
+      pickFile(new File(['Date,Items,Total'], 'empty.csv', { type: 'text/csv' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Choose another file' }))
+      expect(picker).toHaveBeenCalledOnce()
+      expect(mockPost).toHaveBeenCalledOnce()
+    } finally { picker.mockRestore() }
+  })
+
   it('takes the drop zone away while the wizard is open', async () => {
     render(<Connect />)
     await screen.findByText(/drop your sales csv/i)

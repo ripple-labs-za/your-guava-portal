@@ -260,8 +260,8 @@ export function ImportProgress({ model }: { model: ReturnType<typeof useSalesImp
               <p className="text-danger text-sm">{errorMsg}</p>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={reset}>
-            Try again
+          <Button variant="outline" size="sm" onClick={() => { reset(); openFilePicker() }}>
+            Choose another file
           </Button>
         </div>
       )}
