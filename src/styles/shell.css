@@ -62,8 +62,13 @@ html { scrollbar-gutter: stable; }
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.loading-feedback, .shell-content .skeleton {
+.loading-feedback, .shell-content .skeleton, .settings-page > .settings-feedback[role="status"] {
   animation: reveal-loading 120ms ease-out 180ms backwards;
 }
 .shell-content .skeleton { background: var(--color-surface); }
 .shell-content .skeleton.skeleton-inset, .shell-content .metric-strip .skeleton { background: var(--color-border); }
+
+/* Keep the Settings panels in their final grid position. While the cafe
+   loads, show the status in their place and keep empty editors out of reach. */
+.settings-page > .settings-feedback[role="status"] { position: absolute; }
+.settings-page > .settings-feedback[role="status"] + .settings-general { visibility: hidden; }

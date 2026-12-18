@@ -21,7 +21,7 @@ export default function Analytics() {
     const next = new URLSearchParams(params)
     next.set('view', view)
     next.set('period', window)
-    if (window !== period) setQueried(null)
+    setQueried(null)
     setParams(next, { replace: true, preventScrollReset: true })
   }
   const selectTab = (id: TabId) => update(id, period)
@@ -88,7 +88,7 @@ export default function Analytics() {
 
       <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
         <PeriodSelector period={period} onChange={changePeriod} />
-        <p role="status" className="text-muted text-xs min-h-4 max-[25rem]:min-h-8 max-md:basis-full">
+        <p role="status" className="report-window text-muted text-xs">
           {queried && (<>
             Showing {formatDayKey(queried.startDay)} – {formatDayKey(queried.endDay)} · {queried.days}{' '}
             {queried.days === 1 ? 'day' : 'days'}
