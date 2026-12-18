@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="rose" x1=".28" y1="0" x2=".62" y2="1"><stop offset="0" stop-color="#ffd2bd"/><stop offset="0.34" stop-color="#ff826d"/><stop offset="0.82" stop-color="#ef4358"/><stop offset="1" stop-color="#a61b3b"/></linearGradient>
+<linearGradient id="paper" x1=".28" y1="0" x2=".62" y2="1"><stop offset="0" stop-color="#fffef7"/><stop offset="0.34" stop-color="#fff9eb"/><stop offset="0.82" stop-color="#eadacc"/><stop offset="1" stop-color="#b89c8c"/></linearGradient>
+<linearGradient id="gold" x1=".28" y1="0" x2=".62" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset="0.34" stop-color="#ffcf62"/><stop offset="0.82" stop-color="#ee913b"/><stop offset="1" stop-color="#ae5027"/></linearGradient>
+</defs>
+<rect x="12" y="22" width="104" height="95" rx="18" fill="#a58379"/>
+<rect x="12" y="17" width="104" height="95" rx="18" fill="url(#paper)"/>
+<path d="M12 51V33Q12 16 30 16H98Q116 16 116 33V51Z" fill="url(#rose)"/>
+<path d="M17 31Q18 20 30 20H95" stroke="#ffdac2" stroke-width="3"/>
+<path d="M38 13V32M90 13V32" stroke="#85233a" stroke-width="15"/>
+<path d="M38 10V30M90 10V30" stroke="url(#gold)" stroke-width="10"/>
+<path d="M31 68H38M60 68H67M89 68H96M31 89H38" stroke="#425956" stroke-width="10"/>
+<path d="M58 90L68 99L93 75" stroke="#00785b" stroke-width="10"/>
+</svg>
