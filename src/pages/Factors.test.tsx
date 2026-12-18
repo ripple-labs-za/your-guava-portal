@@ -493,6 +493,19 @@ describe('Factors', () => {
     expect(screen.getByLabelText('History lookback')).toBeDisabled()
   })
 
+  it('keeps locked groups separate while preserving the disabled fields', async () => {
+    renderWithAuth(<Factors />)
+    await userEvent.click(await screen.findByText('Rules'))
+    const summary = await screen.findByText(/Rules on other plans/)
+    const group = summary.closest('details')
+    expect(group).not.toHaveAttribute('open')
+    expect(group).toContainElement(screen.getByLabelText('History lookback'))
+    expect(group).not.toContainElement(screen.getByLabelText('Weather enabled'))
+    await userEvent.click(summary)
+    expect(group).toHaveAttribute('open')
+    expect(screen.getByLabelText('History lookback')).toBeDisabled()
+  })
+
   it('saves factor rules', async () => {
     renderWithAuth(<Factors />)
 
