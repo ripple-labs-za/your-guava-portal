@@ -15,11 +15,14 @@
 //   node scripts/ui-scroll.mjs --out C:\dev\your-guava\_orchy\evidence\scroll-after
 // Options: --base <portal url> (default http://127.0.0.1:15175), --api <api url> (default
 // http://127.0.0.1:15055/api), --routes /today,/login (filter), --widths 1440,1024,768,390.
+// A branch build: --dist <its dist folder> serves those files at --base inside the browser (so the API still
+// sees its usual origin), and --app <its src/App.tsx> takes the routes from that branch. Build it with
+// NODE_ENV=development and an https VITE_API_URL, then point that URL back at the local http API in dist.
 // Sign-in: GUAVA_EMAIL and GUAVA_PASSWORD are required. Use a walk user of your own organisation, never the shared
 // demo account: limits are per person, and another lane's walk spends the same budget. One sign-in per run.
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -28,7 +31,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 function parseArgs(argv) {
   const opts = {
     base: 'http://127.0.0.1:15175', api: 'http://127.0.0.1:15055/api', out: null, routes: null,
-    widths: [1440, 1024, 768, 390],
+    widths: [1440, 1024, 768, 390], dist: null, app: path.join(ROOT, 'src', 'App.tsx'),
   }
   for (let i = 0; i < argv.length; i += 2) {
     const [key, value] = [argv[i], argv[i + 1]]
@@ -38,6 +41,8 @@ function parseArgs(argv) {
     else if (key === '--out') opts.out = path.resolve(value)
     else if (key === '--routes') opts.routes = value.split(',').map((r) => r.trim()).filter(Boolean)
     else if (key === '--widths') opts.widths = value.split(',').map(Number)
+    else if (key === '--dist') opts.dist = path.resolve(value)
+    else if (key === '--app') opts.app = path.resolve(value)
     else throw new Error(`Unknown option ${key}`)
   }
   if (!opts.out) throw new Error('--out <folder> is required')
@@ -178,6 +183,8 @@ export function measureInPage() {
     }
     const r = el.getBoundingClientRect()
     if (!r.width || r.right <= vw + 1 || r.left >= vw || style.visibility === 'hidden') continue
+    // Content of a closed <details> keeps its last layout but is not drawn, and remeasures when opened.
+    if (el.checkVisibility && !el.checkVisibility()) continue
     if (style.position === 'fixed' && r.left >= 0 && r.width > vw) continue
     if (clippedByAncestor(el)) continue
     flagged.add(el)
@@ -244,20 +251,38 @@ function writeReport(opts, results, meta) {
   writeFileSync(path.join(opts.out, 'report.md'), `${lines.join('\n')}\n`)
 }
 
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.json': 'application/json', '.ico': 'image/x-icon' }
+
+// Serves a built dist at the portal's own origin, falling back to index.html for app routes.
+async function newContext(browser, opts) {
+  const context = await browser.newContext()
+  if (!opts.dist) return context
+  await context.route(`${opts.base}/**`, (route) => {
+    const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, '')
+    let file = path.join(opts.dist, rel)
+    if (!rel || !file.startsWith(opts.dist) || !existsSync(file) || !statSync(file).isFile()) file = path.join(opts.dist, 'index.html')
+    return route.fulfill({ status: 200, body: readFileSync(file), contentType: TYPES[path.extname(file)] || 'application/octet-stream' })
+  })
+  return context
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2))
   mkdirSync(opts.out, { recursive: true })
-  let routes = routesFromApp(readFileSync(path.join(ROOT, 'src', 'App.tsx'), 'utf8'))
+  let routes = routesFromApp(readFileSync(opts.app, 'utf8'))
   if (opts.routes) routes = routes.filter((r) => opts.routes.includes(r.path))
   const { chromium } = loadPlaywright()
-  const browser = await chromium.launch({ headless: true })
+  // A routed page has no address space, so Chromium's local-network checks would block its calls to the local API.
+  const args = opts.dist ? ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] : []
+  const browser = await chromium.launch({ headless: true, args })
   const results = []
   try {
-    const publicPage = await (await browser.newContext()).newPage()
+    const publicPage = await (await newContext(browser, opts)).newPage()
     const publicState = watch(publicPage, opts)
     await publicPage.goto(`${opts.base}/login`, { waitUntil: 'domcontentloaded' })
     await settle(publicPage, publicState)
-    const signedInPage = await (await browser.newContext()).newPage()
+    const signedInPage = await (await newContext(browser, opts)).newPage()
     const signedInState = watch(signedInPage, opts)
     await signIn(signedInPage, signedInState, opts)
     for (const route of routes) {
@@ -273,7 +298,7 @@ async function main() {
   }
   let commit = 'unknown'
   try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim() } catch { /* not a checkout */ }
-  writeReport(opts, results, { when: new Date().toISOString(), base: opts.base, commit: `${commit} (this checkout; the served build may differ)` })
+  writeReport(opts, results, { when: new Date().toISOString(), base: opts.dist ? `${opts.base} serving ${opts.dist}` : opts.base, commit: `${commit} (this checkout; the served build may differ)` })
   const failed = results.filter((r) => !r.pass).length
   console.log(`${failed ? 'FAIL' : 'PASS'}: ${failed} of ${results.length} routes fail. Report: ${path.join(opts.out, 'report.md')}`)
   process.exitCode = failed ? 1 : 0
