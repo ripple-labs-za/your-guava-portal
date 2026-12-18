@@ -48,7 +48,7 @@ export function BillingSettings({ model }: { model: ReturnType<typeof useCheckou
                 <WalletCards className="w-4 h-4 text-guava-red-text" />
                 <CardTitle>Billing and Usage</CardTitle>
               </div>
-              {periodSummary && <p className="text-lg font-semibold tracking-tight mt-3">{periodSummary}</p>}
+              {periodSummary && <p className="mt-2 text-sm text-muted">{periodSummary}</p>}
             </div>
             {account && (
               <div className="flex flex-wrap gap-2">

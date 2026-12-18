@@ -12,7 +12,7 @@ export function Appearance() {
       <legend className="text-sm font-medium px-1">Appearance</legend>
       <div className="flex rounded-xl bg-surface-2 p-1">
         {['Dark', 'Light', 'System'].map(label => (
-          <button key={label} type="button" aria-pressed={value === label.toLowerCase()}
+          <button key={label} data-theme-option={label.toLowerCase()} type="button" aria-pressed={value === label.toLowerCase()}
             className="min-h-10 flex-1 text-sm rounded-xl text-muted aria-pressed:bg-action aria-pressed:text-on-action"
             onClick={() => window.dispatchEvent(new CustomEvent('guava:appearance', { detail: label.toLowerCase() }))}>
             {label}

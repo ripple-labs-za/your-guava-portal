@@ -28,7 +28,7 @@ export function ProfileSettings({ model }: { model: ReturnType<typeof useCheckou
               </div>
               <CardDescription className="mt-1">
                 {isOwner
-                  ? 'Manage your profile, organisation name, and billing contact.'
+                  ? 'Your profile and billing contact.'
                   : 'Manage your profile. Organisation billing is managed by the account owner.'}
               </CardDescription>
             </div>
@@ -36,6 +36,7 @@ export function ProfileSettings({ model }: { model: ReturnType<typeof useCheckou
               <Button
                 type="button"
                 variant="outline"
+                className="settings-profile-edit"
                 size="sm"
                 onClick={() => setIsEditingProfile(true)}
                 disabled={!account}
