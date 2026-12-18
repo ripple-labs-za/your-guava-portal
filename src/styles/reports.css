@@ -38,3 +38,16 @@
   .team-summary .truncate { white-space:normal; overflow-wrap:anywhere; }
   .team-summary .uppercase { text-transform:none; letter-spacing:normal; }
 }
+
+.usage-summary {
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  overflow-wrap:anywhere;
+}
+.usage-summary > div { padding-inline:1rem; }
+.usage-summary > div + div { border-left:1px solid var(--color-border); }
+@media (width < 40rem) {
+  .usage-summary > div { padding-inline:.625rem; }
+  .usage-summary p:first-child { font-size:.75rem; line-height:1rem; min-height:2rem; }
+  .usage-summary .text-2xl { font-size:1.25rem; margin-top:.25rem; }
+}

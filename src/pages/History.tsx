@@ -225,7 +225,7 @@ export default function History() {
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2 text-sm text-muted">
             <HistoryIcon className="h-4 w-4 text-guava-red-text" />
-            Live prediction history and clearly marked retrospective estimates
+            Live forecasts and backtests
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {PERIODS.map((period) => (
@@ -456,10 +456,10 @@ export default function History() {
         )}
 
         {!loading && !error && meta?.pendingDays ? (
-          <div className="rounded-lg border border-guava-yellow/30 bg-guava-yellow/10 p-4">
+          <div className="rounded-2xl bg-surface p-5">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div>
-                <p className="font-medium text-guava-yellow">
+                <p className="font-semibold text-text">
                   {history.length === 0
                     ? `Check the model against your last ${meta.totalTradingDays} trading ${meta.totalTradingDays === 1 ? 'day' : 'days'}`
                     : 'More historical estimates are available'}
@@ -467,10 +467,10 @@ export default function History() {
                 <p className="mt-1 text-sm text-muted">
                   Showing {meta.totalRows} of {meta.totalTradingDays} completed trading
                   {' '}{meta.totalTradingDays === 1 ? 'day' : 'days'}.
-                  Building a batch creates retrospective estimates marked as backtests; they are not original live predictions.
+                  Backtests estimate past days separately from live forecasts.
                 </p>
                 <p id="history-backfill-cost" className="mt-1 text-sm text-muted">
-                  {batch.costDescription} A batch of {batch.days} days can take up to a minute.
+                  {batch.costDescription} Allow up to a minute.
                 </p>
                 {!canSpendCredits && <p id="history-backfill-permission" className="mt-1 text-sm text-muted">{HISTORY_SPEND_PERMISSION}</p>}
               </div>

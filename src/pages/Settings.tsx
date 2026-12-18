@@ -651,7 +651,7 @@ export default function Settings() {
                   <CardTitle>Trading Hours</CardTitle>
                 </div>
                 <CardDescription className="mt-1">
-                  Tell Guava when the cafe is open. Closed hours are excluded from analytics so revenue averages and forecast accuracy aren't dragged down by hours you weren't trading.
+                  Guava measures sales and forecast accuracy during open hours.
                 </CardDescription>
               </div>
               {isOwner && !isEditingHours && (

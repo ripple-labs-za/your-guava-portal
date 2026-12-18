@@ -568,40 +568,19 @@ export default function MenuItems() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <Card>
-            <CardContent className="pt-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-muted text-xs uppercase tracking-wide">Menu items</p>
-                  <p className="text-text text-2xl font-bold">{headerValue(menuCount)}</p>
-                </div>
-                <Tags className="w-5 h-5 text-guava-green" />
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-muted text-xs uppercase tracking-wide">Need a match</p>
-                  <p className="text-text text-2xl font-bold">{headerValue(reviewMeta?.needsReview)}</p>
-                </div>
-                <Coffee className="w-5 h-5 text-guava-red-text" />
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-muted text-xs uppercase tracking-wide">Price differences</p>
-                  <p className="text-text text-2xl font-bold">{headerValue(reviewMeta?.priceMismatches)}</p>
-                </div>
-                <AlertCircle className="w-5 h-5 text-guava-yellow" />
-              </div>
-            </CardContent>
-          </Card>
+        <div className="usage-summary rounded-2xl bg-surface py-5">
+          <div>
+            <p className="text-muted text-sm">Menu items</p>
+            <p className="text-text text-2xl font-semibold mt-2">{headerValue(menuCount)}</p>
+          </div>
+          <div>
+            <p className="text-muted text-sm">Need a match</p>
+            <p className="text-text text-2xl font-semibold mt-2">{headerValue(reviewMeta?.needsReview)}</p>
+          </div>
+          <div>
+            <p className="text-muted text-sm">Price differences</p>
+            <p className="text-text text-2xl font-semibold mt-2">{headerValue(reviewMeta?.priceMismatches)}</p>
+          </div>
         </div>
 
         <Card>

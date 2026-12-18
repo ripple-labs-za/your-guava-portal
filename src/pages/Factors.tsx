@@ -714,10 +714,10 @@ export default function Factors() {
         {!loading && awaitingHistory ? (
           <FactorsAwaitingHistory reason={awaitingReason} />
         ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="metric-strip">
             <Card>
               <CardContent className="pt-5">
-                <p className="text-xs uppercase tracking-wide text-muted">Active this week</p>
+                <p className="text-sm text-muted">Active this week</p>
                 {/* Distinct factors, not factor-days. Weather, payday and
                     holiday active on five days each read "15" against a system
                     that has six factor types in total — and contradicted the
@@ -735,19 +735,19 @@ export default function Factors() {
             </Card>
             <Card>
               <CardContent className="pt-5">
-                <p className="text-xs uppercase tracking-wide text-muted">Event days</p>
+                <p className="text-sm text-muted">Event days</p>
                 <p className="mt-1 text-2xl font-bold text-text">{factorsLoadFailed ? '—' : activeEventDays}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-5">
-                <p className="text-xs uppercase tracking-wide text-muted">Avg event lift</p>
+                <p className="text-sm text-muted">Avg event lift</p>
                 <p className="mt-1 text-2xl font-bold text-text">{fmtPct(eventEffectSummary?.avgRevenueImpactPct)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-5">
-                <p className="text-xs uppercase tracking-wide text-muted">Next event</p>
+                <p className="text-sm text-muted">Next event</p>
                 <p className="mt-1 truncate text-lg font-semibold text-text">{nextEvent ? nextEvent.name : '-'}</p>
               </CardContent>
             </Card>
@@ -756,28 +756,21 @@ export default function Factors() {
 
         <HowForecastWorks className="mb-4" />
         {entitlements && (
-          <Card>
-            <CardContent className="flex flex-col gap-3 pt-5 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Badge variant="success">{planLabel}</Badge>
-                  <p className="text-sm font-semibold text-text">{unlockedCount} factors unlocked</p>
-                </div>
-                <p className="mt-1 text-sm text-muted">
-                  Planning uses only the factors unlocked for this plan. Locked factor settings are visible, but they are not applied to predictions.
-                </p>
+          <details className="rounded-2xl bg-surface px-5">
+            <summary className="py-4 cursor-pointer text-sm font-medium">
+              <span>{planLabel}</span> · <span>{unlockedCount} factors unlocked</span>
+            </summary>
+            <p className="text-sm text-muted pb-3">Only unlocked factors affect your forecast.</p>
+            {lockedCount > 0 && (
+              <div className="pb-3 divide-y divide-border">
+                {entitlements.factors.filter(f => !f.unlocked).map(f => (
+                  <p key={f.key} className="flex justify-between py-2 text-sm">
+                    {f.label}: {f.requiredPlan}
+                  </p>
+                ))}
               </div>
-              {lockedCount > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {entitlements.factors.filter((factor) => !factor.unlocked).map((factor) => (
-                    <Badge key={factor.key} variant="secondary">
-                      {factor.label}: {factor.requiredPlan}
-                    </Badge>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+            )}
+          </details>
         )}
 
         {!loading && (
@@ -887,7 +880,7 @@ export default function Factors() {
                   {/* W-12: one row per day that stacks at phone width (as Planning's day cards do) and lines up in
                       columns from md, so nothing is clipped and no sideways scroll is needed. */}
                   <div className="rounded-lg border border-border">
-                    <div aria-hidden="true" className="hidden grid-cols-[8rem_9rem_minmax(0,1fr)_minmax(0,1fr)] gap-3 bg-sheet px-3 py-2 text-left text-xs uppercase tracking-wide text-muted md:grid">
+                    <div aria-hidden="true" className="hidden grid-cols-[8rem_9rem_minmax(0,1fr)_minmax(0,1fr)] gap-3 bg-sheet px-3 py-2 text-left text-sm text-muted md:grid">
                       <span>Day</span>
                       <span>Forecast</span>
                       <span>Signals</span>
@@ -1249,7 +1242,7 @@ export default function Factors() {
                         tabIndex={0}
                       >
                         <table className="w-full min-w-[920px] text-sm">
-                          <thead className="bg-sheet text-left text-xs uppercase tracking-wide text-muted">
+                          <thead className="bg-sheet text-left text-sm text-muted">
                             <tr>
                               <th className="px-3 py-2">Event</th>
                               <th className="px-3 py-2">Actual sales</th>

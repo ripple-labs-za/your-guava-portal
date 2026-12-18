@@ -943,9 +943,6 @@ export function AccountSettingsContent({ section = 'all' }: { section?: AccountS
                   <WalletCards className="w-4 h-4 text-guava-red-text" />
                   <CardTitle>Billing and Usage</CardTitle>
                 </div>
-                <CardDescription className="mt-1">
-                  Plans are priced around organisation seats, cafe locations, and Guava Credits.
-                </CardDescription>
                 {periodSummary && <p className="text-muted text-xs mt-1">{periodSummary}</p>}
               </div>
               {account && (
@@ -960,29 +957,25 @@ export function AccountSettingsContent({ section = 'all' }: { section?: AccountS
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-lg border border-border bg-sheet p-4">
+            <div className="usage-summary">
+              <div className="min-w-0">
                 <p className="text-muted text-sm">Seats</p>
                 <p className="text-text text-2xl font-semibold mt-2">
                   {account ? `${account.usage.seats.used}/${account.usage.seats.included}` : '—'}
                 </p>
-                <p className="text-muted text-xs mt-1">
-                  {account?.usage.seats.pending
-                    ? `${account.usage.seats.active ?? 0} active, ${account.usage.seats.pending} invited`
-                    : 'Active organisation users'}
-                </p>
+                {!!account?.usage.seats.pending && (
+                  <p className="text-muted text-xs mt-1">{account.usage.seats.active ?? 0} active, {account.usage.seats.pending} invited</p>
+                )}
               </div>
-              <div className="rounded-lg border border-border bg-sheet p-4">
+              <div className="min-w-0">
                 <p className="text-muted text-sm">Locations</p>
                 <p className="text-text text-2xl font-semibold mt-2">
                   {account ? `${account.usage.locations.used}/${account.usage.locations.included}` : '—'}
                 </p>
-                <p className="text-muted text-xs mt-1">Cafe branches</p>
               </div>
-              <div className="rounded-lg border border-border bg-sheet p-4">
+              <div className="min-w-0">
                 <p className="text-muted text-sm">Guava Credits</p>
                 <p className="text-text text-2xl font-semibold mt-2">{account ? credits?.available ?? 0 : '—'}</p>
-                <p className="text-muted text-xs mt-1">Power AI and data checks</p>
               </div>
             </div>
 
