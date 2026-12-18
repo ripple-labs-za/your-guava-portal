@@ -1,7 +1,7 @@
 import { readApiError, type ApiErrorInfo } from './apiErrors'
 import { billingReadOnlyMessage } from './billingAccess'
 
-export const CHAT_CREDIT_COST = 3
+export const CHAT_CREDIT_COST = 5
 export const DEFAULT_RATE_LIMIT_SECONDS = 60
 
 const retryAfterSecondsValue = (raw: unknown): number | undefined => {

@@ -204,6 +204,28 @@ export function useChatSession() {
     requestScrollToBottom('auto')
   }, [cancelAssistantTyping, cancelInFlightStream, requestScrollToBottom, setActiveChat, setTrackedMessages])
 
+  // The API finishes a paid answer even if its reader stopped. Recover a
+  // matching extension on remount without posting, replaying or changing chats.
+  useEffect(() => {
+    const id = initialStoredChat?.activeChatId
+    const snapshot = messagesRef.current
+    const last = snapshot[snapshot.length - 1]
+    const question = snapshot[snapshot.length - 2]
+    if (!id || isLocalChat(id) || last?.role !== 'assistant' || !last.content || question?.role !== 'user') return
+    let cancelled = false
+    api.get<{ chat: InsightChat }>(`/insight-chats/${id}`).then(({ data }) => {
+      if (cancelled || activeChatIdRef.current !== id || isChatLoadingRef.current || messagesRef.current !== snapshot) return
+      if (data.chat?._id !== id) return
+      const remote = data.chat.messages
+      const answer = remote[remote.length - 1]
+      const prompt = remote[remote.length - 2]
+      if (prompt?.role !== 'user' || prompt.content !== question.content || answer?.role !== 'assistant') return
+      if (answer.content.length <= last.content.length || !answer.content.startsWith(last.content)) return
+      setTrackedMessages([...snapshot.slice(0, -1), { ...last, content: answer.content }])
+    }).catch(() => { /* Keep the device copy when offline. */ })
+    return () => { cancelled = true }
+  }, [initialStoredChat, setTrackedMessages])
+
   const openChat = useCallback(async (chat: InsightChat) => {
     if (isLocalChat(chat._id)) {
       applyChat(chat)
