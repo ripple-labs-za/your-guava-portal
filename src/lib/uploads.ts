@@ -126,9 +126,7 @@ export interface ConfirmUploadOptions {
   /**
    * Asked when the server refuses a file whose rejected-row count crosses the
    * severe-partial threshold (422). Return true to re-send with
-   * allowPartialImport. Each caller supplies its own presentation — Data Health
-   * uses a native confirm, the detail page uses its dialog — so this module
-   * never reaches for `window`.
+   * allowPartialImport. The caller owns the review dialog.
    */
   onPartialImport?: (failed?: number, total?: number) => boolean | Promise<boolean>
 }

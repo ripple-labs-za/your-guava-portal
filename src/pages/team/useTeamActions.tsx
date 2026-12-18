@@ -1,3 +1,4 @@
+import { useDecision } from '@/components/ui/useDecision'
 import { type FormEvent } from 'react'
 import api from '@/lib/api'
 import type { TeamMember } from '@/types'
@@ -5,6 +6,7 @@ import { type PendingInvitation } from '@/pages/team/teamSummary'
 import { useTeamMembers } from '@/pages/team/useTeamMembers'
 
 export function useTeamActions() {
+  const decision = useDecision()
   const state = useTeamMembers()
   const {
     logout, navigate, cafes, setToast, setInviteOpen, invName, setInvName, invEmail,
@@ -187,15 +189,17 @@ export function useTeamActions() {
 
   // Closing a dialog with the X or Cancel discarded typed work silently. These
   // guards only fire when something has actually been entered.
-  const confirmDiscard = (isDirty: boolean) =>
-    !isDirty || window.confirm('Discard the details you have entered?')
+  const confirmDiscard = () => decision.ask({
+    art: 'apron', title: 'Discard changes?', message: 'Your unsaved details will be lost.',
+    cancel: 'Keep editing', accept: 'Discard changes', destructive: true,
+  })
 
-  const closeInviteDialog = () => {
+  const closeInviteDialog = async () => {
     const dirty = Boolean(invName.trim() || invEmail.trim() || invCanSpendCredits)
-    if (confirmDiscard(dirty)) setInviteOpen(false)
+    if (!dirty || await confirmDiscard()) setInviteOpen(false)
   }
 
-  const closeEditDialog = () => {
+  const closeEditDialog = async () => {
     const dirty = Boolean(
       editingMember &&
         (editName !== editingMember.name ||
@@ -203,12 +207,12 @@ export function useTeamActions() {
           editCafeIds.length !== editingMember.cafeIds.length ||
           editCafeIds.some((id) => !editingMember.cafeIds.some((cafe) => cafe._id === id)))
     )
-    if (confirmDiscard(dirty)) setEditingMember(null)
+    if (!dirty || await confirmDiscard()) setEditingMember(null)
   }
 
-  const closeLocationDialog = () => {
+  const closeLocationDialog = async () => {
     const dirty = Boolean(newCafeName.trim() || newCafeAddress.trim() || newCafeCity.trim())
-    if (confirmDiscard(dirty)) setLocationOpen(false)
+    if (!dirty || await confirmDiscard()) setLocationOpen(false)
   }
 
   const beginOwnershipTransfer = (member: TeamMember) => {
@@ -243,6 +247,7 @@ export function useTeamActions() {
   }
 
   return {
+    decision,
     ...state, openInviteDialog, openLocationDialog, toggleInviteCafe, toggleEditCafe, beginEdit,
     handleInvite, handleResendInvitation, handleRevokeInvitation, handleSaveMember,
     handleRemove, handleAddCafe, closeInviteDialog, closeEditDialog, closeLocationDialog,

@@ -796,7 +796,9 @@ describe('Team', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
     // Declined: the work must still be there.
     expect(screen.getByDisplayValue('Half typed')).toBeInTheDocument()
-
+    await userEvent.click(screen.getByRole('button', { name: /close add team member/i }))
+    await userEvent.click(screen.getByRole('button', { name: 'Discard changes' }))
+    expect(screen.queryByPlaceholderText('Team member name')).not.toBeInTheDocument()
   })
 
   // ── Ownership transfer ──────────────────────────────────────────────────────

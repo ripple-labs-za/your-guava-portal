@@ -180,6 +180,7 @@ export default function Team() {
         )}
       </div>
 
+      {model.decision.panel}
       <MemberForms model={model} />
 
       <TeamConfirmations model={model} />
