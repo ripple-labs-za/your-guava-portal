@@ -19,6 +19,7 @@ export function TeamConfirmations({ model }: { model: ReturnType<typeof useTeamA
     <>
       <Dialog
         open={Boolean(memberPendingRemoval)}
+        art="remove"
         title="Remove team member"
         description={memberPendingRemoval?.email}
         onClose={() => {
@@ -49,6 +50,7 @@ export function TeamConfirmations({ model }: { model: ReturnType<typeof useTeamA
 
       <Dialog
         open={Boolean(invitationPendingRevoke)}
+        art="remove"
         title="Revoke invitation"
         description={invitationPendingRevoke?.email}
         onClose={() => {
@@ -129,6 +131,7 @@ export function TeamConfirmations({ model }: { model: ReturnType<typeof useTeamA
 
       <Dialog
         open={Boolean(cafePendingArchive)}
+        art="shop"
         title="Archive location"
         description={cafePendingArchive?.name}
         onClose={() => {
@@ -146,14 +149,16 @@ export function TeamConfirmations({ model }: { model: ReturnType<typeof useTeamA
           </>
         }
       >
-        <p className="text-sm leading-6 text-muted">
-          Its sales history and forecasts are kept. It stops counting toward your plan's locations, managers lose access to it, and it
-          leaves the cafe switcher. You can restore it later while your plan has room.
-        </p>
+        <div className="space-y-2 text-sm leading-5 text-muted">
+          <p className="text-text">Managers lose access and the café leaves the location switcher.</p>
+          <p>Sales history and forecasts are kept. Archiving frees one location on your plan.</p>
+          <p>You can restore it later if your plan has room.</p>
+        </div>
       </Dialog>
 
       <Dialog
         open={locationOpen}
+        art="shop"
         title="Add location"
         description="New locations count toward your plan allowance."
         onClose={closeLocationDialog}
