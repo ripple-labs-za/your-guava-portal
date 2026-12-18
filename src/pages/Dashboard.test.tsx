@@ -688,6 +688,17 @@ describe('Dashboard', () => {
     // The muted "day off" card is the wrong register for a broken setting.
     expect(screen.queryByText('No trading forecast')).toBeNull()
   })
+  it('names the school holiday behind a calendar adjustment', async () => {
+    mockClosedWeek([{
+      ...mockForecast,
+      factors: [{ key: 'holiday', label: 'Holiday', active: true, adjustmentPct: 8,
+        reason: 'school holiday', effect: '+8%', multiplier: 1.08 }],
+    }])
+    render(<Dashboard />)
+    expect(await screen.findByText('School holiday')).toBeVisible()
+    expect(screen.getByText('+8%')).toBeVisible()
+  })
+
   it('offers the fix when weather is off because the cafe has no coordinates', async () => {
     // "Cafe coordinates are not configured" is a dead end: it names a setting
     // without saying it is a setting, let alone where. The owner can fix this
