@@ -14,6 +14,12 @@ describe('WeekHeader', () => {
     expect(screen.getByText('3 building-history days not counted.')).toBeVisible()
   })
 
+  it('says how many default-hours closures the headline left out (Q-16)', () => {
+    render(<WeekHeader weekTotal={1000} peakDay={null} accuracy={93} matchedDays={24} excludedDefaultHoursDays={1} />)
+    expect(screen.getByText('1 default-hours closure not counted.')).toBeVisible()
+    expect(screen.queryByText(/building-history/)).toBeNull()
+  })
+
   it('shows item-level accuracy beside the headline', () => {
     render(<WeekHeader weekTotal={1000} peakDay={null} accuracy={91} matchedDays={12} itemAccuracy={61.6} />)
     expect(screen.getByText('91%')).toBeInTheDocument()

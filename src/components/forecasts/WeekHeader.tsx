@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import type { Forecast } from '@/types'
 import { forecastDateKey, parseDateOnly } from '@/lib/date'
 import { formatZAR } from '@/lib/money'
+import { defaultHoursNote } from '@/lib/historyAccuracy'
 import { ACCURACY_BAND_LABEL, ACCURACY_MIN_SAMPLE, accuracyBand, accuracyTextClass } from './accuracyBand'
 
 function getDayName(dateStr: string): string {
@@ -31,6 +32,8 @@ interface Props {
   itemAccuracy?: number | null
   itemAccuracyDays?: number
   excludedInsufficientDays?: number
+  /** Q-16: days closed only by the default trading hours, left out of the headline. */
+  excludedDefaultHoursDays?: number
   basisNote?: string | null
 }
 
@@ -43,6 +46,7 @@ export function WeekHeader({
   itemAccuracy = null,
   itemAccuracyDays,
   excludedInsufficientDays = 0,
+  excludedDefaultHoursDays = 0,
   basisNote = null,
 }: Props) {
   const accuracyColor = accuracyTextClass(accuracy)
@@ -135,6 +139,9 @@ export function WeekHeader({
               )}
               {excludedInsufficientDays > 0 && (
                 <p className="text-muted text-xs mt-1">{excludedInsufficientDays} building-history day{excludedInsufficientDays === 1 ? '' : 's'} not counted.</p>
+              )}
+              {excludedDefaultHoursDays > 0 && (
+                <p className="text-muted text-xs mt-1">{defaultHoursNote(excludedDefaultHoursDays)}.</p>
               )}
               {basis === 'backtest' && basisNote && <p className="text-muted text-xs mt-1">{basisNote}</p>}
             </div>

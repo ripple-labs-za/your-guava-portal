@@ -356,6 +356,7 @@ export default function Forecasts() {
               itemAccuracy={accuracy?.avgItemAccuracy ?? null}
               itemAccuracyDays={accuracy?.itemAccuracyDays}
               excludedInsufficientDays={accuracy?.excludedInsufficientDays}
+              excludedDefaultHoursDays={accuracy?.excludedDefaultHoursDays}
               basisNote={accuracy?.basisNote ?? null}
             />
             {/* Say what the headline figures are drawn from. Without this the
