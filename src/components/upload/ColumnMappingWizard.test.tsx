@@ -12,6 +12,24 @@ const preview = [
 const baseMapping: ColumnMapping = { date: 'When', items: 'Description', total: 'Amount' }
 
 describe('ColumnMappingWizard', () => {
+  it('keeps unused extras tucked away and exposes a reused column for correction', async () => {
+    const user = userEvent.setup()
+    render(<ColumnMappingWizard open headers={headers} preview={preview} initialMapping={baseMapping}
+      initialItemsMode="packed" onConfirm={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.queryByRole('combobox', { name: 'Tip' })).not.toBeInTheDocument()
+    await user.click(screen.getByText(/Optional columns/i))
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Tip' }), 'Amount')
+    expect(screen.getByRole('combobox', { name: 'Tip' })).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('button', { name: /confirm/i })).toBeDisabled()
+  })
+
+  it('shows a suggested payment column before the owner confirms it', () => {
+    render(<ColumnMappingWizard open headers={headers} preview={preview}
+      initialMapping={{ ...baseMapping, paymentMethod: 'Txn' }}
+      initialItemsMode="packed" onConfirm={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByRole('combobox', { name: 'Payment method' })).toBeVisible()
+  })
+
   it('disables confirm when required fields are unmapped', () => {
     const onConfirm = vi.fn()
     render(

@@ -18,7 +18,7 @@ export const FOCUSABLE =
 
 export const DEFAULT_TITLE = 'Map your CSV columns'
 export const DEFAULT_DESCRIPTION =
-  "We couldn't auto-detect your file format. Match each canonical field on the left to the column from your CSV on the right. Required fields are marked with *."
+  "Match the columns in your export. Check the sample values before importing. * Required"
 
 export interface Props {
   open: boolean

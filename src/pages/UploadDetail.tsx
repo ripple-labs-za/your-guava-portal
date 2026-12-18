@@ -61,6 +61,7 @@ export default function UploadDetail() {
   const rowErrors = upload.rowErrors || []
   const rowErrorTotal = Math.max(upload.stats.errors || 0, rowErrors.length)
   const hiddenRowErrorCount = Math.max(rowErrorTotal - rowErrors.length, 0)
+  const pending = upload.status === 'pending_mapping'
   const statusView = uploadStatusView(upload)
   const addedLine = rowsAddedLine(upload)
 
@@ -72,7 +73,8 @@ export default function UploadDetail() {
         </Button>
 
         <Card>
-          <CardHeader className="flex flex-row items-start justify-between">
+          <CardHeader className="upload-heading flex flex-row items-start justify-between">
+            {pending && <img src="/art/studio/sales.webp" width="720" height="720" alt="" />}
             <div>
               <CardTitle>{upload.fileName}</CardTitle>
               <p className="text-sm text-muted mt-1">
@@ -82,13 +84,13 @@ export default function UploadDetail() {
             <Badge variant={statusView.tone}>{statusView.label}</Badge>
           </CardHeader>
           <CardContent>
-            {statusView.label !== 'Already imported' && <div className="grid grid-cols-4 gap-3">
+            {!pending && statusView.label !== 'Already imported' && <div className="upload-facts grid grid-cols-4 gap-3">
               <Stat label="Imported" value={upload.stats.imported} />
               <Stat label="Skipped" value={upload.stats.skipped} />
               <Stat label="Errors" value={upload.stats.errors} />
               <Stat label="Total rows" value={upload.stats.totalRows} />
             </div>}
-            {addedLine && <p className="mt-3 text-sm text-text">{addedLine}</p>}
+            {!pending && addedLine && <p className="mt-3 text-sm text-text">{addedLine}</p>}
             {/* errorMessage was fetched and discarded, so a failed import showed the
                 word 'Failed' and nothing an owner could act on. A duplicate is not a
                 failure (Q-14): the line above already says it, or a refused remap is a note. */}
@@ -156,16 +158,16 @@ export default function UploadDetail() {
           </Card>
         )}
 
-        <div className="flex gap-2">
-          <Button variant={tab === 'rows' ? 'success' : 'outline'} size="sm" onClick={() => setTab('rows')}>
-            Transactions
+        <div className="receipt-switch flex gap-2">
+          <Button aria-pressed={tab === 'rows'} variant={tab === 'rows' ? 'success' : 'outline'} size="sm" onClick={() => setTab('rows')}>
+            {pending ? 'Overview' : 'Transactions'}
           </Button>
-          <Button variant={tab === 'file' ? 'success' : 'outline'} size="sm" onClick={() => setTab('file')}>
+          <Button aria-pressed={tab === 'file'} variant={tab === 'file' ? 'success' : 'outline'} size="sm" onClick={() => setTab('file')}>
             Original file
           </Button>
         </div>
 
-        {tab === 'rows' && (
+        {!pending && tab === 'rows' && (
           <Card>
             <CardHeader className="flex flex-row items-start justify-between gap-3">
               <div>

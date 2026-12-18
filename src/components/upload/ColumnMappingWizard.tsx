@@ -48,11 +48,49 @@ export function ColumnMappingWizard(props: Props) {
     return ids.length > 0 ? ids.join(' ') : undefined
   }
 
+  // Time and receipt ID stay beside the required fields. Never conceal
+  // a suggested value or a duplicate the owner has to resolve.
+  const primary = CANONICAL_FIELDS.filter(({ key, required }) => required || key === 'time' || key === 'receiptId')
+  const extras = CANONICAL_FIELDS.filter(field => !primary.includes(field))
+  const showExtras = itemsMode === 'line-per-row' || extras.some(({ key }) => Boolean(effectiveMapping[key]))
+  const field = ({ key, label, required }: typeof CANONICAL_FIELDS[number]) => {
+    const fieldRequired = required || (key === 'receiptId' && receiptRequired)
+    const invalid = duplicateFields.has(key) || (key === 'receiptId' && Boolean(receiptRequirementMessage))
+    return (
+      <div key={key} className="mapping-row">
+        <label htmlFor={`mapping-${key}`} className="text-sm text-text self-center">
+          {label}{fieldRequired && <span className="text-guava-red-text"> *</span>}
+        </label>
+        <div className="flex flex-col gap-1 min-w-0">
+          <select
+            id={`mapping-${key}`}
+            className="bg-sheet border border-border rounded-lg px-2 py-1 text-sm"
+            value={effectiveMapping[key] || ''}
+            aria-required={fieldRequired || undefined}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy(key)}
+            onChange={(e) => setField(key, e.target.value)}
+          >
+            <option value="">— none —</option>
+            {headers.map((h, index) => (
+              <option key={`${h}-${index}`} value={h}>{h}</option>
+            ))}
+          </select>
+          {firstValue(effectiveMapping[key]) !== undefined && (
+            <span id={`mapping-${key}-sample`} className="text-xs text-muted break-words">
+              Reads {firstValue(effectiveMapping[key])}
+            </span>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="fixed inset-0 z-50 bg-dim flex items-start justify-center p-4 overflow-auto">
       <Card
         ref={dialogRef}
-        className="max-w-3xl w-full my-auto"
+        className="column-sheet max-w-3xl w-full my-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby="column-mapping-title"
@@ -75,42 +113,10 @@ export function ColumnMappingWizard(props: Props) {
               map. Upload the file again to change how its columns are read.
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3">
-            {CANONICAL_FIELDS.map(({ key, label, required }) => {
-              const fieldRequired = required || (key === 'receiptId' && receiptRequired)
-              const invalid = duplicateFields.has(key) || (key === 'receiptId' && Boolean(receiptRequirementMessage))
-              return (
-                <div key={key} className="contents">
-                  <label htmlFor={`mapping-${key}`} className="text-sm text-text self-center">
-                    {label}{fieldRequired && <span className="text-guava-red-text"> *</span>}
-                  </label>
-                  <div className="flex flex-col gap-1 min-w-0">
-                    <select
-                      id={`mapping-${key}`}
-                      className="bg-sheet border border-border rounded-lg px-2 py-1 text-sm"
-                      value={effectiveMapping[key] || ''}
-                      aria-required={fieldRequired || undefined}
-                      aria-invalid={invalid || undefined}
-                      aria-describedby={describedBy(key)}
-                      onChange={(e) => setField(key, e.target.value)}
-                    >
-                    <option value="">— none —</option>
-                      {headers.map((h, index) => (
-                        <option key={`${h}-${index}`} value={h}>{h}</option>
-                      ))}
-                    </select>
-                    {firstValue(effectiveMapping[key]) !== undefined && (
-                      <span id={`mapping-${key}-sample`} className="text-xs text-muted break-words">
-                        Reads {firstValue(effectiveMapping[key])}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
+          <div className="mapping-core">
+            {primary.map(field)}
           </div>
-
-          <div>
+          <div className="mapping-mode">
             <label htmlFor="items-mode" className="text-sm text-text mr-3">Items mode:</label>
             <select
               id="items-mode"
@@ -122,6 +128,11 @@ export function ColumnMappingWizard(props: Props) {
               <option value="line-per-row">Line-per-row (one row per item)</option>
             </select>
           </div>
+
+          <details className="mapping-more" open={showExtras}>
+            <summary>Optional columns</summary>
+            {extras.map(field)}
+          </details>
 
           {preview.length > 0 && (
             <div className="text-xs text-muted">
@@ -169,7 +180,7 @@ export function ColumnMappingWizard(props: Props) {
             </div>
           )}
 
-          <div className="flex justify-end gap-2">
+          <div className="mapping-actions flex justify-end gap-2">
             <Button variant="outline" onClick={onCancel}>Cancel</Button>
             <Button
               variant="success"

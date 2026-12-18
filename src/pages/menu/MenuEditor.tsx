@@ -12,7 +12,7 @@ import { type useImportReview } from '@/pages/menu/useImportReview'
 
 export function MenuEditor({ model }: { model: ReturnType<typeof useImportReview> }) {
   const {
-    tab, setTab, items, reviewItems, loading, loadError, savingId, savingAll, keepingAll,
+    tab, setTab, dirtyIds, items, reviewItems, loading, loadError, savingId, savingAll, keepingAll,
     hiddenItems, hiddenMeta, hiddenPage, setHiddenPage, hiddenLoading, hiddenError, creating,
     aiReviewId, query, setQuery, setMenuPage, menuCount, loadingMoreReview, mapTargets,
     setMapTargets, conflicts, newItem, setNewItem, canSpendCredits, draftFor, editDraft,
@@ -190,7 +190,7 @@ export function MenuEditor({ model }: { model: ReturnType<typeof useImportReview
             )}
           </div>
 
-          <div className="overflow-auto rounded-lg border border-border">
+          <div className="price-book">
             <table className="menu-editor w-full text-sm">
               <caption className="sr-only">Menu items with their category, menu price, price alert threshold and POS aliases</caption>
               <thead className="bg-sheet text-left text-xs uppercase tracking-wide text-muted">
@@ -209,9 +209,9 @@ export function MenuEditor({ model }: { model: ReturnType<typeof useImportReview
                   const draft = draftFor(item)
                   const conflict = conflicts[item._id]
                   return (
-                    <tr key={item._id} className="border-t border-border">
+                    <tr key={item._id} data-edited={dirtyIds.includes(item._id)} className="border-t border-border">
                       <td className="px-3 py-3">
-                        <div className="flex gap-2 items-center font-medium text-text"><ProductArt name={item.name} category={item.category} size={32} />{item.name}</div>
+                        <div className="flex gap-2 items-center font-medium text-text"><ProductArt name={item.name} category={item.category} size={46} />{item.name}</div>
                         <div className="mt-1"><StatusPill item={item} /></div>
                       </td>
                       <td className="px-3 py-3">
@@ -233,7 +233,7 @@ export function MenuEditor({ model }: { model: ReturnType<typeof useImportReview
                         <Input aria-label={`POS aliases for ${item.name}`} value={draft.aliases} onChange={(event) => editDraft(item, { aliases: event.target.value })} placeholder="POS name, another POS name" />
                       </td>
                       <td className="px-3 py-3 text-right">
-                        <Button aria-label={`Save ${item.name}`} size="sm" variant="outline" onClick={() => saveItem(item)} disabled={savingId === item._id || savingAll}>
+                        <Button aria-label={`Save ${item.name}`} size="sm" variant={dirtyIds.includes(item._id) ? 'success' : 'outline'} onClick={() => saveItem(item)} disabled={savingId === item._id || savingAll}>
                           <Save className="w-3.5 h-3.5" />
                           Save
                         </Button>

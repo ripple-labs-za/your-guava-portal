@@ -538,6 +538,8 @@ describe('UploadDetail', () => {
     // all still on the server, so the upload can be finished here.
     expect(screen.queryByRole('button', { name: /re-map columns/i })).not.toBeInTheDocument()
     expect(screen.getByText(/columns were never confirmed/i)).toBeInTheDocument()
+    expect(screen.queryByText(/No imported transactions found/i)).not.toBeInTheDocument()
+    expect(screen.queryByText('Total rows')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /complete mapping/i })).toBeInTheDocument()
   })
 
