@@ -176,6 +176,7 @@ export function trendCaptionContent(meta?: TrendMeta): React.ReactNode {
 
 export function EmptyAnalyticsPrompt({ message }: { message: string }) {
   return <div className="py-16 text-center">
+    <img className="analytics-empty" src="/art/studio/sales.webp" width="720" height="720" alt="" />
     <p className="text-muted text-sm">{message}</p>
     <p className="mt-1 text-muted text-xs">Import a sales file to build this view.</p>
     <Button asChild className="mt-3" size="sm" variant="outline">

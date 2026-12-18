@@ -19,7 +19,7 @@ export function AutoAnalysis({ model }: { model: ReturnType<typeof useAskGuava> 
       {!unavailable && (
       <Card className="flex max-h-180 min-h-90 flex-col overflow-hidden 2xl:min-h-0 2xl:flex-1 2xl:max-h-none">
         <CardHeader className="shrink-0 pb-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-3">
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-guava-red-text" />
@@ -30,23 +30,25 @@ export function AutoAnalysis({ model }: { model: ReturnType<typeof useAskGuava> 
                 {creditsRemaining != null ? ` ${creditsRemaining} credits remaining.` : ''}
               </CardDescription>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {lastUpdated && (
-                <div className="flex items-center gap-1.5 text-muted text-xs">
-                  <Clock className="w-3 h-3" />
-                  <span>Updated {timeAgo(lastUpdated)}</span>
-                </div>
-              )}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={refreshInsights}
-                disabled={isLoading || isRefreshing || (cacheStatus === 'insufficient_data')}
-              >
-                <RefreshCw className={cn('w-3.5 h-3.5', isRefreshing && 'animate-spin')} />
-                {isRefreshing ? 'Refreshing...' : 'Refresh (10 credits)'}
-              </Button>
-            </div>
+            {(hasData || isLoading || insightsError || cacheStatus === 'insufficient_data') && (
+              <div className="flex flex-wrap items-center gap-2">
+                {lastUpdated && (
+                  <div className="flex items-center gap-1.5 text-muted text-xs">
+                    <Clock className="w-3 h-3" />
+                    <span>Updated {timeAgo(lastUpdated)}</span>
+                  </div>
+                )}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={refreshInsights}
+                  disabled={isLoading || isRefreshing || (cacheStatus === 'insufficient_data')}
+                >
+                  <RefreshCw className={cn('w-3.5 h-3.5', isRefreshing && 'animate-spin')} />
+                  {isRefreshing ? 'Refreshing...' : 'Refresh (10 credits)'}
+                </Button>
+              </div>
+            )}
           </div>
         </CardHeader>
         <CardContent className="min-h-0 flex-1 overflow-y-auto">

@@ -111,6 +111,19 @@ describe('Forecasts', () => {
     localStorage.clear()
   })
 
+  it('opens the forecast date selected on Today', async () => {
+    mockWeek(twoForecasts.map(day => ({ ...day, dateKey: day.date })))
+    const previous = window.history.state
+    window.history.replaceState({ usr: { planDate: '2026-03-29' } }, '')
+    try {
+      render(<Forecasts />)
+      const days = await screen.findByRole('group', { name: 'Choose a planning day' })
+      expect(within(days).getAllByRole('button')[1]).toHaveAttribute('aria-pressed', 'true')
+    } finally {
+      window.history.replaceState(previous, '')
+    }
+  })
+
   it('renders the analytics view with key header stats', async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes('/forecasts/week')) {

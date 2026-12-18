@@ -41,7 +41,7 @@ export function WeeklyAccuracy() {
   if (scored.length === 0) return null
 
   return (
-    <section aria-labelledby="weekly-accuracy-heading" className="rounded-lg border border-border bg-surface p-4">
+    <section aria-labelledby="weekly-accuracy-heading" className="week-scores rounded-lg border border-border bg-surface p-4">
       <h2 id="weekly-accuracy-heading" className="text-sm font-semibold text-text">Forecast accuracy by week</h2>
       <p className="mt-0.5 text-xs text-muted">
         The same forecast accuracy Planning shows, week by week. Backtested weeks are estimates, not yet measured live.
@@ -51,6 +51,9 @@ export function WeeklyAccuracy() {
           <li key={week.weekStart} className="min-w-0 break-words rounded-md border border-border bg-sheet px-3 py-2">
             <p className="text-xs text-muted">Week of {formatWeek(week.weekStart)}</p>
             <p className={`text-lg font-semibold ${accuracyTextClass(week.avgAccuracy)}`}>{Math.round(week.avgAccuracy as number)}%</p>
+            <div aria-hidden="true" className="week-track" data-basis={week.basis}>
+              <div style={{ width: Math.min(100, Math.max(0, week.avgAccuracy ?? 0)) + '%' }} />
+            </div>
             <p className="text-xs text-muted">
               {week.days} {week.days === 1 ? 'day' : 'days'}
               {week.basis === 'backtest' ? ' · backtest' : ''}

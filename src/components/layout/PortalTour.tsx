@@ -2,28 +2,27 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router'
 import { X } from '@/components/ui/glyphs'
-import { DialogArt } from '@/components/ui/DialogArt'
 
 const stops = [
   {
     title: 'Bring in your sales',
-    text: 'Export a CSV or Excel file from your till. In Data Health, check which days are missing before you upload.',
-    art: 'receipt', item: 'iced-coffee', action: 'Open Data Health', path: '/data-health',
+    text: 'Check for missing dates in Data Health, then upload a CSV or XLSX from your till.',
+    art: 'studio/sales', item: 'iced-coffee', action: 'Open Data Health', path: '/data-health',
   },
   {
     title: 'Start with the prep list',
-    text: 'Choose a day in Today to see expected sales. Filter by drinks or food to give each station its own list.',
-    art: 'shop', item: 'morning', action: 'Open Today', path: '/today',
+    text: 'Choose a day to see expected sales. Filter by food or drinks for each station.',
+    art: 'studio/espresso', item: 'morning', action: 'Open Today', path: '/today',
   },
   {
     title: 'Plan the next shift',
-    text: 'Choose a date in Planning. Add products and adjust quantities for your team. The plan stays in this browser.',
-    art: 'calendar', item: 'croissant', action: 'Open Planning', path: '/planning',
+    text: 'Set prep quantities or draft a stock order. Your plan stays in this browser.',
+    art: 'studio/prep', item: 'studio/order', action: 'Open Planning', path: '/planning',
   },
   {
     title: 'Find a pairing to try',
-    text: 'Open Combos in Performance to see what people buy together. Try one of those pairs as a special this week.',
-    art: 'apron', item: 'muffin', action: 'Open Combos', path: '/performance?view=combos',
+    text: 'See which items share a receipt. Try a popular pairing as a counter special.',
+    art: 'morning', item: 'croissant', action: 'Open Combos', path: '/performance?view=combos',
   },
 ] as const
 
@@ -74,9 +73,12 @@ export function PortalTour({ onDismiss, onVisit }: {
         <span>Guava tour</span>
         <button type="button" aria-label="Close tour" onClick={onDismiss}><X className="size-5" /></button>
       </div>
-      <div className="tour-scene" aria-hidden="true">
-        <DialogArt name={step.art} />
+      <div className="tour-scene" aria-hidden="true" data-step={index} key={step.title}>
+        <img className="tour-prop" src={`/art/${step.art}.webp`} width="200" height="200" alt="" />
         <img className="tour-item" src={`/art/${step.item}.webp`} width="110" height="110" alt="" />
+      </div>
+      <div className="tour-markers" aria-hidden="true">
+        {stops.map((stop, i) => <span key={stop.path} data-current={index === i} />)}
       </div>
       <div aria-live="polite" aria-atomic="true">
         <p className="tour-count">{index + 1} of {stops.length}</p>

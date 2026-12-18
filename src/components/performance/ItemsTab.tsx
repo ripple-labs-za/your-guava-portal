@@ -45,8 +45,11 @@ export function ItemsTab({ period, onWindow }: { period: PeriodId; onWindow: (wi
     return () => controller.abort()
   }, [period, reloadKey, onWindow])
 
-  const sorted = useMemo(() => [...items].sort((a, b) => b.totalQty - a.totalQty), [items])
-  const top10 = sorted.slice(0, 10)
+  const [rank, setRank] = useState<'totalQty' | 'totalRevenue'>('totalQty')
+  const byUnits = useMemo(() => [...items].sort((a, b) => b.totalQty - a.totalQty), [items])
+  const sorted = useMemo(() => rank === 'totalQty' ? byUnits
+    : [...byUnits].sort((a, b) => b.totalRevenue - a.totalRevenue), [byUnits, rank])
+  const top10 = byUnits.slice(0, 10)
 
   const rising = risingItems.slice(0, 5)
   const declining = decliningItems.slice(0, 5)
@@ -63,7 +66,15 @@ export function ItemsTab({ period, onWindow }: { period: PeriodId; onWindow: (wi
       {/* Table */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle>Item Performance</CardTitle>
+          <div className="item-rank">
+            <CardTitle>Item Performance</CardTitle>
+            {items.length > 1 && (
+              <div role="group" aria-label="Rank items by" className="guava-range">
+                <button type="button" aria-pressed={rank === 'totalQty'} onClick={() => setRank('totalQty')}>Units</button>
+                <button type="button" aria-pressed={rank === 'totalRevenue'} onClick={() => setRank('totalRevenue')}>Revenue</button>
+              </div>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -73,13 +84,13 @@ export function ItemsTab({ period, onWindow }: { period: PeriodId; onWindow: (wi
               ))}
             </div>
           ) : sorted.length > 0 ? (
-            <div className="item-report" role="region" aria-label="Item Performance" tabIndex={0}>
+            <div className="item-report" data-rank={rank} role="region" aria-label="Item Performance" tabIndex={0}>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border">
                     <th className="text-left py-2 pr-4 text-muted font-medium">Item</th>
-                    <th className="text-right py-2 px-4 text-muted font-medium">Sold</th>
-                    <th className="text-right py-2 px-4 text-muted font-medium">Revenue</th>
+                    <th aria-sort={rank === 'totalQty' ? 'descending' : undefined} className="text-right py-2 px-4 text-muted font-medium">Sold</th>
+                    <th aria-sort={rank === 'totalRevenue' ? 'descending' : undefined} className="text-right py-2 px-4 text-muted font-medium">Revenue</th>
                     <th className="text-right py-2 px-4 text-muted font-medium">Avg per open day</th>
                     {/* Sold, Revenue and Avg/Day follow the range above; the
                         trend does not. Two windows in one row, one heading. */}

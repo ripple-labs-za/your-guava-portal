@@ -23,6 +23,9 @@ export function PairRanking({ combos, period, sample }: Props) {
   const focus = ranked[index]
   const best = Math.max(1, ranked[0].count)
   const visible = expanded ? ranked : ranked.slice(0,6)
+  const suggestion = isFoodDrinkPair(focus)
+    ? 'Try showing these together at the counter. Compare orders again before offering a discount.'
+    : 'Select a pair to compare what customers ordered together.'
   return (
     <section aria-label="Pair analysis">
       <h2 className="text-xl font-semibold mb-4">Frequently Bought Together</h2>
@@ -37,16 +40,24 @@ export function PairRanking({ combos, period, sample }: Props) {
               <li key={JSON.stringify(pair)} className="border-t">
                 <button type="button" className="pair-line" aria-pressed={i === index}
                   aria-controls="pair-detail" onClick={() => setSelection(i)}>
+                  <span className="pair-mini" aria-hidden="true">
+                    {pair.map((name, j) => <ProductArt key={j} name={name} size={38} />)}
+                  </span>
                   <span>{pair.join(' + ')}</span>
                   <i aria-hidden="true"><span style={{ width: (100 * count / best) + '%' }} /></i>
                   <strong>{count.toLocaleString('en-ZA')}</strong>
                 </button>
-                {index === i && <div className="md:hidden pb-3 text-xs text-muted">
-                  <span className="inline-flex items-center gap-1 mr-2 align-middle">
-                    {pair.map((name,j) => <ProductArt key={j} name={name} size={34} />)}
-                  </span>
-                  {count.toLocaleString('en-ZA')} shared orders in {parseInt(period)} days
-                </div>}
+                {index === i && (
+                  <div className="pair-inline">
+                    <div aria-hidden="true">
+                      <ProductArt name={pair[0]} size={80} />
+                      <span>+</span>
+                      <ProductArt name={pair[1]} size={80} />
+                    </div>
+                    <p>{count.toLocaleString('en-ZA')} shared orders in {parseInt(period)} days</p>
+                    {isFoodDrinkPair(focus) && <p>{suggestion}</p>}
+                  </div>
+                )}
               </li>
             ))}
           </ol>
@@ -58,18 +69,14 @@ export function PairRanking({ combos, period, sample }: Props) {
         </div>
         <aside id="pair-detail" aria-live="polite" className="hidden md:block rounded-2xl bg-surface p-6">
           <h3 className="font-semibold">{selection === null && first >= 0 ? 'Food and drink pairing' : 'Pair details'}</h3>
-          <div className="flex justify-center items-center gap-2 py-6 text-muted text-xl">
-            <ProductArt name={focus.pair[0]} size={106} />
+          <div className="pair-stage">
+            <ProductArt name={focus.pair[0]} size={150} />
             <span aria-hidden="true">+</span>
-            <ProductArt name={focus.pair[1]} size={106} />
+            <ProductArt name={focus.pair[1]} size={150} />
           </div>
           <p className="font-semibold text-2xl break-words">{focus.pair[0]} <span>+</span> {focus.pair[1]}</p>
           <p className="mt-2">{focus.count.toLocaleString('en-ZA')} shared orders in {parseInt(period)} days</p>
-          <p className="text-muted mt-5 pt-4 border-t text-sm">
-            {isFoodDrinkPair(focus)
-              ? 'Try showing these together at the counter. Compare orders again before offering a discount.'
-              : 'Select a pair to compare what customers ordered together.'}
-          </p>
+          <p className="text-muted mt-5 pt-4 border-t text-sm">{suggestion}</p>
         </aside>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { dataFreshness } from '@/lib/dataFreshness'
 import { Upload, CheckCircle, TrendingUp } from '@/components/ui/glyphs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -47,6 +48,7 @@ export function DataStatusCard({
   onRetry: () => void
   onUploadClick: () => void
 }) {
+  const [index, setIndex] = useState(29)
   const days30 = buildLast30Days()
   const today = toLocalDateOnly(new Date())
   const coverageMap = new Map<string, number>()
@@ -54,7 +56,14 @@ export function DataStatusCard({
   const closedWeekdays = new Set(tradingHours.filter((day) => day.isOpen === false).map((day) => day.dayOfWeek))
   const isScheduledClosed = (day: string) => closedWeekdays.has(parseDateOnly(day).getDay())
   const emptyDayCount = days30.filter((day) => !isScheduledClosed(day) && !(coverageMap.get(day) ?? 0)).length
-  const todayCount = coverageMap.get(today) ?? 0
+  const daily = [...days30, today].map((day) => {
+    const count = coverageMap.get(day) ?? 0
+    const closed = !count && day !== today && isScheduledClosed(day)
+    const label = day === today ? `Today: ${count} transactions so far`
+      : `${formatDate(day)}: ${closed ? 'closed in saved trading hours' : `${count} transactions`}`
+    return { day, count, label, closed }
+  })
+  const peak = Math.max(1, ...daily.map(({ count }) => count))
 
   const daysSince = status?.daysSinceLatest ?? null
   // Recency and coverage are separate facts (Q-15): a recent last sale no longer reads as "up to date"
@@ -90,7 +99,7 @@ export function DataStatusCard({
   const isActionNeeded = !status?.latestDataDate || (daysSince !== null && daysSince >= 2)
 
   return (
-    <Card>
+    <Card className="data-summary">
       <CardHeader>
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-guava-red-text" />
@@ -121,7 +130,7 @@ export function DataStatusCard({
                 {freshness.recencyLabel}
                 {freshness.behindLabel && ` · ${freshness.behindLabel}`}
               </div>
-              {freshness.coverageLabel && <p className="text-text text-sm">{freshness.coverageLabel}</p>}
+              {freshness.coverageLabel && <p className="coverage-count">{freshness.coverageLabel}</p>}
               <p className="text-muted text-sm break-words">{statusSubtitle}</p>
               {statusAction && (
                 <p className="text-text text-sm mt-1">{statusAction}</p>
@@ -130,38 +139,38 @@ export function DataStatusCard({
 
             {/* Middle: 30-day coverage strip */}
             <div className="min-w-0 flex-1 basis-96">
-              <p className="text-muted text-xs mb-1.5">Last 30 days</p>
-              <div className="flex gap-0.5" role="list" aria-label="Data coverage for the last 30 completed days, plus today">
-                {days30.map((day) => {
-                  const count = coverageMap.get(day)
-                  const hasData = count !== undefined && count > 0
-                  const dayLabel = !hasData && isScheduledClosed(day)
-                    ? `${formatDate(day)}: closed in saved trading hours`
-                    : `${formatDate(day)}: ${count ?? 0} transactions`
-                  return (
+              <div className="sales-key">
+                <span>Last 30 days</span>
+                <strong>{daily[index].label}</strong>
+              </div>
+              <div className="sales-chart">
+                <div role="list" aria-label="Data coverage for the last 30 completed days, plus today">
+                  {daily.map(({ day, count, label, closed }, position) => (
                     <div
                       key={day}
                       role="listitem"
-                      aria-label={dayLabel}
-                      title={dayLabel}
-                      className={cn(
-                        'w-3 h-6 rounded-sm cursor-default',
-                        hasData ? 'bg-guava-green' : isScheduledClosed(day) ? 'border border-dashed border-border' : 'bg-border'
-                      )}
+                      aria-label={label}
+                      title={label}
+                      data-selected={position === index}
+                      data-closed={closed}
+                      data-empty={!count}
+                      style={{ height: `${count / peak * 100}%` }}
                     />
-                  )
-                })}
-                {/* Today, set apart. It is in progress, not missing: a cafe that
-                    has not sold anything yet this morning has left no gap. */}
-                <div
-                  role="listitem"
-                  aria-label={`Today: ${todayCount} transactions so far`}
-                  title={`Today: ${todayCount} transactions so far`}
-                  className={cn(
-                    'w-3 h-6 rounded-sm cursor-default ml-1 border border-dashed border-border',
-                    todayCount > 0 ? 'bg-guava-green' : 'bg-transparent'
-                  )}
+                  ))}
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="30"
+                  value={index}
+                  aria-valuenow={index}
+                  aria-valuetext={daily[index].label}
+                  aria-label="Inspect daily transactions"
+                  onChange={(event) => setIndex(Number(event.currentTarget.value))}
                 />
+              </div>
+              <div className="sales-axis" aria-hidden="true">
+                <span>{formatDate(days30[0])}</span><span>Today</span>
               </div>
               {/* The strip carries has-data/no-data in colour alone, which is
                   neither readable by a screen reader nor safe for a colour

@@ -1,8 +1,9 @@
+import { preload } from 'react-dom'
 import { ClosedDayNotice } from '@/components/forecasts/ClosedDayNotice'
 import { SetupChecklistCard } from '@/components/SetupChecklistCard'
 import { CafeSetupPrompt } from '@/components/CafeSetupPrompt'
 import { Link } from 'react-router'
-import { Upload, AlertTriangle } from '@/components/ui/glyphs'
+import { Upload } from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -20,6 +21,9 @@ export default function Dashboard() {
   const { kpis, setupItems, activeForecast, weekForecasts, isClosedDay, isAwaitingHistory,
     isLoading, selectedDayIdx, setSelectedDayIdx, activeForecastHasItems, statsLoadFailed,
     forecastLoadFailed, reload, hasData, cafeSetup, locationLabel } = useToday()
+  // Load the hero alongside the data request, before the product images compete for bandwidth.
+  if (isLoading) preload('/art/morning.webp', { as: 'image', fetchPriority: 'high' })
+  const planDate = activeForecast && forecastDateKey(activeForecast).slice(0, 10)
   const setupPrompt = cafeSetup ? <CafeSetupPrompt {...cafeSetup} /> : null
 
   // Empty state
@@ -28,11 +32,9 @@ export default function Dashboard() {
       <AppLayout title="Today">
         {setupPrompt}
         <div className="flex flex-col items-center justify-center min-h-100 text-center">
-          <div className="w-14 h-14 flex items-center justify-center mb-4">
-            <AlertTriangle className="w-7 h-7 text-muted" />
-          </div>
+          <img className="first-sales" width="720" height="720" src="/art/studio/sales.webp" alt="" />
           <h2 className="text-text text-lg font-semibold mb-2">No data yet</h2>
-          <p className="text-muted text-sm mb-6 max-w-xs">Upload your transaction data to start generating forecasts.</p>
+          <p className="text-muted text-sm mb-6 max-w-xs">Upload your transaction data as a CSV or XLSX with dates, items and totals.</p>
           <Button asChild>
             <Link to="/data-health"><Upload className="w-4 h-4" />Upload Sales Data</Link>
           </Button>
@@ -55,7 +57,7 @@ export default function Dashboard() {
       <section className="week-picker">
         <div className="hidden lg:flex justify-between items-center">
           <h2 className="text-lg font-semibold">Next 7 days</h2>
-          <Link to="/planning" className="text-brand text-sm">Planning</Link>
+          <Link to="/planning" state={{ planDate }} className="text-brand text-sm">Planning</Link>
         </div>
       {/* Day Selector. Selection used to be carried by colour alone: no
           aria-pressed, no group name, no announcement, and the whole page below
@@ -252,6 +254,16 @@ export default function Dashboard() {
       </div>
       <div className="space-y-5 min-w-0">
         {setupPrompt}
+        {planDate && !isLoading && !isClosedDay && (
+          <Link className="plan-jump" to="/planning" state={{ planDate }}>
+            <img width="620" height="620" src="/art/studio/prep.webp" alt="" />
+            <span>
+              <strong>Plan for {formatDate(parseDateOnly(planDate))}</strong>
+              <span>Prep list and stock orders</span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        )}
         {activeForecast && !isLoading && !isAwaitingHistory && !isClosedDay && (
           <ImpactFactorsCard forecast={activeForecast} locationLabel={locationLabel} />
         )}

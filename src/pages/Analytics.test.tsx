@@ -367,7 +367,7 @@ describe('Analytics', () => {
               {
                 name: 'Long White',
                 totalQty: 180,
-                totalRevenue: 7200,
+                totalRevenue: 8500,
                 avgPerDay: 9,
                 trend: -2.0,
               },
@@ -398,6 +398,13 @@ describe('Analytics', () => {
 
     expect(screen.getAllByText('Flat White').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Long White').length).toBeGreaterThan(0)
+    const ranking = within(screen.getByRole('group', { name: 'Rank items by' }))
+    const report = within(screen.getByRole('region', { name: 'Item Performance' }))
+    expect(report.getAllByRole('row')[1]).toHaveTextContent('Flat White')
+    await userEvent.click(ranking.getByRole('button', { name: 'Revenue' }))
+    expect(report.getAllByRole('row')[1]).toHaveTextContent('Long White')
+    await userEvent.click(ranking.getByRole('button', { name: 'Units' }))
+    expect(report.getAllByRole('row')[1]).toHaveTextContent('Flat White')
   })
 
   it('uses the active theme for hover styling on the item bar chart', async () => {

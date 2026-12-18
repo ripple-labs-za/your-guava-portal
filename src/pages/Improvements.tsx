@@ -1,4 +1,4 @@
-import { Lightbulb, CheckCircle, AlertCircle, MessageSquarePlus } from '@/components/ui/glyphs'
+import { CheckCircle, AlertCircle, MessageSquarePlus } from '@/components/ui/glyphs'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -142,9 +142,7 @@ export default function Improvements() {
             </>
           ) : showForm ? null : (
             <div className="flex flex-col items-center justify-center min-h-75 text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center">
-                <Lightbulb className="h-7 w-7 text-muted" />
-              </div>
+              <img src="/art/studio/conversation.webp" width="120" height="120" alt="" className="mb-4" />
               <h2 className="mb-2 text-lg font-semibold text-text">
                 {filter === 'all' ? 'No improvements logged yet' : `Nothing ${STATUS_LABELS[filter].toLowerCase()}`}
               </h2>

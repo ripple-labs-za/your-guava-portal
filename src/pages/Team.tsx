@@ -32,6 +32,7 @@ export default function Team() {
           <p className="max-w-md text-sm text-muted">
             Only account owners can manage organisation seats. Contact your organisation owner for access changes.
           </p>
+          <Link to="/today" className="mt-4 text-guava-green">Back to Today</Link>
         </div>
       </AppLayout>
     )
@@ -91,7 +92,8 @@ export default function Team() {
           </Button>
         </div>
 
-        <div className="team-summary">
+        <div className="team-summary team-overview">
+          <img width="850" height="740" src="/art/studio/store.webp" alt="" loading="lazy" />
           <StatTile
             label="Seats"
             value={loadError ? '-' : seatValue}

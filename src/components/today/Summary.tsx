@@ -39,7 +39,7 @@ export function ForecastSummary({ metrics, showArt }: { metrics: Metric[]; showA
         <span className="sr-only">{top.value}</span>
         <span className="sr-only">{top.sub}</span>
       </div>
-      {showArt && <img src="/art/morning.webp" alt="" width="840" height="660" />}
+      {showArt && <img src="/art/morning.webp" fetchPriority="high" alt="" width="840" height="660" />}
       <span className="sr-only">{day.label}</span>
       <span className="daily-date">{day.value}</span>
     </section>
