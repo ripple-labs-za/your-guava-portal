@@ -67,9 +67,10 @@ export function PredictedOutput({
       )}
       {planned.length > 0 && (
         <div className="divide-y divide-border">
-          {planned.map((item) => (
+          {planned.map((item, index) => (
             <ItemCard
               key={item.itemName}
+              eager={index < 6}
               peak={peak}
               itemName={item.itemName}
               predictedQty={item.predictedQty}
@@ -117,12 +118,14 @@ export function PredictedOutput({
 }
 
 function ItemCard({
+  eager,
   peak,
   itemName,
   predictedQty,
   confidence,
   showNote = false,
 }: {
+  eager: boolean
   peak: number
   itemName: string
   predictedQty: number
@@ -134,7 +137,7 @@ function ItemCard({
 
   return (
     <div className="flex items-center gap-3 py-2 min-h-14">
-      <ProductArt name={itemName} />
+      <ProductArt name={itemName} eager={eager} />
       <div className="min-w-0 flex-1 break-words text-[15px] font-medium">
         <span title={itemName}>{itemName}</span>
         {showNote ? <p className="text-guava-yellow text-xs">low confidence</p>

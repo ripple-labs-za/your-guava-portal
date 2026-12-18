@@ -1,3 +1,4 @@
+import { preload } from 'react-dom'
 import { ClosedDayNotice } from '@/components/forecasts/ClosedDayNotice'
 import { SetupChecklistCard } from '@/components/SetupChecklistCard'
 import { CafeSetupPrompt } from '@/components/CafeSetupPrompt'
@@ -20,6 +21,8 @@ export default function Dashboard() {
   const { kpis, setupItems, activeForecast, weekForecasts, isClosedDay, isAwaitingHistory,
     isLoading, selectedDayIdx, setSelectedDayIdx, activeForecastHasItems, statsLoadFailed,
     forecastLoadFailed, reload, hasData, cafeSetup, locationLabel } = useToday()
+  // Load the hero alongside the data request, before the product images compete for bandwidth.
+  if (isLoading) preload('/art/morning.webp', { as: 'image', fetchPriority: 'high' })
   const planDate = activeForecast && forecastDateKey(activeForecast).slice(0, 10)
   const setupPrompt = cafeSetup ? <CafeSetupPrompt {...cafeSetup} /> : null
 

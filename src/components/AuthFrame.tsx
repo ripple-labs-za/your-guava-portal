@@ -5,7 +5,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <div className="entry">
       <aside className="entry-window" aria-hidden="true">
-        <img width="1024" height="1024" src="/art/studio/espresso.webp" alt="" />
+        <img width="1024" height="1024" src="/art/studio/espresso.webp" fetchPriority="high" alt="" />
         <p>Know what to prep<br />before you <em>open.</em></p>
       </aside>
       <main>
