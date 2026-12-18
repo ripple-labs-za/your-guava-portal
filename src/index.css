@@ -35,6 +35,8 @@
   --color-rule: #47474d;
   --color-chart: #ef697b;
   --color-dim: #00000099;
+  --color-heat-mid: color-mix(in srgb, var(--color-guava-green) 35%, var(--color-surface));
+  --color-heat-high: color-mix(in srgb, var(--color-guava-green) 65%, var(--color-surface));
   --color-guava-red-text: var(--color-brand);
   --color-guava-red-muted: var(--color-brand);
   --color-guava-red-surface: var(--color-selected);

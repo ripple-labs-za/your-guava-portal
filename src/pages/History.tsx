@@ -347,7 +347,7 @@ export default function History() {
                       const VarianceIcon = positiveVariance ? ArrowUpRight : ArrowDownRight
 
                       return (
-                        <tr key={`${row.forecastId}-${row.date}`} className="hover:bg-white/[0.03]">
+                        <tr key={`${row.forecastId}-${row.date}`} className="hover:bg-surface-2">
                           <th scope="row" className="whitespace-nowrap px-4 py-3 text-left font-medium text-text">
                             <div>{formatDate(row.dateKey || row.date)}</div>
                             {row.origin === 'backfill' && (

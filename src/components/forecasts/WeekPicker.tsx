@@ -14,7 +14,7 @@ type Props = {
 
 function date(day: Forecast, short = false) {
   return parseDateOnly(forecastDateKey(day)).toLocaleDateString('en-ZA', {
-    weekday: short ? 'short' : 'long', day: 'numeric', month: short ? undefined : 'short',
+    weekday: short ? 'short' : 'long', ...(short ? {} : { day: 'numeric', month: 'short' }),
   })
 }
 

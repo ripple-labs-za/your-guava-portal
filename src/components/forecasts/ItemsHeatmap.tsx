@@ -52,12 +52,12 @@ export function ItemsHeatmap({ forecasts }: Props) {
   function cellBg(value: number): string {
     if (value === 0) return 'transparent'
     // Capped at 0.9 so the busiest cell stays readable. At full opacity the cell
-    // is exactly #D43D3D, and the count printed on it in --color-text lands at
+    // is exactly var(--color-chart), and the count printed on it in --color-text lands at
     // 4.06:1 — under the 4.5:1 the rest of the product now meets. Backing off a
     // tenth costs nothing visually and takes the worst cell to 4.68:1.
     const opacity = Math.min(0.9, Math.max(0.08, value / maxVal))
     // Return inline style; we'll apply as style prop
-    return `rgba(212, 61, 61, ${opacity})`
+    return `color-mix(in srgb, var(--color-chart) ${opacity * 85}%, transparent)`
   }
 
   const hasClosedDay = closedDays.some(Boolean)

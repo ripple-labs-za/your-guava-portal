@@ -35,10 +35,10 @@ const STATUS_VARIANT: Record<string, 'warning' | 'success' | 'destructive' | 'se
 }
 
 const LEAVE_TYPE_COLORS: Record<string, string> = {
-  annual: '#4DA63B',
-  sick: '#4A9ECC',
-  family: '#FFD166',
-  unpaid: '#9A9A9A',
+  annual: 'var(--color-guava-green)',
+  sick: 'var(--color-info)',
+  family: 'var(--color-guava-yellow)',
+  unpaid: 'var(--color-muted)',
 }
 
 const LEAVE_TYPES = ['annual', 'sick', 'family', 'unpaid'] as const
@@ -448,8 +448,8 @@ function LeaveCalendar() {
                         key={i}
                         className="text-[8px] rounded px-0.5 py-px mb-px truncate"
                         style={{
-                          backgroundColor: `${LEAVE_TYPE_COLORS[s.type] ?? '#888888'}20`,
-                          color: LEAVE_TYPE_COLORS[s.type] ?? '#888888',
+                          backgroundColor: `color-mix(in srgb, ${LEAVE_TYPE_COLORS[s.type] ?? 'var(--color-muted)'} 12%, transparent)`,
+                          color: LEAVE_TYPE_COLORS[s.type] ?? 'var(--color-muted)',
                         }}
                       >
                         {s.name}
@@ -693,8 +693,8 @@ export default function Leave() {
                               variant="secondary"
                               className="text-xs"
                               style={{
-                                color: LEAVE_TYPE_COLORS[req.type] ?? '#888888',
-                                backgroundColor: `${LEAVE_TYPE_COLORS[req.type] ?? '#888888'}18`,
+                                color: LEAVE_TYPE_COLORS[req.type] ?? 'var(--color-muted)',
+                                backgroundColor: `color-mix(in srgb, ${LEAVE_TYPE_COLORS[req.type] ?? 'var(--color-muted)'} 12%, transparent)`,
                               }}
                             >
                               {req.type}

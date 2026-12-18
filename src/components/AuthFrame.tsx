@@ -10,7 +10,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
       </div>
       <main className="w-full max-w-md sm:rounded-3xl sm:bg-surface sm:p-10">
         <div className="mb-9 flex items-center gap-2 text-xl font-semibold tracking-tight">
-          <img src={guava} alt="" className="size-9" />Your Guava
+          <img src={guava} alt="Your Guava" className="size-9" /><span aria-hidden="true">Your Guava</span>
         </div>
         {children}
       </main>

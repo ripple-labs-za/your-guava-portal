@@ -91,8 +91,8 @@ export function WeekHeader({
               {peakDay ? (
                 <p className="text-text text-2xl font-semibold [overflow-wrap:anywhere]">
                   {getDayName(forecastDateKey(peakDay))}{' '}
-                  <span className="text-sm text-muted font-normal">
-                    — {formatZAR(peakDay.totalPredictedRevenue)}
+                  <span className="text-sm text-muted font-normal block">
+                    {formatZAR(peakDay.totalPredictedRevenue)}
                   </span>
                 </p>
               ) : (

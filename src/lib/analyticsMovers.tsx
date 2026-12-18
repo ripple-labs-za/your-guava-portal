@@ -45,4 +45,4 @@ export function closedCellLabels({ day, hour, revenue, transactions, closed }: {
   }
 }
 
-export const CLOSED_CELL_BORDER = { border: '1px dashed #999999' }
+export const CLOSED_CELL_BORDER = { border: '1px dashed var(--color-muted)' }
