@@ -429,6 +429,7 @@ describe('Connect', () => {
     })
 
     expect(await screen.findByText(/recovered from server status/i)).toBeInTheDocument()
+    expect(screen.getByText(/Your forecast will update automatically/i)).toBeVisible()
     expect(screen.getByText(/1 row was not imported/i)).toBeInTheDocument()
     expect(screen.getByText(/Row 4: Invalid total/i)).toBeInTheDocument()
   })

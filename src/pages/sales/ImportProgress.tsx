@@ -83,7 +83,8 @@ export function ImportProgress({ model }: { model: ReturnType<typeof useSalesImp
                 {result.errors > 0 ? 'Import completed with rejected rows' : 'Import successful'}
               </p>
               <p className="text-muted text-sm mb-4">
-                Your committed transaction data is safe. Forecast maintenance continues in the background when needed.
+                Imported {result.imported.toLocaleString()} transaction{result.imported === 1 ? '' : 's'}
+                {importedDaysCount ? ` over ${importedDaysCount} day${importedDaysCount === 1 ? '' : 's'}` : ''}.
               </p>
               {result.replayed && (
                 <p className="mb-4 rounded-lg border border-guava-green/20 bg-guava-green/5 px-3 py-2 text-xs text-guava-green">
@@ -139,75 +140,59 @@ export function ImportProgress({ model }: { model: ReturnType<typeof useSalesImp
                 </div>
               )}
 
-              {/* What this did */}
-              <div className="bg-sheet border border-border rounded-lg p-3 mb-4">
-                <p className="text-muted text-xs font-medium mb-2 uppercase tracking-wide">What this did</p>
-                <ul className="space-y-1.5">
+              <ul className="space-y-1.5">
+                {overlapSkipMessage(result.overlap) && (
                   <li className="flex items-start gap-2 text-muted text-sm">
                     <span className="text-guava-green mt-0.5">•</span>
-                    <span>
-                      Imported {result.imported.toLocaleString()} transactions
-                      {importedDaysCount ? ` covering ${importedDaysCount} day${importedDaysCount === 1 ? '' : 's'}` : ''}
-                    </span>
+                    <span>{overlapSkipMessage(result.overlap)}</span>
                   </li>
-                  {overlapSkipMessage(result.overlap) && (
-                    <li className="flex items-start gap-2 text-muted text-sm">
-                      <span className="text-guava-green mt-0.5">•</span>
-                      <span>{overlapSkipMessage(result.overlap)}</span>
-                    </li>
-                  )}
-                  {actualsWereFilled && (
-                    <li className="flex items-start gap-2 text-muted text-sm">
-                      <span className="text-guava-red-text mt-0.5">•</span>
-                      <span>
-                        Filled actuals for past days — see{' '}
-                        <Link to="/planning" className="text-guava-red-text underline">
-                          Planning - Last week's results
-                        </Link>
-                      </span>
-                    </li>
-                  )}
+                )}
+                {actualsWereFilled && (
                   <li className="flex items-start gap-2 text-muted text-sm">
-                    <span className="text-guava-green mt-0.5">•</span>
+                    <span className="text-guava-red-text mt-0.5">•</span>
                     <span>
-                      {result.maintenanceStatus === 'completed'
-                        ? 'Refreshed forecast inputs and the next planning week'
-                        : 'Queued a durable forecast and actuals refresh'}
+                      Filled actuals for past days — see{' '}
+                      <Link to="/planning" className="text-guava-red-text underline">
+                        Planning - Last week's results
+                      </Link>
                     </span>
                   </li>
-                  {itemsNeedingMatch > 0 && (
-                    <li className="flex items-start gap-2 text-muted text-sm">
-                      <span className="text-guava-yellow mt-0.5">•</span>
-                      <span>
-                        {itemsNeedingMatch.toLocaleString('en-ZA')} menu item
-                        {itemsNeedingMatch === 1 ? '' : 's'} still {itemsNeedingMatch === 1 ? 'needs' : 'need'} matching to your
-                        menu —{' '}
-                        <Link
-                          to="/data-health/menu-items"
-                          className="text-guava-red-text underline"
-                        >
-                          review them
-                        </Link>
-                      </span>
-                    </li>
-                  )}
-                </ul>
-              </div>
+                )}
+                {itemsNeedingMatch > 0 && (
+                  <li className="flex items-start gap-2 text-muted text-sm">
+                    <span className="text-guava-yellow mt-0.5">•</span>
+                    <span>
+                      {itemsNeedingMatch.toLocaleString('en-ZA')} menu item
+                      {itemsNeedingMatch === 1 ? '' : 's'} still {itemsNeedingMatch === 1 ? 'needs' : 'need'} matching to your
+                      menu —{' '}
+                      <Link
+                        to="/data-health/menu-items"
+                        className="text-guava-red-text underline"
+                      >
+                        review them
+                      </Link>
+                    </span>
+                  </li>
+                )}
+              </ul>
             </div>
           </div>
-          {/* The owner came for a number. Offering only "upload another
-              file" here is the drop-off point of the whole onboarding. */}
           <div className="flex flex-wrap gap-2 mt-2">
-            <Button asChild variant="success" size="sm">
+            <Button asChild variant="success" className="min-h-11">
               <Link to={forwardTarget.to}>
                 {forwardTarget.label}
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </Button>
-            <Button variant="secondary" size="sm" onClick={reset}>
+            <Button variant="secondary" className="min-h-11" onClick={reset}>
               Upload another file
             </Button>
           </div>
+          <p className="mt-3 text-sm text-muted">
+            {result.maintenanceStatus === 'completed'
+              ? 'Your forecast is up to date.'
+              : 'Your forecast will update automatically.'}
+          </p>
         </div>
       )}
 

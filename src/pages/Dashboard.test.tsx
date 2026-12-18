@@ -575,6 +575,7 @@ describe('Dashboard', () => {
 
     expect(await screen.findByText('Not enough history for this day yet')).toBeInTheDocument()
     expect(screen.queryByText('R0')).not.toBeInTheDocument()
+    expect(screen.getByText(/Try exporting sales from 28 Feb to 27 Mar/i)).toBeVisible()
     // The engine's own words, not a hardcoded "three comparable weeks".
     expect(screen.getByText(/At least 2 observed matching trading days are required/)).toBeInTheDocument()
     expect(screen.queryByText(/three comparable weeks/i)).not.toBeInTheDocument()

@@ -152,6 +152,7 @@ export default function Forecasts() {
 
         {!loading && !loadError && !allForecastGenerationFailed && (futureForecasts.length === 0 || allForecastsInsufficient) && (
           <AwaitingHistoryPanel
+            firstDay={futureForecasts[0]}
             reason={awaitingReason}
             perDay={awaitingByDay}
             hasImportedSales={hasImportedSales}

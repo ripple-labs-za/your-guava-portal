@@ -1,3 +1,4 @@
+import { salesRangeHint } from '@/components/forecasts/PlanStates'
 import { preload } from 'react-dom'
 import { ClosedDayNotice } from '@/components/forecasts/ClosedDayNotice'
 import { SetupChecklistCard } from '@/components/SetupChecklistCard'
@@ -213,7 +214,7 @@ export default function Dashboard() {
             <ForecastStatusCard
               title="No item figures yet"
               action={<Link to="/data-health" className="text-brand inline-flex items-center min-h-11">Import sales</Link>}
-              message="Item quantities appear once this weekday has enough comparable trading days of sales."
+              message={salesRangeHint(weekForecasts[0] || activeForecast)}
             />
           ) : activeForecastHasItems ? (
             <PredictedOutput items={activeForecast.items} coverage={activeForecast.forecastCoverage} />
