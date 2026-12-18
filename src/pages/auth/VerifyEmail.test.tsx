@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router'
 import { StrictMode } from 'react'
@@ -36,6 +36,24 @@ describe('VerifyEmail', () => {
     vi.clearAllMocks()
     window.history.replaceState(null, '', `/verify-email#token=${token}`)
     mockPost.mockResolvedValue({ data: { message: 'Email verified. You can now sign in.' } })
+  })
+
+  it('accepts a replacement link in the same tab and ignores the previous response', async () => {
+    let finish!: () => void
+    mockPost.mockReturnValueOnce(new Promise(resolve => { finish = () => resolve({ data: {} }) }))
+    renderPage()
+    await submitPassword('old-password')
+    const fresh = 'c'.repeat(43)
+    act(() => {
+      window.history.replaceState(null, '', `/verify-email#token=${fresh}`)
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    expect(window.location.hash).toBe('')
+    expect(screen.getByLabelText(/^password$/i)).toHaveValue('')
+    await act(async () => finish())
+    expect(screen.queryByText('Email verified')).not.toBeInTheDocument()
+    await submitPassword('new-password')
+    expect(mockPost).toHaveBeenLastCalledWith('/auth/verify-email', { token: fresh, password: 'new-password' })
   })
 
   it('asks for the sign-up password before spending the link', async () => {

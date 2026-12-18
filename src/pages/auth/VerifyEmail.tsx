@@ -18,21 +18,27 @@ export default function VerifyEmail() {
   const [token, setToken] = useState<string | null>(null)
   const [password, setPassword] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
-  const captured = useRef(false)
+  const generation = useRef(0)
 
-  // The token is in the fragment, which never reaches the hosting server. Read it before paint and strip it from history.
-  // The ref guard keeps StrictMode's second invocation from mistaking a stripped fragment for a malformed link.
+  // Opening a new email link in this tab can change only the fragment. Replace
+  // the old proof and ignore any earlier request that finishes after that.
   useLayoutEffect(() => {
-    if (captured.current) return
-    captured.current = true
-    const candidate = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token')?.trim() || ''
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`)
-    if (candidate) {
-      setToken(candidate)
-      setState('form')
-    } else {
-      setState('error')
-      setMessage('This verification link is invalid or incomplete.')
+    const capture = () => {
+      const candidate = new URLSearchParams(window.location.hash.slice(1)).get('token')?.trim()
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`)
+      generation.current++
+      setPassword('')
+      setFormError(null)
+      setToken(candidate || null)
+      setMessage(candidate ? '' : 'This verification link is invalid or incomplete.')
+      setState(candidate ? 'form' : 'error')
+    }
+    // StrictMode reattaches the effect after the original fragment was removed.
+    if (!generation.current || window.location.hash) capture()
+    window.addEventListener('hashchange', capture)
+    return () => {
+      generation.current++
+      window.removeEventListener('hashchange', capture)
     }
   }, [])
 
@@ -41,12 +47,17 @@ export default function VerifyEmail() {
     event.preventDefault()
     if (!token || state === 'verifying') return
     setFormError(null)
+    const request = generation.current
     setState('verifying')
     try {
       const { data } = await api.post<{ message?: string }>('/auth/verify-email', { token, password })
+      if (request !== generation.current) return
+      setPassword('')
+      setToken(null)
       setState('verified')
       setMessage(data.message || 'Email verified. You can now sign in.')
     } catch (error) {
+      if (request !== generation.current) return
       const response = (error as VerifyFailure)?.response
       const serverMessage = typeof response?.data?.message === 'string' ? response.data.message : null
       if (response?.status === 400 || response?.status === 401) {
