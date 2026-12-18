@@ -1,13 +1,13 @@
-import { Pencil, Save, Store } from '@/components/ui/glyphs'
+import { Pencil, Save } from '@/components/ui/glyphs'
 import { timezoneEditabilityHint } from '@/lib/timezones'
 import { CafeTimezoneField } from '@/components/settings/CafeTimezoneField'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { type useSettingsEditor } from '@/pages/settings/useSettingsEditor'
-import { CAFE_NAME_MIN, CAFE_NAME_MAX, ReadOnlyField, StatusBanner, ZA_PROVINCES } from '@/pages/settings/cafeSettings'
+import { CAFE_NAME_MIN, CAFE_NAME_MAX, StatusBanner, ZA_PROVINCES } from '@/pages/settings/cafeSettings'
 
 export function CafeDetails({ model }: { model: ReturnType<typeof useSettingsEditor> }) {
   const {
@@ -20,18 +20,10 @@ export function CafeDetails({ model }: { model: ReturnType<typeof useSettingsEdi
   } = model
   return (
     <>
-      <Card>
+      <Card className="settings-panel settings-cafe">
         <CardHeader>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <Store className="w-4 h-4 text-guava-red-text" />
-                <CardTitle>Cafe Details</CardTitle>
-              </div>
-              <CardDescription className="mt-1">
-                Update the active cafe's name and location for weather, local context, and forecasting.
-              </CardDescription>
-            </div>
+          <div className="settings-heading">
+            <CardTitle>Café Details</CardTitle>
             {isOwner && !isEditingCafe && (
               <Button
                 type="button"
@@ -124,8 +116,7 @@ export function CafeDetails({ model }: { model: ReturnType<typeof useSettingsEdi
                   {/* Since F-2 the weather is looked up by the cafe's city when these are blank,
                       so they are an optional refinement and the city is what matters. */}
                   <p className="mt-1 text-xs text-muted">
-                    Optional. Weather uses your city when coordinates are blank, so the city under Cafe details is the field that
-                    matters. Coordinates pin the exact spot; enter both values or leave both blank.
+                    Weather uses your city when coordinates are blank. Enter both to pinpoint your café.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -164,7 +155,7 @@ export function CafeDetails({ model }: { model: ReturnType<typeof useSettingsEdi
 
               <StatusBanner state={cafeState} error={cafeError} />
               <Separator />
-              <div className="flex flex-wrap items-center justify-end gap-2 pb-2">
+              <div className="settings-cafe-actions flex flex-wrap items-center justify-end gap-2 pb-2">
                 <Button
                   type="button"
                   variant="ghost"
@@ -180,34 +171,38 @@ export function CafeDetails({ model }: { model: ReturnType<typeof useSettingsEdi
               </div>
             </form>
           ) : (
-            <div className="space-y-5">
-              <ReadOnlyField label="Cafe Name" value={cafeName} />
-
-              <div className="space-y-1.5">
-                <p className="text-muted text-xs uppercase tracking-wider font-medium">Address</p>
-                <div className="text-text text-sm font-medium leading-relaxed space-y-0.5">
-                  {cafeAddress ? <p>{cafeAddress}</p> : <p className="text-muted">—</p>}
-                  {cafeAddressLine2 && <p>{cafeAddressLine2}</p>}
-                  {(cafeSuburb || cafeCity || cafePostalCode) && (
-                    <p>
-                      {[cafeSuburb, cafeCity, cafePostalCode].filter(Boolean).join(', ')}
-                    </p>
-                  )}
-                  {(cafeProvince || cafeCountry) && (
-                    <p className="text-muted">
-                      {[cafeProvince, cafeCountry].filter(Boolean).join(', ')}
-                    </p>
-                  )}
+            <div className="settings-profile">
+              <div className="settings-identity">
+                <img src="/art/cafe-front.svg" alt="" width="130" height="101" />
+                <h2>{cafeName.replace(/ · /g, '\u00a0· ') || 'Your café'}</h2>
+              </div>
+              <dl>
+                <div>
+                  <dt>Address</dt>
+                  <dd>
+                    {cafeAddress && <p>{cafeAddress}</p>}
+                    {cafeAddressLine2 && <p>{cafeAddressLine2}</p>}
+                    {(cafeSuburb || cafeCity || cafePostalCode) && (
+                      <p>{[cafeSuburb, cafeCity, cafePostalCode].filter(Boolean).join(', ')}</p>
+                    )}
+                    {(cafeProvince || cafeCountry) && <p>{[cafeProvince, cafeCountry].filter(Boolean).join(', ')}</p>}
+                    {![cafeAddress, cafeAddressLine2, cafeSuburb, cafeCity, cafePostalCode, cafeProvince, cafeCountry].some(Boolean) && 'No address saved'}
+                  </dd>
                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 2xl:grid-cols-3 gap-x-6 gap-y-5">
-                <ReadOnlyField label="Latitude" value={cafeLatitude} />
-                <ReadOnlyField label="Longitude" value={cafeLongitude} />
-                <ReadOnlyField label="Timezone" value={cafeTimezone} />
-              </div>
-              <p className="text-xs text-muted">{timezoneEditabilityHint(loaded?.timezoneEditable === true)}</p>
-
+                <div>
+                  <dt>Weather location</dt>
+                  <dd>
+                    {cafeLatitude && cafeLongitude
+                      ? <><span>{cafeLatitude}</span>, <span>{cafeLongitude}</span></>
+                      : cafeCity ? 'By city' : 'No city saved'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Timezone</dt>
+                  <dd>{cafeTimezone || 'Not set'}</dd>
+                </div>
+              </dl>
+              {loaded && <p className="settings-hint">{timezoneEditabilityHint(loaded.timezoneEditable === true)}</p>}
               <StatusBanner state={cafeState} error={cafeError} />
             </div>
           )}

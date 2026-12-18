@@ -50,13 +50,14 @@ export const ensureWeek = (input?: TradingHoursEntry[]): TradingHoursEntry[] => 
   })
 }
 
-export function ReadOnlyField({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 space-y-1.5">
-      <p className="text-muted text-xs uppercase tracking-wider font-medium">{label}</p>
-      <p className="text-text text-sm font-medium [overflow-wrap:anywhere]">{value || '—'}</p>
-    </div>
-  )
+export function tradingWeekday(zone: string | undefined, date = new Date()) {
+  if (!zone) return null
+  try {
+    return new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: zone }).format(date)
+  } catch {
+    // A legacy timezone must not stop the owner correcting their settings.
+    return null
+  }
 }
 
 export const formatTimeRange = (entry: TradingHoursEntry) => {
@@ -120,7 +121,6 @@ export type SettingsSectionId = 'general' | 'account' | 'billing' | 'prediction'
 export interface SettingsSection {
   id: SettingsSectionId
   label: string
-  description: string
   icon: ComponentType<{ className?: string }>
   ownerOnly?: boolean
 }
@@ -129,37 +129,31 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     id: 'general',
     label: 'General',
-    description: 'Cafe details and trading hours',
     icon: Store,
   },
   {
     id: 'account',
     label: 'Account',
-    description: 'Profile and organisation',
     icon: CircleUserRound,
   },
   {
     id: 'billing',
     label: 'Billing & usage',
-    description: 'Plan, payment, and credits',
     icon: CreditCard,
   },
   {
     id: 'prediction',
     label: 'Prediction',
-    description: 'Forecast factors workspace',
     icon: SlidersHorizontal,
   },
   {
     id: 'integrations',
     label: 'Integrations',
-    description: 'Connected systems',
     icon: Cable,
   },
   {
     id: 'team',
     label: 'Team',
-    description: 'Users and access',
     icon: Users,
     ownerOnly: true,
   },
