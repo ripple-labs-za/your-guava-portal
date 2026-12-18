@@ -314,8 +314,8 @@ async function openAddShiftForm() {
 // now a routine outcome of ordinary rostering. `await api.post('/shifts', data)`
 // with no catch turned every one of those into an unhandled rejection: the
 // button flickered 'Adding...', the form stayed open, and nothing was said.
-// Both rejection cases pass since Roster surfaces the backend's 409s (BE-08-T04); unskipped 18 Dec. The two
-// skipped cases below need product work, so they stay as its specification.
+// Both rejection cases pass since Roster surfaces the backend's 409s (BE-08-T04); unskipped 18 Dec. The skipped
+// case below needs product work, so it stays as its specification.
 describe('Roster shift creation failures', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -355,23 +355,7 @@ describe('Roster shift creation failures', () => {
     expect(screen.getByRole('combobox', { name: /^Staff$/i })).toHaveValue('staff1')
   })
 
-  // 16:00 to 08:00 yields hoursWorked = -8 and a 400 the form did nothing to
-  // prevent and nothing to explain.
-  // Skipped: since BE-08-T04, 16:00 to 08:00 is a valid overnight shift (endsNextDay), so the form must not block it.
-  it.skip('blocks an end time at or before the start time before calling the API', async () => {
-    render(<Roster />)
-    await openAddShiftForm()
-
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: /^Staff$/i }), 'staff1')
-    fireEvent.change(screen.getByLabelText(/^Start$/i), { target: { value: '16:00' } })
-    fireEvent.change(screen.getByLabelText(/^End$/i), { target: { value: '08:00' } })
-    await userEvent.click(screen.getByRole('button', { name: /^Add Shift$/i }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(/end time/i)
-    expect(mockPost).not.toHaveBeenCalled()
-  })
-
-  // Skipped: the Add Shift form has no hours preview yet; adding one is product work, not a test fix.
+  // Skipped: the Add Shift form has no hours preview yet; product work for PL-02, the workforce release.
   it.skip('shows the hours a valid shift will record', async () => {
     render(<Roster />)
     await openAddShiftForm()
@@ -388,7 +372,7 @@ describe('Roster shift creation failures', () => {
 // shift permanently corrupted the week's hours -- and, because those totals
 // drive the >45h overtime badge, could raise a false BCEA warning that could
 // never be cleared.
-// Skipped, all five: Roster still has no shift-removal control (DELETE /shifts/:id exists), so this is the spec for it.
+// Skipped, all five: Roster has no shift-removal control yet (DELETE /shifts/:id exists); the spec for PL-02.
 describe.skip('Roster shift removal', () => {
   const shift = {
     _id: 'shift1',
