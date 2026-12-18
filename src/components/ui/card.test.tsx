@@ -29,7 +29,7 @@ describe('Card', () => {
     const { container } = render(<Card className="custom-class">Content</Card>)
     const card = container.firstChild as HTMLElement
     expect(card.className).toContain('custom-class')
-    expect(card.className).toContain('rounded-xl')
+    expect(card.className).toContain('rounded-[20px]')
   })
 
   it('applies custom className to CardHeader', () => {

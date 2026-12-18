@@ -1,96 +1,12 @@
-import { useState, useEffect, useRef, type ComponentType, type KeyboardEvent } from 'react'
+import { useState, useEffect, useRef, type KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import {
-  LayoutDashboard,
-  TrendingUp,
-  Upload,
-  Sparkles,
-  Settings,
-  LogOut,
-  X,
-  Users,
-  ChevronDown,
-  Store,
-  BarChart3,
-  Cable,
-  Coffee,
-  SlidersHorizontal,
-  History,
-  Lightbulb,
-  UserCircle,
-  CalendarDays,
-  CalendarOff,
-} from 'lucide-react'
+import { ChevronDown, Store, Users, LogOut, X } from '@/components/ui/glyphs'
+import { navSections, type NavSection, type NavItem } from './navigation'
 import guavaIcon from '@/assets/guava-icon.png'
 import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/utils'
 import api from '@/lib/api'
-import { WORKFORCE_ENABLED } from '@/lib/features'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-
-interface NavItem {
-  label: string
-  to: string
-  icon: ComponentType<{ className?: string }>
-  activePaths?: { path: string; exact?: boolean }[]
-  exact?: boolean
-  badge?: string
-}
-
-interface NavSection {
-  label: string
-  items: NavItem[]
-}
-
-const navSections: NavSection[] = [
-  {
-    label: 'Operate',
-    items: [
-      { label: 'Today', to: '/today', icon: LayoutDashboard, exact: true, activePaths: [{ path: '/dashboard', exact: true }] },
-      { label: 'Planning', to: '/planning', icon: TrendingUp, exact: true, activePaths: [{ path: '/forecasts', exact: true }] },
-      { label: 'Factors', to: '/planning/factors', icon: SlidersHorizontal, activePaths: [{ path: '/factors', exact: true }] },
-    ],
-  },
-  {
-    label: 'Learn',
-    items: [
-      { label: 'Performance', to: '/performance', icon: BarChart3, exact: true, activePaths: [{ path: '/analytics', exact: true }] },
-      { label: 'History', to: '/history', icon: History, exact: true },
-      { label: 'Ask Guava', to: '/ask-guava', icon: Sparkles, exact: true, activePaths: [{ path: '/insights', exact: true }] },
-    ],
-  },
-  {
-    label: 'Data',
-    items: [
-      {
-        label: 'Data Health',
-        to: '/data-health',
-        icon: Upload,
-        exact: true,
-        activePaths: [{ path: '/connect', exact: true }, { path: '/uploads' }],
-      },
-      { label: 'Menu Items', to: '/data-health/menu-items', icon: Coffee, exact: true, activePaths: [{ path: '/menu-items', exact: true }] },
-      { label: 'Integrations', to: '/integrations', icon: Cable, badge: 'Soon' },
-    ],
-  },
-  {
-    label: 'Setup',
-    items: [
-      { label: 'Improvements', to: '/improvements', icon: Lightbulb, exact: true },
-      { label: 'Settings', to: '/settings', icon: Settings, exact: true, activePaths: [{ path: '/account', exact: true }] },
-    ],
-  },
-  ...(WORKFORCE_ENABLED
-    ? [{
-        label: 'Workforce',
-        items: [
-          { label: 'Staff', to: '/staff', icon: UserCircle, exact: true },
-          { label: 'Roster', to: '/roster', icon: CalendarDays, exact: true },
-          { label: 'Leave', to: '/leave', icon: CalendarOff, exact: true },
-        ],
-      }]
-    : []),
-]
 
 // Tailwind's `xl` breakpoint: from here the drawer is a fixed, always-visible sidebar.
 const DESKTOP_SIDEBAR_QUERY = '(min-width: 80rem)'
@@ -101,6 +17,7 @@ export const SIDEBAR_ID = 'app-sidebar'
 interface SidebarProps {
   isOpen?: boolean
   onClose?: () => void
+  onCafeName?: (name: string) => void
 }
 
 interface CafeOption {
@@ -108,11 +25,12 @@ interface CafeOption {
   name: string
 }
 
-export function Sidebar({ isOpen, onClose }: SidebarProps) {
+export function Sidebar({ isOpen, onClose, onCafeName }: SidebarProps) {
   const { user, logout, switchCafe, isOwner } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [cafeName, setCafeName] = useState('')
+  useEffect(() => { onCafeName?.(cafeName) }, [cafeName, onCafeName])
   const [cafeList, setCafeList] = useState<CafeOption[]>([])
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const switcherButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -223,7 +141,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-40 xl:hidden"
+          className="fixed inset-0 bg-dim z-40 xl:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -237,21 +155,18 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         inert={isDrawerHidden}
         aria-hidden={isDrawerHidden || undefined}
         className={cn(
-          'fixed left-0 top-0 h-full w-60 bg-[#111111] border-r border-border flex flex-col z-50 transition-transform duration-200',
+          'fixed left-0 top-0 h-full w-[236px] bg-sheet border-r border-border flex flex-col z-50 transition-transform duration-200',
           'max-xl:-translate-x-full',
           isOpen && 'max-xl:translate-x-0',
           'xl:translate-x-0'
         )}
       >
-        <div className="h-12.25 px-4 flex items-center justify-between border-b border-border shrink-0">
+        <div className="h-18 px-5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <img src={guavaIcon} alt="" className="w-8 h-8 object-contain shrink-0" />
             <div>
-              <div style={{ fontFamily: "'Fredoka', sans-serif" }} className="leading-none">
-                <span className="text-[#6B8E3A] text-base font-bold">Your</span>{' '}
-                <span className="text-guava-red-text text-base font-bold">Guava</span>
-              </div>
-              <p className="text-[#999999] text-[10px] leading-tight mt-0.5">{cafeName || ''}</p>
+              <div className="font-bold text-xl tracking-tight">Your Guava</div>
+              {(user?.cafeIds?.length ?? 0) < 2 && <p className="max-w-32 truncate text-muted text-xs">{cafeName}</p>}
             </div>
           </div>
           <button ref={closeButtonRef} type="button" onClick={onClose} className="xl:hidden text-muted hover:text-text p-1" aria-label="Close navigation">
@@ -274,7 +189,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 aria-expanded={switcherOpen}
                 aria-haspopup="listbox"
                 aria-label="Switch active cafe"
-                className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-surface border border-border text-sm text-text hover:border-[#3A3A3A] transition-colors"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-surface border border-border text-sm text-text hover:border-rule transition-colors"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <Store className="w-3.5 h-3.5 shrink-0 text-muted" />
@@ -283,7 +198,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <ChevronDown className={cn('w-3.5 h-3.5 shrink-0 text-muted transition-transform', switcherOpen && 'rotate-180')} />
               </button>
               {switcherOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-lg z-50 overflow-hidden">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg z-50 overflow-hidden">
                   {cafeList.map((cafe) => (
                     <button
                       key={cafe._id}
@@ -297,7 +212,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                         'w-full text-left px-3 py-2 text-sm transition-colors',
                         cafe._id === user.activeCafeId
                           ? 'bg-guava-red/10 text-guava-red-text'
-                          : 'text-muted hover:bg-white/5 hover:text-text'
+                          : 'text-muted hover:bg-surface-2 hover:text-text'
                       )}
                     >
                       {cafe.name}
@@ -313,13 +228,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             container: one named navigation landmark instead of two unnamed ones. */}
         <div className="flex-1 px-3 py-4 overflow-y-auto">
           {visibleSections.map((section) => (
-            <div key={section.label} className="mb-3 last:mb-0">
-              <p className="px-3 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wide text-muted">
+            <div key={section.label} className="mb-3 not-first:pt-3 not-first:border-t last:mb-0">
+              <p className="sr-only">
                 {section.label}
               </p>
               <div className="space-y-0.5">
                 {section.items.map((item) => {
-                  const { label, to, icon: Icon, badge } = item
+                  const { label, to, icon: Icon } = item
                   const active = isItemActive(item)
 
                   return (
@@ -329,24 +244,19 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                       onClick={handleNavClick}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors group relative',
+                        'flex items-center gap-3 px-3 min-h-11 py-2 rounded-xl text-[15px] font-medium transition-colors group relative',
                         active
-                          ? 'bg-guava-red/10 text-guava-red-text border-l-2 border-guava-red pl-2.5'
-                          : 'text-muted hover:text-text hover:bg-white/5 border-l-2 border-transparent'
+                          ? 'bg-guava-red/10 text-brand'
+                          : 'text-muted hover:text-text hover:bg-surface-2'
                       )}
                     >
                       <Icon
                         className={cn(
-                          'w-4 h-4 shrink-0',
+                          'w-5 h-5 shrink-0',
                           active ? 'text-guava-red-text' : 'text-muted group-hover:text-text'
                         )}
                       />
                       <span>{label}</span>
-                      {badge && (
-                        <span className="ml-auto rounded-full border border-border bg-[#1B1B1B] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#9E9E9E]">
-                          {badge}
-                        </span>
-                      )}
                     </Link>
                   )
                 })}
@@ -363,9 +273,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           <button
             onClick={handleLogout}
             aria-label="Sign out"
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted hover:text-text hover:bg-white/5 transition-colors group"
+            className="w-full flex items-center gap-3 px-3 min-h-11 py-2 rounded-xl text-[15px] font-medium text-muted hover:text-text hover:bg-surface-2 transition-colors group"
           >
-            <LogOut className="w-4 h-4 shrink-0 group-hover:text-red-400 transition-colors" />
+            <LogOut className="w-5 h-5 shrink-0 group-hover:text-danger transition-colors" />
             <span>Sign Out</span>
           </button>
         </div>

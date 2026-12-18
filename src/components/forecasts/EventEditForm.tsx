@@ -55,7 +55,7 @@ export function EventEditForm({ event, onSaved, onCancel, onError }: Props) {
   }
 
   return (
-    <form onSubmit={save} aria-label={`Edit event ${event.name}`} className="space-y-3 rounded-lg border border-border bg-[#111111] px-3 py-3">
+    <form onSubmit={save} aria-label={`Edit event ${event.name}`} className="space-y-3 rounded-lg border border-border bg-sheet px-3 py-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor={`${ids}-name`}>Event name</Label>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle } from '@/components/ui/glyphs'
 import type { Forecast } from '@/types'
 
 /**

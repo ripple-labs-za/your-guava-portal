@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Routes, Route, Navigate, Link, useLocation, useNavigationType } from 'react-router'
 import { AppLayout, RouteFocusContext } from '@/components/layout/AppLayout'
+import { SessionWait } from '@/components/SessionWait'
 import { useAuth } from '@/hooks/useAuth'
 import { WORKFORCE_ENABLED } from '@/lib/features'
 import { tabUserId } from '@/lib/tabUser'
@@ -36,7 +37,7 @@ const workforcePages = WORKFORCE_ENABLED
 
 function RouteFallback() {
   return (
-    <div className='min-h-screen bg-[#0F0F0F] flex items-center justify-center' role='status'>
+    <div className='min-h-screen bg-canvas flex items-center justify-center' role='status'>
       <div className='flex flex-col items-center gap-4'>
         <div className='w-8 h-8 border-2 border-guava-red/30 border-t-guava-red rounded-full animate-spin' />
         <p className='text-muted text-sm'>Loading portal...</p>
@@ -46,12 +47,12 @@ function RouteFallback() {
 }
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { user, isLoading, bootstrapError, signedOut } = useAuth()
+  const { user, isLoading, bootstrapError, sessionRetryAt, signedOut } = useAuth()
   const location = useLocation()
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0F0F0F] flex items-center justify-center">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-8 h-8 border-2 border-guava-red/30 border-t-guava-red rounded-full animate-spin" />
           <p className="text-muted text-sm">Loading...</p>
@@ -59,6 +60,8 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
       </div>
     )
   }
+
+  if (!user && bootstrapError === 'rate-limited') return <SessionWait retryAt={sessionRetryAt ?? 0} />
 
   // The session could not be checked because nothing answered — not because the
   // visitor is signed out. Sending them to /login told a signed-in owner on bad

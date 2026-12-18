@@ -76,9 +76,9 @@ describe('Integrations page', () => {
     expect(screen.getByText('Sage Accounting')).toBeInTheDocument()
     expect(screen.getAllByText('Coming soon').length).toBeGreaterThanOrEqual(3)
 
-    const buttons = screen.getAllByRole('button', { name: /coming soon/i })
-    expect(buttons).toHaveLength(3)
-    buttons.forEach((button) => expect(button).toBeDisabled())
+    const buttons = screen.queryAllByRole('button', { name: /coming soon/i })
+    expect(buttons).toHaveLength(0)
+    expect(screen.getByRole('link', { name: 'Upload sales' })).toHaveAttribute('href', '/data-health')
     expect(screen.queryByRole('button', { name: /connect xero/i })).not.toBeInTheDocument()
   })
 

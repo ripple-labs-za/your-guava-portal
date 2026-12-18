@@ -53,6 +53,7 @@ export const API_ERROR_COPY: Record<string, ApiErrorCopy> = {
   AI_PROVIDER_UNAVAILABLE: { title: 'The AI service is unavailable right now', body: 'Nothing was charged. Try again in a few minutes.', preferServerMessage: true, action: RETRY },
   AI_RATE_LIMITED: { title: 'Too many AI requests', body: 'Ask Guava limits how fast AI requests can be made. Nothing was charged.', preferServerMessage: false, action: WAIT },
   AI_STREAM_INTERRUPTED: { title: 'The AI service stopped this answer part-way', body: 'Because it had started, it was charged. What arrived is above.', preferServerMessage: false, action: RETRY },
+  AI_UNAVAILABLE: { title: "Ask Guava isn't available right now", body: 'Nothing was charged.', preferServerMessage: true, action: NONE },
   AI_USER_CONCURRENCY_LIMIT: { title: 'You already have AI requests running', body: 'Wait for the current answer to finish, then try again. Nothing was charged.', preferServerMessage: false, action: WAIT },
   AI_USER_DAILY_BUDGET_REACHED: { title: "You reached today's AI safety limit", body: 'The limit counts your last 24 hours of AI use, so it frees up as earlier requests age out. Nothing was charged.', preferServerMessage: false, action: NONE },
   ANALYTICS_INVALID_DAYS: { title: 'That range is not available', body: 'Choose 7, 30 or 90 days.', preferServerMessage: true, action: NONE },

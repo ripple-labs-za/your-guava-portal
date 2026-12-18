@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router'
-import { CheckCircle, AlertCircle } from 'lucide-react'
+import { CheckCircle, AlertCircle } from '@/components/ui/glyphs'
 import api from '@/lib/api'
 
 type Phase = 'exchanging' | 'success' | 'error'
@@ -54,7 +54,7 @@ export default function IntegrationCallback() {
     called.current = true
 
     if (!callbackPayload) {
-      setErrorMsg('The provider did not return a valid authorisation response.')
+      setErrorMsg('The connection link is incomplete. You can still import your sales file.')
       setPhase('error')
       return
     }
@@ -83,8 +83,8 @@ export default function IntegrationCallback() {
   }, [callbackPayload, navigate, provider])
 
   return (
-    <div className="min-h-screen bg-[#0F0F0F] flex items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-xl bg-[#111111] border border-border p-8 text-center shadow-2xl">
+    <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
+      <div className="w-full max-w-sm rounded-xl bg-sheet border border-border p-8 text-center">
         {phase === 'exchanging' && (
           <>
             <div className="w-12 h-12 border-2 border-guava-red/30 border-t-guava-red rounded-full animate-spin mx-auto mb-4" />
@@ -97,7 +97,7 @@ export default function IntegrationCallback() {
 
         {phase === 'success' && (
           <>
-            <div className="w-12 h-12 rounded-full bg-guava-green/10 border border-guava-green/20 flex items-center justify-center mx-auto mb-4">
+            <div className="w-12 h-12 flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-6 h-6 text-guava-green" />
             </div>
             <p className="text-text font-semibold text-base">Connected</p>
@@ -109,13 +109,14 @@ export default function IntegrationCallback() {
 
         {phase === 'error' && (
           <>
-            <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-4">
-              <AlertCircle className="w-6 h-6 text-red-400" />
+            <div className="w-12 h-12 flex items-center justify-center mx-auto mb-4">
+              <AlertCircle className="w-6 h-6 text-danger" />
             </div>
             <h1 className="text-text font-semibold text-base">Connection failed</h1>
             {errorMsg && (
-              <p className="text-red-400 text-sm mt-2 break-words">{errorMsg}</p>
+              <p className="text-danger text-sm mt-2 break-words">{errorMsg}</p>
             )}
+            <Link to="/data-health" className="mt-5 block py-2 text-sm text-guava-green">Upload sales instead</Link>
             <Link
               to="/integrations"
               className="inline-block mt-5 text-sm text-guava-red-text hover:underline"

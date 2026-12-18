@@ -23,13 +23,13 @@ export function LeaveBar({
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] text-muted">
+        <span className="text-xs text-muted">
           {label}
-          {cycleEnd && <span className="ml-1.5 text-[10px] text-muted">cycle ends {formatDate(cycleEnd)}</span>}
+          {cycleEnd && <span className="ml-1.5 text-xs text-muted">cycle ends {formatDate(cycleEnd)}</span>}
         </span>
         <span
           className={cn(
-            'text-[10px] tabular-nums',
+            'text-xs tabular-nums',
             overdrawn ? 'text-guava-red-text font-bold' : 'text-text'
           )}
         >

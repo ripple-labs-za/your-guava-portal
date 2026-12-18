@@ -1,0 +1,80 @@
+/* Compare by column when there is room. Group facts by receipt on smaller displays. */
+.receipt-list, .menu-editor, .upload-log, .history-grid { line-height:1.45; }
+.receipt-list td, .upload-log td, .menu-editor td, .history-grid td { vertical-align:middle; overflow-wrap:anywhere; padding-block:.9rem; }
+.receipt-list td:last-child, .upload-log td:nth-child(3), .history-grid td:nth-child(n+4) { font-variant-numeric:tabular-nums; font-weight:560; }
+.upload-log th:nth-child(3), .upload-log td:nth-child(3) { text-align:right; }
+.upload-log td:first-child { display:table-cell; font-weight:550; }
+.upload-log td:first-child svg { display:inline; margin-right:.5rem; }
+.upload-log td .truncate { text-overflow:clip; overflow:visible; white-space:normal; }
+.menu-editor input,.menu-editor select { max-width:100%; min-height:44px; }
+.menu-editor td:first-child { min-width:10rem; }
+@media(width < 84rem) {
+  :is(.menu-editor,.history-grid,.upload-log),
+  :is(.menu-editor,.history-grid,.upload-log) tbody { display:block; }
+  :is(.menu-editor,.history-grid,.upload-log) thead {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  :is(.menu-editor,.history-grid,.upload-log) tbody tr {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start;
+    padding-block:1.15rem; gap:.7rem 1rem; border-bottom:1px solid var(--color-border);
+  }
+  :is(.menu-editor,.history-grid,.upload-log) tbody tr td {
+    padding:0; min-width:0; text-align:left; white-space:normal;
+  }
+  :is(.menu-editor,.history-grid,.upload-log) td::before {
+    display:block; font-weight:500; font-size:.75rem; color:var(--color-muted); margin-bottom:.25rem;
+  }
+  .menu-editor input,.menu-editor select { width:100%; min-width:0; }
+  .menu-editor td:is(:first-child,:nth-child(6),:nth-child(7)) { grid-column:1/-1; }
+  .menu-editor td:nth-child(2)::before {content:'Category'}
+  .menu-editor td:nth-child(3)::before {content:'Menu price'}
+  .menu-editor td:nth-child(4)::before {content:'POS average'}
+  .menu-editor td:nth-child(5)::before {content:'Alert ± %'}
+  .menu-editor td:nth-child(6)::before {content:'POS aliases'}
+  .menu-editor td:last-child button { width:100%; min-height:44px; }
+  .history-grid td:first-child { font-weight:600; grid-column:1/-1; }
+  .history-grid td:nth-child(2)::before {content:'Weather'}
+  .history-grid td:nth-child(3)::before {content:'Factors'}
+  .history-grid td:nth-child(4)::before {content:'Predicted'}
+  .history-grid td:nth-child(5)::before {content:'Actual'}
+  .history-grid td:nth-child(6)::before {content:'Variance'}
+  .history-grid td:nth-child(7)::before {content:'Revenue match'}
+  .history-grid td:nth-child(8)::before {content:'Transactions'}
+  .upload-log td:is(:first-child,:nth-child(5),:last-child) { grid-column:1/-1; }
+  .upload-log td:nth-child(5) { grid-row:2; }
+  .upload-log td:nth-child(2)::before {content:'Mapping'}
+  .upload-log td:nth-child(3)::before {content:'Imported rows'}
+  .upload-log td:nth-child(4)::before {content:'Sales dates'}
+  .upload-log td:nth-child(6)::before {content:'Uploaded'}
+  .upload-log td:last-child :is(button,a) { min-height:44px; }
+}
+@media(width < 48rem) {
+  .menu-tabs { display:grid; grid-template-columns:1fr 1.1fr 1fr; gap:.25rem; }
+  .menu-tabs button { padding:0 .125rem; min-width:0; font-size:.73rem; min-height:44px; }
+  .menu-tabs svg { display:none; }
+  .receipt-list,.receipt-list tbody { display:block; }
+  .receipt-list thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .receipt-list tr { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding-block:1rem; gap:.4rem; }
+  .receipt-list tr td { min-width:0; padding:0; white-space:normal; }
+  .receipt-list td:first-child { grid-column:1/-1; font-size:.75rem; color:var(--color-muted); }
+  .receipt-list td:nth-child(2) { grid-row:3; grid-column:1/-1; font-size:.75rem; color:var(--color-muted); }
+  .receipt-list td:nth-child(2)::before { content:'Receipt  '; }
+  .forecast-matrix { table-layout:fixed; }
+  .forecast-matrix :is(th,td) { min-width:0; padding:.65rem .05rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+  .forecast-matrix th:first-child { width:26%; white-space:normal; padding-inline:.35rem; }
+  .forecast-matrix thead th { font-size:.67rem; }
+  .forecast-matrix thead span { writing-mode:vertical-rl; margin:.3rem auto; }
+  .forecast-receipt :is(td,th) { padding-inline:.2rem; letter-spacing:0; }
+  .forecast-receipt thead th { font-size:.66rem; overflow-wrap:anywhere; }
+  .forecast-receipt tbody th { font-size:.8rem; }
+}
+
+#cafe-editor, #hours-editor { scroll-margin-block: 5rem 8rem; outline:none; }
+.hours-actions { position:sticky; bottom:0; background:var(--color-surface); padding-block:.625rem; z-index:1; }
+@media (width < 80rem) {
+  .hours-actions { bottom:calc(4.5rem + env(safe-area-inset-bottom)); }
+  #hours-editor input { scroll-margin-block:5rem 10rem; }
+}
+.menu-tabs button[aria-pressed=true], [aria-label="Factor views"] [aria-selected=true] {
+  background:var(--color-guava-green); color:var(--color-canvas);
+}

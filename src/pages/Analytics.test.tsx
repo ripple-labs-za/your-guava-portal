@@ -253,8 +253,20 @@ describe('Analytics', () => {
     }
   })
   beforeEach(() => {
+    window.history.replaceState({}, '', '/performance')
     vi.clearAllMocks()
     localStorage.clear()
+  })
+
+  it('restores a bookmarked report with the right period after reload', async () => {
+    window.history.replaceState({}, '', '/performance?view=combos&period=90d')
+    mockGet.mockResolvedValue({ data: { data: [{ pair: ['Flat White', 'Brownie'], count: 21 }] } })
+    render(<Analytics />)
+    expect(screen.getByRole('tab', { name: 'Combos' })).toHaveAttribute('aria-selected','true')
+    expect(screen.getByRole('button', { name: 'Last 90 days' })).toHaveAttribute('aria-pressed','true')
+    expect(await screen.findByText('Flat White + Brownie')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Last 7 days' }))
+    expect(window.location.search).toBe('?view=combos&period=7d')
   })
 
   it('renders revenue tab by default', () => {
@@ -388,7 +400,7 @@ describe('Analytics', () => {
     expect(screen.getAllByText('Long White').length).toBeGreaterThan(0)
   })
 
-  it('uses dark-theme hover styling on the item bar chart', async () => {
+  it('uses the active theme for hover styling on the item bar chart', async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes('/analytics/items')) {
         return Promise.resolve({
@@ -429,11 +441,11 @@ describe('Analytics', () => {
 
     expect(screen.getByTestId('tooltip')).toHaveAttribute(
       'data-cursor-fill',
-      'rgba(77, 166, 59, 0.08)'
+      'var(--color-selected)'
     )
     expect(screen.getByTestId('bar')).toHaveAttribute(
       'data-active-fill',
-      '#62B84D'
+      'var(--color-brand)'
     )
   })
 

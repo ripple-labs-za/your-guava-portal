@@ -114,6 +114,28 @@ describe('UploadDetail', () => {
     expect(screen.getByText(/1 row repeated a sale that appears earlier in this file/i)).toBeInTheDocument()
   })
 
+  // Q-14: Data Health said "no new rows" while this page said "Failed" for the same re-uploaded file.
+  it('calls a re-uploaded file "Already imported" in the words Data Health uses, not Failed', async () => {
+    mockSkippedUpload({
+      status: 'failed',
+      stats: { imported: 0, skipped: 0, errors: 0, totalRows: 0 },
+      errorMessage: 'No new transactions were imported; every valid row already exists',
+    })
+    renderUploadDetail()
+
+    expect(await screen.findByText('Already imported')).toBeInTheDocument()
+    expect(screen.getByText('No rows added: every sale in this file was already imported.')).toBeInTheDocument()
+    expect(screen.queryByText('Failed')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('says how many rows a partly new file added, in one line', async () => {
+    mockSkippedUpload()
+    renderUploadDetail()
+
+    expect(await screen.findByText('4 of 8 rows added; 2 already imported, 1 repeated in the file, 1 not a completed sale.')).toBeInTheDocument()
+  })
+
   it('renders upload metadata and a download link', async () => {
     mockUploadDetail()
     renderUploadDetail()

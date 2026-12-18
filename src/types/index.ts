@@ -267,6 +267,8 @@ export interface ForecastHistoryRow {
   revenueAccuracy: number | null
   availabilityStatus?: 'ready' | 'insufficient_data' | 'closed'
   countsTowardAccuracy?: boolean
+  /** Q-16: why a row is not counted; absent from older servers, which read as building history. */
+  notCountedReason?: 'building_history' | 'default_hours' | null
   volumeAccuracy?: number | null
   /** Item-level accuracy, 100 minus WAPE. */
   itemAccuracy: number | null
@@ -297,6 +299,8 @@ export interface ForecastHistoryRow {
 export interface ForecastHistoryAccuracySummary {
   rowCount: number
   excludedRowCount?: number
+  /** Q-16: of excludedRowCount, the days closed only by the default trading hours. */
+  excludedDefaultHoursCount?: number
   avgItemAccuracy?: number | null
   note?: string | null
   overallRevenueAccuracy: number | null

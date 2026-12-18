@@ -23,7 +23,7 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <main className="min-h-screen bg-[#0F0F0F] px-6 text-text flex items-center justify-center">
+        <main className="min-h-screen bg-canvas px-6 text-text flex items-center justify-center">
           <div className="max-w-md rounded-xl border border-border bg-surface p-6 text-center">
             <h1 className="text-lg font-semibold">The portal could not finish loading</h1>
             <p className="mt-2 text-sm text-muted">

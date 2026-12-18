@@ -28,6 +28,18 @@ describe('provider failure boundary', () => {
     expect(failure.serverMessage).toBeUndefined()
     expect(chatFailureCopy(failure).detail).toBe('The AI service could not accept this request.')
   })
+  // Q-20: no AI provider on the server. Stream event or JSON 503, the owner reads the server's words and gets no retry.
+  it('words AI_UNAVAILABLE from the server with nothing charged and no retry, streamed or as JSON', async () => {
+    const message = "Ask Guava isn't available right now. Nothing was charged."
+    const streamed = chatFailureFromStreamEvent({ code: 'AI_UNAVAILABLE', charged: false, credits: 0, retryable: false, message })
+    const json = chatFailureFrom(await chatRequestErrorFrom(new Response(JSON.stringify({
+      success: false, code: 'AI_UNAVAILABLE', charged: false, message, details: { retryable: false, charged: false },
+    }), { status: 503 })), false)
+    for (const failure of [streamed, json]) {
+      expect(failure).toMatchObject({ kind: 'provider-rejected', charged: false })
+      expect(chatFailureCopy(failure)).toMatchObject({ detail: message, action: null })
+    }
+  })
   it.each(['AI_PROVIDER_TIMEOUT', 'AI_PROVIDER_BUSY', 'AI_PROVIDER_UNAVAILABLE'])('explains the confirmed refund for %s', (code) => {
     const failure = chatFailureFromStreamEvent({ code, retryable: true, charged: false })
     expect(chatFailureCopy(failure).detail).toContain('Nothing was charged')

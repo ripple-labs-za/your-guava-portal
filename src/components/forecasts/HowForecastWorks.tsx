@@ -17,8 +17,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function HowForecastWorks({ className = '' }: { className?: string }) {
   return (
-    <details className={`group rounded-lg border border-border bg-[#111111] ${className}`}>
-      <summary className="cursor-pointer select-none px-3 py-2.5 text-xs font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-red">
+    <details className={`group rounded-lg border border-border bg-sheet ${className}`}>
+      <summary className="cursor-pointer select-none px-3 py-2.5 text-xs font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guava-green">
         How this forecast works
       </summary>
       <div className="space-y-4 border-t border-border px-3 py-3">

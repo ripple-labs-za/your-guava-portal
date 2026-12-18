@@ -657,7 +657,12 @@ describe('Dashboard', () => {
 
     render(<Dashboard />)
 
-    expect(await screen.findByText('Unlock on Growth')).toBeInTheDocument()
+    const locked = await screen.findByText('Unlock on Growth')
+    const more = locked.closest('details')
+    expect(more).not.toHaveAttribute('open')
+    more?.querySelector('summary')?.click()
+    expect(more).toHaveAttribute('open')
+    expect(locked).toBeVisible()
   })
   it('warns on Today when a closed day contradicts the cafe’s own sales', async () => {
     // Today is the screen the day is run from. A zero here that eight weeks of

@@ -1,0 +1,86 @@
+.daily-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.daily-summary, .week-picker {
+  border-radius: 1.25rem;
+  position: relative;
+  background: var(--color-surface);
+}
+.daily-summary {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-height: 10rem;
+  background: var(--color-guava-cream);
+  padding: 1.2rem;
+  isolation: isolate;
+}
+.daily-summary > div { width: 64%; }
+.daily-amount {
+  font-size: clamp(1.9rem, 8.8vw, 3.1rem);
+  line-height: 1.1;
+  font-weight: 640;
+  margin-block: .4rem;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+}
+.daily-summary img {
+  position: absolute;
+  width: 39%;
+  max-height: 83%;
+  object-fit: contain;
+  right: 2%;
+  bottom: 6%;
+}
+.daily-date {
+  position: absolute;
+  inset: .9rem 1.25rem auto auto;
+  font-size: .85rem;
+  color: var(--color-muted);
+}
+.day-options {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: .25rem;
+}
+.day-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-direction: column;
+  gap: .2rem;
+  min-height: 3rem;
+  font-size: .6875rem;
+  padding-block: .3rem;
+  border-radius: .8rem;
+  letter-spacing: -.02em;
+}
+.day-name { font-weight: 620; font-size: .62rem; }
+.day-option[aria-pressed=true] { color: var(--color-brand); background: var(--color-selected); }
+.daily-bar { display: none; }
+@media (width >= 64rem) {
+  .daily-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.46fr) minmax(22rem, 1fr);
+    gap: 1.35rem;
+    align-items: start;
+  }
+  .daily-grid > :first-child { height: 100%; }
+  .daily-summary { min-height: 14.5rem; padding: 2rem; }
+  .daily-summary img { right: 3%; bottom: 7%; width: 44%; }
+  .daily-date { right: 1.6rem; top: 1.15rem; }
+  .week-picker { padding: 1.35rem; min-height: 14.5rem; }
+  .day-options { margin-top: 1.5rem; padding: 0; }
+  .day-option { font-size: .75rem; min-height: 8.5rem; }
+  .day-name { font-size: .66rem; }
+  .daily-bar { display: block; width: 52%; border-radius: .45rem .45rem .15rem .15rem; background: var(--color-rule); margin-bottom: .35rem; }
+  .day-option[aria-pressed=true] { background: transparent; }
+  .day-option[aria-pressed=true] .daily-bar { background: var(--color-chart); }
+}
+@media (width < 23rem) {
+  .day-date { font-size: .61rem; }
+  .day-name { font-size: .55rem; }
+  .daily-summary img { width: 34%; }
+}

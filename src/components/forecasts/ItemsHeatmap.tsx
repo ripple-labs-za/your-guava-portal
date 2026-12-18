@@ -52,12 +52,12 @@ export function ItemsHeatmap({ forecasts }: Props) {
   function cellBg(value: number): string {
     if (value === 0) return 'transparent'
     // Capped at 0.9 so the busiest cell stays readable. At full opacity the cell
-    // is exactly #D43D3D, and the count printed on it in --color-text lands at
+    // is exactly var(--color-chart), and the count printed on it in --color-text lands at
     // 4.06:1 — under the 4.5:1 the rest of the product now meets. Backing off a
     // tenth costs nothing visually and takes the worst cell to 4.68:1.
     const opacity = Math.min(0.9, Math.max(0.08, value / maxVal))
     // Return inline style; we'll apply as style prop
-    return `rgba(212, 61, 61, ${opacity})`
+    return `color-mix(in srgb, var(--color-chart) ${opacity * 85}%, transparent)`
   }
 
   const hasClosedDay = closedDays.some(Boolean)
@@ -83,7 +83,7 @@ export function ItemsHeatmap({ forecasts }: Props) {
         aria-label="Predicted quantity by item and day, scrollable"
         tabIndex={0}
       >
-        <table className="w-full text-xs border-collapse">
+        <table className="forecast-matrix w-full text-xs border-collapse">
           <caption className="sr-only">
             Predicted quantity for the top 12 items across each day of the week
             {hasClosedDay ? ', with closed days marked' : ''}
@@ -107,7 +107,7 @@ export function ItemsHeatmap({ forecasts }: Props) {
                 >
                   {day}
                   {closedDays[i] && (
-                    <span className="block text-[10px] font-normal leading-tight text-muted">Closed</span>
+                    <span className="block text-xs font-normal leading-tight text-muted">Closed</span>
                   )}
                 </th>
               ))}
@@ -115,7 +115,7 @@ export function ItemsHeatmap({ forecasts }: Props) {
           </thead>
           <tbody>
             {topItems.map((itemName, rowIdx) => (
-              <tr key={itemName} className="border-b border-[#1F1F1F] last:border-0">
+              <tr key={itemName} className="border-b border-border last:border-0">
                 <th
                   scope="row"
                   title={itemName}
@@ -137,7 +137,7 @@ export function ItemsHeatmap({ forecasts }: Props) {
                       className="text-center px-3 py-2"
                       style={{ backgroundColor: cellBg(val) }}
                     >
-                      <span className={val === 0 ? 'text-[#8A8A8A]' : 'text-text'}>
+                      <span className={val === 0 ? 'text-muted' : 'text-text'}>
                         {val === 0 ? '—' : val}
                       </span>
                     </td>

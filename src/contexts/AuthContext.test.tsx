@@ -106,6 +106,13 @@ describe('AuthContext', () => {
       expect(screen.getByTestId('user')).toHaveTextContent('null')
     })
 
+    it('distinguishes rate limits from connectivity failures without signing out', async () => {
+      mockRefresh.mockRejectedValue({ response: { status: 429, headers: { 'retry-after': '12' } } })
+      render(<AuthProvider><TestConsumer /></AuthProvider>)
+      await waitFor(() => expect(screen.getByTestId('bootstrapError')).toHaveTextContent('rate-limited'))
+      expect(mockGet).not.toHaveBeenCalled()
+    })
+
     it('reports an unreachable API rather than treating it as a signed-out session', async () => {
       // A dropped connection is not a signed-out session. Sending the owner to
       // /login made them retype a password that was never wrong, and spend

@@ -223,7 +223,9 @@ describe('UploadHistoryCard status copy', () => {
     renderCard()
 
     await waitFor(() => expect(screen.getByText('again.csv')).toBeInTheDocument())
-    expect(screen.getByText('no new rows')).toBeInTheDocument()
+    // Q-14: the same words as the upload's own page.
+    expect(screen.getByText('Already imported')).toBeInTheDocument()
+    expect(screen.getByText('No rows added: every sale in this file was already imported.')).toBeInTheDocument()
     expect(screen.queryByText('Failed')).not.toBeInTheDocument()
   })
 })

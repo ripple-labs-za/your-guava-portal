@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { X, ArrowRight } from 'lucide-react'
+import { X, ArrowRight } from '@/components/ui/glyphs'
 
 export interface SetupItem {
   id: string
@@ -69,7 +69,7 @@ export function SetupChecklistCard({ items }: { items: SetupItem[] }) {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss setup checklist"
-          className="rounded-md p-1 text-muted transition-colors hover:bg-white/5 hover:text-text"
+          className="rounded-md p-1 text-muted transition-colors hover:bg-surface-2 hover:text-text"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

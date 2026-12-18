@@ -9,7 +9,7 @@ function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>)
         className
       )}
       style={{
-        backgroundImage: 'linear-gradient(90deg, #2A2A2A 0%, #333333 50%, #2A2A2A 100%)',
+        backgroundImage: 'linear-gradient(90deg, var(--color-border) 0%, var(--color-rule) 50%, var(--color-border) 100%)',
         backgroundSize: '200% 100%',
       }}
       {...props}

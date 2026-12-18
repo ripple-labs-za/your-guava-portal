@@ -48,7 +48,7 @@ export function WeeklyAccuracy() {
       </p>
       <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-2">
         {scored.map((week) => (
-          <li key={week.weekStart} className="min-w-0 break-words rounded-md border border-border bg-[#111111] px-3 py-2">
+          <li key={week.weekStart} className="min-w-0 break-words rounded-md border border-border bg-sheet px-3 py-2">
             <p className="text-xs text-muted">Week of {formatWeek(week.weekStart)}</p>
             <p className={`text-lg font-semibold ${accuracyTextClass(week.avgAccuracy)}`}>{Math.round(week.avgAccuracy as number)}%</p>
             <p className="text-xs text-muted">

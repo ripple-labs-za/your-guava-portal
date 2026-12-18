@@ -1,62 +1,107 @@
 @import "tailwindcss";
+@import "./styles/shell.css";
+@import "./styles/planning.css";
+@import "./styles/reports.css";
+@import "./styles/lists.css";
+@import "./styles/today.css";
 
-@theme inline {
-  --font-sans: 'Poppins', sans-serif;
-  --color-guava-red: #D43D3D;
-  /* Text-safe tint of the brand red: #D43D3D is 4.14:1 on #0F0F0F, just under
-     the 4.5 needed for body copy. Fills and icons keep the original.
-     #E05252 still failed on the lighter dark surfaces it actually lands on
-     (3.78 on the badge tint, 4.17 on the active nav tint, 4.31 on #1F1F1F).
-     Same hue (0deg), slightly more saturated and 4 points lighter so it clears
-     4.5 on every one of them: 5.73 on #0F0F0F, 5.20 on #1A1A1A, 4.92 on
-     #1F1F1F, 4.75 on #222222, 4.78 on --color-guava-red-surface. */
-  --color-guava-red-text: #E76161;
-  /* Secondary red copy. --color-guava-red-text at 80% opacity computes to
-     ~#BF5555 and fails at 3.53, so anything that wants a dimmer red uses this
-     token at full opacity instead of an alpha modifier. Lower chroma reads as
-     quieter on a dark ground while staying above 4.5 (4.86 on the active nav
-     tint, 5.02 on #1F1F1F, 4.84 on #222222). */
-  --color-guava-red-muted: #BB7E7E;
-  /* Opaque badge/pill ground for red content. A translucent bg-guava-red/20
-     inherits whatever card it lands on, which is how the Factors badges ended
-     up at 3.78 on a tinted card. Fixed value = deterministic 4.78 with
-     --color-guava-red-text no matter what is underneath. */
-  --color-guava-red-surface: #331B1B;
-  --color-guava-red-light: #FDEAEA;
-  --color-guava-green: #4DA63B;
-  /* Button-surface green. White on #4DA63B is only 3.07, but #4DA63B is also
-     the text/icon green (6.23 on #0F0F0F) and no single green can satisfy both
-     - white needs luminance <= 0.183 and green-on-#0F0F0F needs >= 0.197. So
-     the brighter green stays for text, marks and fills, and solid green
-     surfaces that carry white text use this one: white reaches 4.62, and it
-     still sits 4.14 against the #0F0F0F ground. */
-  --color-guava-green-strong: #3D842F;
-  /* Opaque badge/pill ground for green content - same reasoning as
-     --color-guava-red-surface. 4.66 with --color-guava-green. */
-  --color-guava-green-surface: #1F2E1B;
-  --color-guava-green-light: #EEFAEB;
-  --color-guava-yellow: #FFD166;
-  --color-guava-cream: #FFFAF5;
-  --color-surface: #1A1A1A;
-  --color-surface-2: #222222;
-  --color-border: #2A2A2A;
-  --color-text: #F0F0F0;
-  /* #888888 measured 4.49:1 on the #0F0F0F ground - one hundredth under the
-     4.5 AA needs for body text, and this token carries most secondary copy. */
-  --color-muted: #8A8A8A;
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter.woff2') format('woff2');
 }
 
-* {
-  border-color: var(--color-border);
+@theme static {
+  --font-sans: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
+  --color-canvas: #070708;
+  --color-surface: #161618;
+  --color-surface-2: #222225;
+  --color-border: #303033;
+  --color-text: #f5f5f7;
+  --color-muted: #adaeb7;
+  --color-brand: #ff8290;
+  --color-guava-red: #bd2842;
+  --color-selected: #332026;
+  --color-guava-green: #7bdbb0;
+  --color-guava-green-strong: #106545;
+  --color-confirmation: #132e25;
+  --color-danger: #ff9988;
+  --color-guava-yellow: #f2c275;
+  --color-guava-cream: #261d1b;
+  --color-info: #86c8f8;
+  --color-action: #f5f5f7;
+  --color-on-action: #17171a;
+  --color-sheet: #101012;
+  --color-rule: #47474d;
+  --color-chart: #ef697b;
+  --color-dim: #00000099;
+  --color-heat-mid: color-mix(in srgb, var(--color-guava-green) 35%, var(--color-surface));
+  --color-heat-high: color-mix(in srgb, var(--color-guava-green) 65%, var(--color-surface));
+  --color-guava-red-text: var(--color-brand);
+  --color-guava-red-muted: var(--color-brand);
+  --color-guava-red-surface: var(--color-selected);
+  --color-guava-red-light: var(--color-selected);
+  --color-guava-green-surface: var(--color-confirmation);
+  --color-guava-green-light: var(--color-confirmation);
 }
 
-body {
-  background-color: #0F0F0F;
-  color: #F0F0F0;
-  font-family: 'Poppins', sans-serif;
+:root { color-scheme: dark; }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #eeeef1;
+  --color-border: #dddde3;
+  --color-text: #1d2428;
+  --color-muted: #60636e;
+  --color-brand: #bd2842;
+  --color-guava-red: #bd2842;
+  --color-selected: #ffedf0;
+  --color-guava-green: #10704f;
+  --color-guava-green-strong: #106545;
+  --color-confirmation: #e6f6ee;
+  --color-danger: #ab241b;
+  --color-guava-yellow: #885007;
+  --color-guava-cream: #fff0e7;
+  --color-info: #185e89;
+  --color-action: #1d2428;
+  --color-on-action: #ffffff;
+  --color-sheet: #ffffff;
+  --color-rule: #bebfc7;
+  --color-chart: #c22944;
+  --color-dim: #10101466;
 }
 
-/* Aurora animations */
+@layer base {
+  * { border-color: var(--color-border); }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    letter-spacing: -.016em;
+    -webkit-font-smoothing: antialiased;
+  }
+  html { scroll-padding-block: 6rem; }
+  button:enabled, select:enabled { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-guava-green); outline-offset: 3px; }
+  h1, h2, h3 { letter-spacing: -.035em; }
+  th { text-align: start; font-size: .8125rem; font-weight: 560; }
+  td { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--color-selected); color: var(--color-brand); }
+  @media (pointer: coarse) {
+    input, textarea, select { font-size: 1rem; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @keyframes aurora1 {
   0%, 100% { transform: translate(0, 0) scale(1); }
   25% { transform: translate(120px, -80px) scale(1.15); }
@@ -79,23 +124,4 @@ body {
 @keyframes skeleton-shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
-}
-
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #111111;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #2A2A2A;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #3A3A3A;
 }

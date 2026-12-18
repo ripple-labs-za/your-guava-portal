@@ -1,4 +1,4 @@
-import { TrendingDown, TrendingUp } from 'lucide-react'
+import { TrendingDown, TrendingUp } from '@/components/ui/glyphs'
 import { Badge } from '@/components/ui/badge'
 
 export interface MoverItem { name: string; trend: number }
@@ -22,9 +22,9 @@ export function belowFloorNote(floor: MoverFloor | null, rising: number) {
 }
 
 export function ItemTrend({ trend, isNew }: { trend?: number | null; isNew?: boolean }) {
-  if (isNew) return <Badge variant="secondary" className="text-[10px]" title="New in the last 7 days">New</Badge>
+  if (isNew) return <Badge variant="secondary" className="text-xs" title="New in the last 7 days">New</Badge>
   if (trend == null) return <span className="text-muted"><span aria-hidden="true">—</span><span className="sr-only">No sales in the earlier week</span></span>
-  return <Badge variant={trend >= 0 ? 'success' : 'destructive'} className="text-[10px]">
+  return <Badge variant={trend >= 0 ? 'success' : 'destructive'} className="text-xs">
     {trend >= 0 ? <TrendingUp className="w-3 h-3 mr-0.5" /> : <TrendingDown className="w-3 h-3 mr-0.5" />}
     {trend >= 0 ? '+' : ''}{trend.toFixed(1)}%
   </Badge>
@@ -45,4 +45,4 @@ export function closedCellLabels({ day, hour, revenue, transactions, closed }: {
   }
 }
 
-export const CLOSED_CELL_BORDER = { border: '1px dashed #999999' }
+export const CLOSED_CELL_BORDER = { border: '1px dashed var(--color-muted)' }

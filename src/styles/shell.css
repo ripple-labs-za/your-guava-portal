@@ -1,0 +1,45 @@
+.shell-content, .shell-header {
+  width: 100%;
+  padding-inline: clamp(1rem, 3.6vw, 3.75rem);
+  min-width: 0;
+}
+.shell-header {
+  padding-block: 1.9rem 1.55rem;
+  position: relative;
+  z-index: 30;
+}
+.shell-content { padding-bottom: 3rem; }
+
+@media (width < 80rem) {
+  .shell-header { padding-block: 1rem; }
+  .shell-content { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .bottom-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 35;
+    display: flex;
+    justify-content: space-evenly;
+    background: var(--color-sheet);
+    color: var(--color-muted);
+    border-top: 1px solid var(--color-border);
+    padding: .35rem .2rem calc(.4rem + env(safe-area-inset-bottom));
+  }
+  .bottom-bar > * {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    min-height: 3.45rem;
+    font-size: clamp(.6rem, 2.8vw, .75rem);
+    font-weight: 530;
+  }
+  .bottom-bar > :nth-child(3) { flex: 1.32; }
+  .bottom-bar [aria-current] { color: var(--color-brand); font-weight: 670; }
+  .bottom-bar svg { width: 1.45rem; height: 1.45rem; }
+}
+@media (width < 30rem) {
+  .shell-header h1 { font-size: clamp(1.3rem, 7vw, 1.85rem); line-height: 1.12; }
+}

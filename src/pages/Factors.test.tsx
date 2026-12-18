@@ -228,6 +228,7 @@ let weekForecasts: unknown[] = []
 
 describe('Factors', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/planning/factors')
     vi.clearAllMocks()
     weekForecasts = [readyForecast]
     mockGet.mockImplementation((url: string) => {
