@@ -1,5 +1,5 @@
+import { DialogArt } from '@/components/ui/DialogArt'
 import { useState, useEffect, useRef } from 'react'
-import { AlertTriangle } from '@/components/ui/glyphs'
 import { Button } from '@/components/ui/button'
 
 // ── Confirmation ─────────────────────────────────────────────────────────────
@@ -54,12 +54,10 @@ export function ConfirmDialog({ request, onCancel }: { request: ConfirmRequest; 
         aria-modal="true"
         aria-labelledby="leave-confirm-title"
         aria-describedby="leave-confirm-body"
-        className="w-full max-w-md rounded-2xl border border-border bg-surface-2 p-6"
+        className="dialog-panel w-full max-w-md rounded-2xl border border-border bg-surface-2 p-6"
       >
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center">
-            <AlertTriangle className="h-4.5 w-4.5 text-guava-yellow" />
-          </div>
+          <DialogArt name="calendar" />
           <div className="min-w-0">
             <h2 id="leave-confirm-title" className="text-text text-base font-semibold">
               {request.title}

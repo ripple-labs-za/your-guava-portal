@@ -1,3 +1,4 @@
+import { DialogArt } from '@/components/ui/DialogArt'
 import type { ColumnMapping, ItemsMode } from '@/types/upload'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -59,7 +60,7 @@ export function ColumnMappingWizard(props: Props) {
         onKeyDown={trapTab}
       >
         <CardHeader>
-          <CardTitle id="column-mapping-title">{title}</CardTitle>
+          <CardTitle id="column-mapping-title" className="dialog-title"><DialogArt name="receipt" />{title}</CardTitle>
           <p className="text-sm text-muted">{description}</p>
         </CardHeader>
         <CardContent className="space-y-4">

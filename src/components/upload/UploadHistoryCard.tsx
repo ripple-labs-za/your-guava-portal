@@ -1,3 +1,4 @@
+import { DialogArt } from '@/components/ui/DialogArt'
 import { Link } from 'react-router'
 import { History, FileText, ExternalLink, Loader2, ChevronLeft, ChevronRight, Trash2 } from '@/components/ui/glyphs'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -167,12 +168,10 @@ export function UploadHistoryCard(props: UploadHistoryCardProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="remove-upload-title"
-            className="w-full max-w-md rounded-xl border border-border bg-surface p-5"
+            className="dialog-panel w-full max-w-md rounded-xl border border-border bg-surface p-5"
           >
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-lg border border-danger/40 bg-danger/20 p-2 text-guava-red-text">
-                <Trash2 className="h-5 w-5" />
-              </div>
+              <DialogArt name="remove" />
               <div className="min-w-0 flex-1">
                 <h2 id="remove-upload-title" className="text-lg font-semibold text-text">
                   Remove this upload?

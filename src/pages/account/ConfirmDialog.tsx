@@ -1,3 +1,4 @@
+import { DialogArt } from '@/components/ui/DialogArt'
 import { useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 
@@ -5,8 +6,7 @@ import { Button } from '@/components/ui/button'
  * Confirmation for the two money actions on this page. The dialog states the
  * amount and, for a plan, what D-019 does with the current period.
  *
- * The shared Dialog in Team.tsx implements none of the modal behaviour it
- * claims, so this one carries its own: Escape closes it, focus moves in on open
+ * Escape closes it, focus moves in on open
  * and returns to the trigger on close, and Tab is trapped between the two
  * buttons.
  */
@@ -75,13 +75,14 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-lg rounded-xl border border-border bg-surface p-5 focus-visible:outline-none"
+        className="dialog-panel w-full max-w-lg rounded-xl border border-border bg-surface p-5 focus-visible:outline-none"
       >
-        <h2 id={titleId} className="text-base font-semibold text-text">
+        <h2 id={titleId} className="dialog-title text-text">
+          <DialogArt name="payment" />
           {title}
         </h2>
         <div className="mt-3 space-y-2 text-sm leading-6 text-muted">{children}</div>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="dialog-actions mt-5 flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
             Cancel
           </Button>

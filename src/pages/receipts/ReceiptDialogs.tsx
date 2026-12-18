@@ -1,4 +1,5 @@
-import { Loader2, Trash2 } from '@/components/ui/glyphs'
+import { DialogArt } from '@/components/ui/DialogArt'
+import { Loader2 } from '@/components/ui/glyphs'
 import { Button } from '@/components/ui/button'
 import { ColumnMappingWizard } from '@/components/upload/ColumnMappingWizard'
 import { deleteUploadConsequence, overlapNotice, readmissionOutcome } from '@/lib/uploadMessages'
@@ -27,9 +28,10 @@ export function ReceiptDialogs({ model }: { model: ReturnType<typeof useReceipt>
             aria-modal="true"
             aria-labelledby="remap-upload-title"
             tabIndex={-1}
-            className="w-full max-w-md rounded-xl border border-border bg-surface p-5"
+            className="dialog-panel w-full max-w-md rounded-xl border border-border bg-surface p-5"
           >
-            <h2 id="remap-upload-title" className="text-lg font-semibold text-text">
+            <h2 id="remap-upload-title" className="dialog-title text-text">
+              <DialogArt name="receipt" />
               Re-import this file with different columns?
             </h2>
             <p className="mt-2 text-sm text-muted">
@@ -130,12 +132,10 @@ export function ReceiptDialogs({ model }: { model: ReturnType<typeof useReceipt>
             aria-modal="true"
             aria-labelledby="delete-upload-title"
             tabIndex={-1}
-            className="w-full max-w-md rounded-xl border border-border bg-surface p-5"
+            className="dialog-panel w-full max-w-md rounded-xl border border-border bg-surface p-5"
           >
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-lg border border-danger/40 bg-danger/20 p-2 text-guava-red-text">
-                <Trash2 className="h-5 w-5" />
-              </div>
+              <DialogArt name="remove" />
               <div className="min-w-0 flex-1">
                 <h2 id="delete-upload-title" className="text-lg font-semibold text-text">
                   Delete upload?
